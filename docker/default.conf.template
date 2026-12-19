@@ -2,7 +2,7 @@
 #  - /play          la page du jeu (la racine du client) ;
 #  - tout chemin que le site n'a pas (ruffle/, client/, v/, ws/, dofus/, settings.js, client-manifest.txt…) part au
 #    client, WebSockets compris. Les versions de bureau en https:// passent donc par ici sans rien changer.
-#  - /api/          l'API des comptes du serveur Emu129 (pages /account/ et /admin/).
+#  - /api/          l'API des comptes du serveur Emu129 (pages /account/ et /admin/) et celle de l'encyclopédie.
 # CLIENT_URL : adresse du conteneur du client, par exemple http://emu129-client:8000
 # SERVER_URL : adresse HTTP du serveur Emu129 (son port 8080), par exemple http://emu129:8080
 
@@ -69,6 +69,24 @@ server {
         proxy_read_timeout 30s;
         add_header Cache-Control "no-store" always;
         client_max_body_size 16k;
+    }
+
+    # Encyclopédie : publique et en lecture seule, le serveur dit lui-même combien de temps la garder en cache.
+    location /api/encyclopedia/ {
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+        set $emu_server ${SERVER_URL};
+        proxy_pass $emu_server;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_read_timeout 30s;
+        limit_except GET HEAD { deny all; }
+    }
+
+    # Fiches de l'encyclopédie (/encyclopedia/items/42/) : la page de la rubrique, que le script remplit.
+    location ~ ^/encyclopedia/(monsters|items|sets)/[0-9]+/?$ {
+        try_files /encyclopedia/$1/index.html =404;
     }
 
     # News de l'écran de connexion du jeu : le client les demande à son serveur de données (/dofus/news.xml), et ce
