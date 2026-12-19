@@ -67,13 +67,14 @@ async function assetVersion() {
 
 async function build() {
   site.assetVersion = await assetVersion();
-  const [news, wiki, changelog, release] = await Promise.all([
+  const [news, wiki, adminWiki, changelog, release] = await Promise.all([
     loadNews(path.join(contentDir, "news")),
     loadWiki(path.join(contentDir, "wiki")),
+    loadWiki(path.join(contentDir, "wiki", "admin")),
     loadChangelog(path.join(contentDir, "changelog.md")),
     latestRelease(site.clientReleasesRepo),
   ]);
-  const common = { site, wiki };
+  const common = { site, wiki, adminWiki };
 
   await rm(outDir, { recursive: true, force: true });
   await cp(path.join(root, "static"), outDir, { recursive: true });
@@ -110,6 +111,26 @@ async function build() {
         title: escapeHtml(entry.title),
         meta: `<a href="/wiki/">Wiki</a>`,
         className: `wiki wiki-${entry.slug}`,
+        body: entry.html,
+      }),
+    }));
+  }
+
+  // Wiki des maîtres du jeu : nginx ne sert /wiki/admin/ qu'à un maître du jeu connecté (voir docker/).
+  const adminWikiIndex = adminWiki.map((entry) => `<li class="wiki-card"><a href="/wiki/admin/${entry.slug}/">`
+    + `<strong>${escapeHtml(entry.title)}</strong><span>${escapeHtml(entry.description)}</span></a></li>`).join("");
+  await write("wiki/admin/index.html", page({
+    ...common, title: "Wiki des maîtres du jeu", active: "wiki",
+    body: panel({ title: "Wiki des maîtres du jeu", meta: `<a href="/admin/">Administration des comptes</a>`,
+      body: `<p>Réservé aux comptes maîtres du jeu.</p><ul class="wiki-cards">${adminWikiIndex}</ul>` }),
+  }));
+  for (const entry of adminWiki) {
+    await write(`wiki/admin/${entry.slug}/index.html`, page({
+      ...common, title: entry.title, active: "wiki", description: entry.description,
+      body: panel({
+        title: escapeHtml(entry.title),
+        meta: `<a href="/wiki/admin/">Wiki des maîtres du jeu</a>`,
+        className: `wiki wiki-admin-${entry.slug}`,
         body: entry.html,
       }),
     }));

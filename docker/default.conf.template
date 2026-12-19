@@ -2,7 +2,8 @@
 #  - /play          la page du jeu (la racine du client) ;
 #  - tout chemin que le site n'a pas (ruffle/, client/, v/, ws/, dofus/, settings.js, client-manifest.txt…) part au
 #    client, WebSockets compris. Les versions de bureau en https:// passent donc par ici sans rien changer.
-#  - /api/          l'API des comptes du serveur Emu129 (pages /account/ et /admin/) et celle de l'encyclopédie.
+#  - /api/          l'API des comptes du serveur Emu129 (pages /account/ et /admin/) et celle de l'encyclopédie ;
+#  - /wiki/admin/   le wiki des maîtres du jeu, servi seulement si le serveur confirme la session (auth_request).
 # CLIENT_URL : adresse du conteneur du client, par exemple http://emu129-client:8000
 # SERVER_URL : adresse HTTP du serveur Emu129 (son port 8080), par exemple http://emu129:8080
 
@@ -23,7 +24,8 @@ map $uri $legacy_redirect {
     ~^/telecharger/?$                         /download/;
     ~^/wiki/commandes/?$                      /wiki/commands/;
     ~^/wiki/premiers-pas/?$                   /wiki/getting-started/;
-    ~^/wiki/panel-admin/?$                    /wiki/admin-panel/;
+    ~^/wiki/panel-admin/?$                    /wiki/admin/panel/;
+    ~^/wiki/admin-panel/?$                    /wiki/admin/panel/;
     ~^/news/ouverture-du-site/?$              /news/site-launch/;
     ~^/news/metiers-et-forgemagie/?$          /news/jobs-and-forgemagic/;
     ~^/news/banque-donjons-montures/?$        /news/bank-dungeons-mounts/;
@@ -87,6 +89,36 @@ server {
     # Fiches de l'encyclopédie (/encyclopedia/items/42/) : la page de la rubrique, que le script remplit.
     location ~ ^/encyclopedia/(monsters|items|sets)/[0-9]+/?$ {
         try_files /encyclopedia/$1/index.html =404;
+    }
+
+    # Wiki des maîtres du jeu : chaque page demande au serveur si le cookie de session est celui d'un maître du jeu.
+    # Sinon (ou serveur injoignable), retour à la connexion, qui ramène ici une fois connecté.
+    location /wiki/admin/ {
+        auth_request /_auth/game-master;
+        error_page 401 403 500 502 503 504 = @game_master_login;
+        add_header Cache-Control "private, no-store" always;
+        try_files $uri $uri/index.html =404;
+    }
+
+    # Sans barre finale, try_files de « location / » servirait l'index sans contrôle.
+    location = /wiki/admin {
+        return 301 /wiki/admin/;
+    }
+
+    location = /_auth/game-master {
+        internal;
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+        set $emu_server ${SERVER_URL};
+        proxy_pass $emu_server/api/session/game-master;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_read_timeout 10s;
+    }
+
+    location @game_master_login {
+        return 302 /account/?next=$uri;
     }
 
     # News de l'écran de connexion du jeu : le client les demande à son serveur de données (/dofus/news.xml), et ce

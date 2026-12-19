@@ -27,7 +27,9 @@ function menu(active) {
     + `${item.label}</a></li>`).join("");
 }
 
-function sidebar({ site, wiki }) {
+function sidebar({ site, wiki, adminWiki = [] }) {
+  const adminLinks = adminWiki.map((page) => `<li><a href="/wiki/admin/${page.slug}/">${escapeHtml(page.title)}</a></li>`)
+    .join("");
   const wikiLinks = wiki.map((page) => `<li><a href="/wiki/${page.slug}/">${escapeHtml(page.title)}</a></li>`).join("");
   return `<aside class="sidebar">
   <a class="play-button" href="${site.playPath}"><span class="play-big">Jouer</span><span class="play-small">dans le navigateur, gratuit</span></a>
@@ -48,6 +50,13 @@ function sidebar({ site, wiki }) {
     <h2 class="box-title">Mon compte</h2>
     <div class="box-body"><ul class="links">
       <li><a href="/account/">Mes personnages et mot de passe</a></li>
+    </ul></div>
+  </section>
+  <section class="box" data-game-master-only hidden>
+    <h2 class="box-title">Maître du jeu</h2>
+    <div class="box-body"><ul class="links">
+      <li><a href="/admin/">Administration des comptes</a></li>
+      ${adminLinks}
     </ul></div>
   </section>
   <section class="box">
@@ -73,7 +82,7 @@ function sidebar({ site, wiki }) {
 }
 
 /** Page complète : bandeau, menu, colonne de gauche et contenu. */
-export function page({ site, wiki, title, active, description = "", body, scripts = [] }) {
+export function page({ site, wiki, adminWiki, title, active, description = "", body, scripts = [] }) {
   const fullTitle = title ? `${escapeHtml(title)} - ${escapeHtml(site.name)}` : escapeHtml(site.name);
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -97,7 +106,7 @@ export function page({ site, wiki, title, active, description = "", body, script
   </header>
   <nav class="menu"><ul>${menu(active)}<li class="menu-play"><a href="${site.playPath}">Jouer</a></li></ul></nav>
   <div class="columns">
-    ${sidebar({ site, wiki })}
+    ${sidebar({ site, wiki, adminWiki })}
     <main class="content">
 ${body}
     </main>
