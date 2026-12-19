@@ -41,7 +41,7 @@ test("french dates of the changelog headings", async () => {
   assert.equal(parseFrenchDate("19 décembre 2026"), "2026-12-19");
   assert.equal(parseFrenchDate("1er août 2026"), "2026-08-01");
   assert.equal(parseFrenchDate("Version 1.2"), null);
-  assert.equal(slugify("19 décembre 2026"), "19-decembre-2026");
+  assert.equal(slugify("Version 1.2 : été"), "version-1-2-ete");
 });
 
 test("a news gets the badge of its category unless it has its own icon", async () => {
@@ -67,6 +67,6 @@ test("changelog sections have anchors, dates and excerpts", async () => {
   await writeFile(file, "Intro.\n\n## 19 décembre 2026\n\n- Métiers.\n- Forgemagie.\n\n## Version 0.1\n\n- Début.\n");
   const changelog = await loadChangelog(file);
   assert.deepEqual(changelog.sections.map((section) => [section.anchor, section.date, section.excerpt]),
-    [["19-decembre-2026", "2026-12-19", "Métiers. Forgemagie."], ["version-0-1", null, "Début."]]);
-  assert.ok(changelog.html.includes('<h2 id="19-decembre-2026">19 décembre 2026</h2>'));
+    [["2026-12-19", "2026-12-19", "Métiers. Forgemagie."], ["version-0-1", null, "Début."]]);
+  assert.ok(changelog.html.includes('<h2 id="2026-12-19">19 décembre 2026</h2>'));
 });

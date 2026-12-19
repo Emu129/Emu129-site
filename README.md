@@ -31,8 +31,10 @@ author: L'équipe Emu129
 Texte de la news, en Markdown.
 ```
 
+Les adresses sont en anglais : nommer les fichiers en anglais (`content/wiki/commands.md` donne `/wiki/commands/`).
+
 Les deux dernières sections du changelog et les quatre dernières news apparaissent sur l'accueil. La page
-`content/wiki/commandes.md` reprend les tableaux du README d'Emu129 : la mettre à jour quand une commande change.
+`content/wiki/commands.md` reprend les tableaux du README d'Emu129 : la mettre à jour quand une commande change.
 
 ## Construire et prévisualiser
 
@@ -48,7 +50,7 @@ npm test
 par défaut), `SITE_NAME`, `PLAY_PATH` et `CLIENT_RELEASES_REPO` (dépôt dont les Releases portent les clients de bureau,
 `Emu129/Emu129-client-ruffle` par défaut).
 
-La page **Télécharger** (`/telecharger/`) prend les fichiers `.exe`, `.dmg` et `Linux….tar.gz` de la dernière release
+La page **Télécharger** (`/download/`) prend les fichiers `.exe`, `.dmg` et `Linux….tar.gz` de la dernière release
 de ce dépôt : à la construction, puis à nouveau dans le navigateur, pour suivre les releases publiées entre deux
 déploiements. Sans réseau, ses boutons mènent à la page des Releases. En local, `/play` n'existe pas : c'est l'image Docker qui le relie au client.
 
@@ -61,6 +63,9 @@ L'image sert le site avec nginx, et **relaie le client navigateur**
 ([Emu129-client-ruffle](https://github.com/Emu129/Emu129-client-ruffle)) :
 
 - `/play` affiche la page du jeu (la racine du client) ;
+- `/dofus/news.xml`, que le client demande pour l'écran de connexion, est servi par le site lui-même : les news du
+  site s'affichent en jeu sans rien régler sur le serveur (les encarts, `/dofus/banners.txt`, restent au serveur) ;
+- les anciennes adresses en français (`/telecharger/`, `/wiki/commandes/`…) renvoient vers les nouvelles ;
 - tout chemin que le site n'a pas (`ruffle/`, `client/`, `v/`, `ws/` en WebSocket, `dofus/`, `settings.js`,
   `client-manifest.txt`…) part au client. Les versions de bureau réglées sur `https://…` continuent donc de marcher.
 

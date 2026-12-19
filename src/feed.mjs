@@ -4,12 +4,14 @@
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** Texte d'un élément XML. Les guillemets restent tels quels : le client 1.29 n'en décode pas les entités. */
+export function escapeXmlText(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Texte d'un attribut (HTML ou XML). */
 export function escapeXml(text) {
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return escapeXmlText(text).replace(/"/g, "&quot;");
 }
 
 /** Date RFC 822 à minuit UTC, comme le client l'attend : « Fri, 4 Dec 2026 00:00:00 GMT ». */
@@ -38,13 +40,13 @@ export function feedEntries(news, changelogSections = []) {
 export function newsFeed({ siteUrl, siteName, news, changelogSections = [] }) {
   const items = feedEntries(news, changelogSections).map((item) => {
     const link = absoluteUrl(siteUrl, item.path);
-    const icon = item.icon ? `<icon>${escapeXml(absoluteUrl(siteUrl, item.icon))}</icon>` : "";
-    return `<item><title>${escapeXml(item.title)}</title><link>${escapeXml(link)}</link>`
-      + `<guid isPermaLink="true">${escapeXml(link)}</guid><pubDate>${rfc822(item.date)}</pubDate>${icon}`
-      + `<description>${escapeXml(item.excerpt)}</description></item>`;
+    const icon = item.icon ? `<icon>${escapeXmlText(absoluteUrl(siteUrl, item.icon))}</icon>` : "";
+    return `<item><title>${escapeXmlText(item.title)}</title><link>${escapeXmlText(link)}</link>`
+      + `<guid isPermaLink="true">${escapeXmlText(link)}</guid><pubDate>${rfc822(item.date)}</pubDate>${icon}`
+      + `<description>${escapeXmlText(item.excerpt)}</description></item>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>`
-    + `<title>${escapeXml(siteName)}</title><link>${escapeXml(absoluteUrl(siteUrl, "/"))}</link>`
-    + `<description>News de ${escapeXml(siteName)}</description><language>fr</language>`
+    + `<title>${escapeXmlText(siteName)}</title><link>${escapeXmlText(absoluteUrl(siteUrl, "/"))}</link>`
+    + `<description>News de ${escapeXmlText(siteName)}</description><language>fr</language>`
     + `${items.join("")}</channel></rss>\n`;
 }
