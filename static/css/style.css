@@ -329,3 +329,30 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .download-detail, .download-size { display: block; font-size: 11px; color: var(--ink-soft); }
 .download-size { margin-top: 4px; font-weight: bold; }
 .download-mine { border-color: var(--green-dark); background: linear-gradient(#f6fbe4, #dfeeb4); box-shadow: 0 0 0 2px #b5dd52; }
+
+/* Mon compte et administration */
+.account-message { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font-weight: bold; }
+.account-error { border: 1px solid #b33; background: #fbe3dc; color: #8a1d0e; }
+.account-success { border: 1px solid var(--green-dark); background: #eef6d6; color: var(--green-dark); }
+.account-form { display: grid; gap: 8px; max-width: 360px; margin: 8px 0 14px; }
+.account-form-wide { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: none; align-items: end; }
+.account-form label { display: grid; gap: 3px; font-size: 12px; font-weight: bold; color: var(--ink-soft); }
+.account-form input, .level-input, .password-reset input {
+  padding: 6px 8px;
+  border: 2px solid var(--wood-light);
+  border-radius: 6px;
+  background: #fffaf0;
+  font: 13px Verdana, sans-serif;
+  color: var(--ink);
+}
+.account-form button { justify-self: start; cursor: pointer; }
+.account-facts { padding: 0; list-style: none; }
+.account-facts li { margin: 4px 0; }
+.account-facts span { display: inline-block; width: 70px; color: var(--ink-soft); }
+.button-small { padding: 3px 8px; font-size: 11px; cursor: pointer; }
+.level-input { width: 52px; padding: 3px 4px; margin-right: 4px; }
+.password-reset { display: inline-block; margin-left: 6px; }
+.password-reset summary { cursor: pointer; color: var(--link); font-size: 11px; }
+.password-reset input { width: 140px; margin: 4px 4px 0 0; padding: 3px 6px; font-size: 11px; }
+.account-banned td { color: #8a1d0e; text-decoration: line-through; }
+.account-banned td:last-child, .account-banned td:nth-child(5) { text-decoration: none; }

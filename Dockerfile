@@ -14,7 +14,10 @@ FROM nginx:1.27-alpine
 COPY docker/default.conf.template /etc/nginx/templates/default.conf.template
 COPY docker/client_proxy.conf /etc/nginx/client_proxy.conf
 COPY --from=build /site/dist /usr/share/nginx/html
-# Seule ${CLIENT_URL} est remplacée : les variables de nginx ($host, $uri…) restent telles quelles.
+# Seules ces variables sont remplacées : celles de nginx ($host, $uri…) restent telles quelles.
+# NGINX_LOCAL_RESOLVERS est rempli par l'image nginx (DNS du conteneur) pour relayer /api/ au serveur de jeu.
 ENV CLIENT_URL=http://emu129-client:8000 \
-    NGINX_ENVSUBST_FILTER=^CLIENT_URL$
+    SERVER_URL=http://emu129:8080 \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 \
+    NGINX_ENVSUBST_FILTER=^(CLIENT_URL|SERVER_URL|NGINX_LOCAL_RESOLVERS)$
 EXPOSE 8080

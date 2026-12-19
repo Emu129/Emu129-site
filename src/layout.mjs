@@ -18,6 +18,7 @@ const MENU = [
   { href: "/wiki/commands/", label: "Commandes", key: "commands" },
   { href: "/download/", label: "Télécharger", key: "download" },
   { href: "/changelog/", label: "Changelog", key: "changelog" },
+  { href: "/account/", label: "Mon compte", key: "account" },
 ];
 
 function menu(active) {
@@ -43,6 +44,12 @@ function sidebar({ site, wiki }) {
     </div>
   </section>
   <section class="box">
+    <h2 class="box-title">Mon compte</h2>
+    <div class="box-body"><ul class="links">
+      <li><a href="/account/">Mes personnages et mot de passe</a></li>
+    </ul></div>
+  </section>
+  <section class="box">
     <h2 class="box-title">Le wiki</h2>
     <div class="box-body"><ul class="links">${wikiLinks}</ul></div>
   </section>
@@ -57,7 +64,7 @@ function sidebar({ site, wiki }) {
 }
 
 /** Page complète : bandeau, menu, colonne de gauche et contenu. */
-export function page({ site, wiki, title, active, description = "", body }) {
+export function page({ site, wiki, title, active, description = "", body, scripts = [] }) {
   const fullTitle = title ? `${escapeHtml(title)} - ${escapeHtml(site.name)}` : escapeHtml(site.name);
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -91,7 +98,7 @@ ${body}
     <p class="small">Dofus est une marque d'Ankama. Ce site n'est ni géré ni approuvé par Ankama.</p>
   </footer>
 </div>
-<script src="/js/site.js?v=${site.assetVersion}" defer></script>
+<script src="/js/site.js?v=${site.assetVersion}" defer></script>${scripts.map((src) => `\n<script src="${src}?v=${site.assetVersion}" defer></script>`).join("")}
 </body>
 </html>
 `;

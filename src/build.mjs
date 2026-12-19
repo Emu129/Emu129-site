@@ -9,6 +9,7 @@ import { loadChangelog, loadNews, loadWiki } from "./content.mjs";
 import { latestRelease } from "./releases.mjs";
 import { newsFeed } from "./feed.mjs";
 import { downloadPage } from "./download.mjs";
+import { accountPage, adminPage } from "./account.mjs";
 import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -117,6 +118,17 @@ async function build() {
     ...common, title: "Télécharger le client", active: "download",
     description: "Le client de bureau pour Windows, Mac et Linux.",
     body: downloadPage({ site, release }),
+  }));
+
+  await write("account/index.html", page({
+    ...common, title: "Mon compte", active: "account",
+    description: "Ton compte de jeu : personnages, mot de passe et question secrète.",
+    body: accountPage(), scripts: ["/js/account.js"],
+  }));
+
+  await write("admin/index.html", page({
+    ...common, title: "Administration des comptes", active: "account",
+    body: adminPage(), scripts: ["/js/account.js"],
   }));
 
   await write("changelog/index.html", page({

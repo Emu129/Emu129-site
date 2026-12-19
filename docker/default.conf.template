@@ -2,11 +2,19 @@
 #  - /play          la page du jeu (la racine du client) ;
 #  - tout chemin que le site n'a pas (ruffle/, client/, v/, ws/, dofus/, settings.js, client-manifest.txt…) part au
 #    client, WebSockets compris. Les versions de bureau en https:// passent donc par ici sans rien changer.
+#  - /api/          l'API des comptes du serveur Emu129 (pages /account/ et /admin/).
 # CLIENT_URL : adresse du conteneur du client, par exemple http://emu129-client:8000
+# SERVER_URL : adresse HTTP du serveur Emu129 (son port 8080), par exemple http://emu129:8080
 
 map $http_upgrade $connection_upgrade {
     default upgrade;
     ''      close;
+}
+
+# Le proxy devant le conteneur (Dokploy) termine le https : on transmet ce qu'il a vu, pour le cookie Secure.
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ''      $scheme;
 }
 
 # Anciennes adresses en français, renvoyées vers les nouvelles (en anglais).
@@ -47,6 +55,20 @@ server {
     location = /news.xml {
         default_type application/rss+xml;
         add_header Cache-Control "public, max-age=300";
+    }
+
+    # Adresse résolue à chaque requête : le site démarre même si le serveur de jeu est arrêté ou absent.
+    location /api/ {
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+        set $emu_server ${SERVER_URL};
+        proxy_pass $emu_server;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_read_timeout 30s;
+        add_header Cache-Control "no-store" always;
+        client_max_body_size 16k;
     }
 
     # News de l'écran de connexion du jeu : le client les demande à son serveur de données (/dofus/news.xml), et ce
