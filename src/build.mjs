@@ -10,6 +10,7 @@ import { latestRelease } from "./releases.mjs";
 import { newsFeed } from "./feed.mjs";
 import { downloadPage } from "./download.mjs";
 import { accountPage, adminPage } from "./account.mjs";
+import { SECTIONS, encyclopediaPage } from "./encyclopedia.mjs";
 import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,7 +61,7 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
 /** Empreinte de la feuille de style et du script : change à chaque modification, pour que le navigateur les recharge. */
 async function assetVersion() {
   const hash = createHash("sha256");
-  for (const file of ["static/css/style.css", "static/js/site.js"]) hash.update(await readFile(path.join(root, file)));
+  for (const file of ["static/css/style.css", "static/js/site.js", "static/js/account.js", "static/js/encyclopedia.js"]) hash.update(await readFile(path.join(root, file)));
   return hash.digest("hex").slice(0, 10);
 }
 
@@ -151,6 +152,19 @@ async function build() {
     ...common, title: "Administration des comptes", active: "account",
     body: adminPage(), scripts: ["/js/account.js"],
   }));
+
+  // Encyclopédie : une coquille par rubrique ; nginx sert aussi celle-ci pour les fiches (/encyclopedia/items/42/).
+  await write("encyclopedia/index.html", page({
+    ...common, title: "Encyclopédie", active: "encyclopedia",
+    description: "Le bestiaire, les objets et les panoplies du serveur.",
+    body: encyclopediaPage(),
+  }));
+  for (const section of SECTIONS) {
+    await write(`encyclopedia/${section.key}/index.html`, page({
+      ...common, title: section.title, active: "encyclopedia", description: section.description,
+      body: encyclopediaPage(section.key), scripts: ["/js/encyclopedia.js"],
+    }));
+  }
 
   await write("changelog/index.html", page({
     ...common, title: changelog.title, active: "changelog",

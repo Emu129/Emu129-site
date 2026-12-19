@@ -16,6 +16,7 @@ const MENU = [
   { href: "/news/", label: "News", key: "news" },
   { href: "/wiki/", label: "Wiki", key: "wiki" },
   { href: "/wiki/commands/", label: "Commandes", key: "commands" },
+  { href: "/encyclopedia/", label: "Encyclopédie", key: "encyclopedia" },
   { href: "/download/", label: "Télécharger", key: "download" },
   { href: "/changelog/", label: "Changelog", key: "changelog" },
   { href: "/account/", label: "Mon compte", key: "account" },
@@ -56,6 +57,14 @@ function sidebar({ site, wiki, adminWiki = [] }) {
     <div class="box-body"><ul class="links">
       <li><a href="/admin/">Administration des comptes</a></li>
       ${adminLinks}
+    </ul></div>
+  </section>
+  <section class="box">
+    <h2 class="box-title">Encyclopédie</h2>
+    <div class="box-body"><ul class="links">
+      <li><a href="/encyclopedia/monsters/">Bestiaire</a></li>
+      <li><a href="/encyclopedia/items/">Objets</a></li>
+      <li><a href="/encyclopedia/sets/">Panoplies</a></li>
     </ul></div>
   </section>
   <section class="box">
