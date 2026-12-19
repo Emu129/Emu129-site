@@ -124,7 +124,9 @@ export async function loadChangelog(file) {
     const [heading, ...rest] = section.split("\n");
     const title = heading.replace(/^## /, "").trim();
     const text = rest.join("\n");
-    return { heading: title, anchor: slugify(title), date: parseFrenchDate(title), html: renderMarkdown(text),
+    const date = parseFrenchDate(title);
+    // Ancre en anglais et stable : la date ISO, sinon le titre.
+    return { heading: title, anchor: date ?? slugify(title), date, html: renderMarkdown(text),
       excerpt: excerpt(text.replace(/^- /gm, "").replace(/\n(?!\n)/g, " "), 200) };
   });
   // Ancres sur les titres de section, pour les liens du flux.

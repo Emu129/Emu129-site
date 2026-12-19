@@ -1,6 +1,6 @@
 // Filtre des tableaux de commandes du wiki : un champ de recherche au-dessus de chaque page qui en contient.
 (function () {
-  var panel = document.querySelector(".wiki-commandes .panel-body");
+  var panel = document.querySelector(".wiki-commands .panel-body");
   if (!panel) return;
   var tables = panel.querySelectorAll("table");
   if (!tables.length) return;

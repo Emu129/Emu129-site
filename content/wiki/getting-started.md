@@ -30,4 +30,4 @@ tour avec ses PA (sorts) et ses PM (déplacement). Les défis du combat donnent 
 - `!help` : les commandes du tchat que tu peux utiliser.
 - `!titre` : voir tes titres et en porter un.
 
-La liste complète est sur la page [Commandes](/wiki/commandes/).
+La liste complète est sur la page [Commandes](/wiki/commands/).

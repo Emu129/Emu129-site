@@ -6,7 +6,7 @@ description: Le menu des maîtres du jeu, qui donne accès aux commandes de la c
 ## L'ouvrir
 
 Avec un compte maître du jeu, **Maj + clic** sur un personnage (le tien ou un autre, ou son nom dans le tchat) ouvre un
-menu qui reprend les commandes de la [console](/wiki/commandes/). Les commandes qui attendent un nombre ouvrent la
+menu qui reprend les commandes de la [console](/wiki/commands/). Les commandes qui attendent un nombre ouvrent la
 console avec la commande déjà écrite.
 
 ## Ce qu'il contient
