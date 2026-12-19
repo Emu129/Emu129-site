@@ -15,7 +15,7 @@ remplace Flash Player. Rien à installer, et le jeu est toujours à jour.
 ## Client de bureau
 
 Un client de bureau existe aussi pour Windows, Mac (puces M et Intel) et Linux : il se télécharge sur la page
-[Télécharger](/telecharger/), avec les étapes d'installation. Il se met à jour tout seul à chaque lancement en
+[Télécharger](/download/), avec les étapes d'installation. Il se met à jour tout seul à chaque lancement en
 récupérant les fichiers de la version navigateur.
 
 ## Un souci ?

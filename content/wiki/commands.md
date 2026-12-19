@@ -17,7 +17,7 @@ un message ordinaire.
 ## Console des maîtres du jeu
 
 Réservée aux comptes maîtres du jeu. Elle s'ouvre avec la touche **²** (sous le Échap), ou avec `!admin` dans le tchat
-quand la touche ne marche pas (Mac, Linux, navigateur). Le [panel admin](/wiki/panel-admin/) donne accès à la plupart
+quand la touche ne marche pas (Mac, Linux, navigateur). Le [panel admin](/wiki/admin-panel/) donne accès à la plupart
 de ces commandes sans les taper.
 
 Entre `<chevrons>` : valeur obligatoire. Entre `[crochets]` : valeur facultative. `[personnage]` vaut toi par défaut.

@@ -2,7 +2,7 @@
 #  - /play          la page du jeu (la racine du client) ;
 #  - tout chemin que le site n'a pas (ruffle/, client/, v/, ws/, dofus/, settings.js, client-manifest.txt…) part au
 #    client, WebSockets compris. Les versions de bureau en https:// passent donc par ici sans rien changer.
-#  - /api/          l'API des comptes du serveur Emu129 (pages /compte/ et /admin/).
+#  - /api/          l'API des comptes du serveur Emu129 (pages /account/ et /admin/).
 # CLIENT_URL : adresse du conteneur du client, par exemple http://emu129-client:8000
 # SERVER_URL : adresse HTTP du serveur Emu129 (son port 8080), par exemple http://emu129:8080
 
@@ -17,6 +17,18 @@ map $http_x_forwarded_proto $forwarded_proto {
     ''      $scheme;
 }
 
+# Anciennes adresses en français, renvoyées vers les nouvelles (en anglais).
+map $uri $legacy_redirect {
+    default                                   "";
+    ~^/telecharger/?$                         /download/;
+    ~^/wiki/commandes/?$                      /wiki/commands/;
+    ~^/wiki/premiers-pas/?$                   /wiki/getting-started/;
+    ~^/wiki/panel-admin/?$                    /wiki/admin-panel/;
+    ~^/news/ouverture-du-site/?$              /news/site-launch/;
+    ~^/news/metiers-et-forgemagie/?$          /news/jobs-and-forgemagic/;
+    ~^/news/banque-donjons-montures/?$        /news/bank-dungeons-mounts/;
+}
+
 server {
     listen 8080;
     server_name _;
@@ -26,6 +38,10 @@ server {
 
     gzip on;
     gzip_types text/css text/javascript application/javascript application/xml image/svg+xml;
+
+    if ($legacy_redirect) {
+        return 301 $legacy_redirect;
+    }
 
     location = /play {
         proxy_pass ${CLIENT_URL}/;
@@ -55,6 +71,16 @@ server {
         client_max_body_size 16k;
     }
 
+    # News de l'écran de connexion du jeu : le client les demande à son serveur de données (/dofus/news.xml), et ce
+    # chemin passe par ici. Le site répond lui-même avec son flux : les news du site s'affichent en jeu sans réglage
+    # du serveur. Les encarts (/dofus/banners.txt) et le reste de /dofus/ vont toujours au serveur.
+    location = /dofus/news.xml {
+        alias /usr/share/nginx/html/news.xml;
+        default_type text/xml;
+        add_header Cache-Control "no-cache";
+    }
+
+    # css/ et js/ sont appelés avec ?v=<empreinte> : une nouvelle version change d'adresse.
     location ~* ^/(css|js|img)/ {
         add_header Cache-Control "public, max-age=86400";
     }

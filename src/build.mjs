@@ -1,6 +1,7 @@
 // Construit le site statique dans dist/ : node src/build.mjs
 // Réglages : SITE_URL (adresse publique, pour les liens du flux RSS), SITE_NAME, PLAY_PATH (page du jeu).
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,8 +39,8 @@ function home({ news, changelog }) {
 les zaaps, les donjons, les métiers, les combats au tour par tour et l'interface d'origine.</p>
 <p>Pas besoin d'installer quoi que ce soit : le jeu se lance directement dans le navigateur.</p>
 <p class="cta-row"><a class="button" href="${site.playPath}">Jouer maintenant</a>
-<a class="button button-secondary" href="/telecharger/">Télécharger le client</a>
-<a class="button button-secondary" href="/wiki/premiers-pas/">Premiers pas</a></p>`,
+<a class="button button-secondary" href="/download/">Télécharger le client</a>
+<a class="button button-secondary" href="/wiki/getting-started/">Premiers pas</a></p>`,
   });
   const latestNews = panel({
     title: "Dernières news",
@@ -56,7 +57,15 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
   return `${welcome}\n${latestNews}\n${updates}`;
 }
 
+/** Empreinte de la feuille de style et du script : change à chaque modification, pour que le navigateur les recharge. */
+async function assetVersion() {
+  const hash = createHash("sha256");
+  for (const file of ["static/css/style.css", "static/js/site.js"]) hash.update(await readFile(path.join(root, file)));
+  return hash.digest("hex").slice(0, 10);
+}
+
 async function build() {
+  site.assetVersion = await assetVersion();
   const [news, wiki, changelog, release] = await Promise.all([
     loadNews(path.join(contentDir, "news")),
     loadWiki(path.join(contentDir, "wiki")),
@@ -94,7 +103,7 @@ async function build() {
   }));
   for (const entry of wiki) {
     await write(`wiki/${entry.slug}/index.html`, page({
-      ...common, title: entry.title, active: entry.slug === "commandes" ? "commands" : "wiki",
+      ...common, title: entry.title, active: entry.slug === "commands" ? "commands" : "wiki",
       description: entry.description,
       body: panel({
         title: escapeHtml(entry.title),
@@ -105,13 +114,13 @@ async function build() {
     }));
   }
 
-  await write("telecharger/index.html", page({
+  await write("download/index.html", page({
     ...common, title: "Télécharger le client", active: "download",
     description: "Le client de bureau pour Windows, Mac et Linux.",
     body: downloadPage({ site, release }),
   }));
 
-  await write("compte/index.html", page({
+  await write("account/index.html", page({
     ...common, title: "Mon compte", active: "account",
     description: "Ton compte de jeu : personnages, mot de passe et question secrète.",
     body: accountPage(), scripts: ["/js/account.js"],

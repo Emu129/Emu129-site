@@ -65,13 +65,13 @@ export function adminPage() {
   return panel({
     title: "Administration des comptes",
     className: "account admin",
-    meta: `<a href="/compte/">Mon compte</a>`,
+    meta: `<a href="/account/">Mon compte</a>`,
     body: `<div data-admin-page>
 ${NOSCRIPT}
 <p class="account-message" data-message hidden></p>
 
 <section data-view="denied" hidden>
-  <p>Cette page est réservée aux maîtres du jeu. <a href="/compte/">Connecte-toi</a> avec un compte maître du jeu.</p>
+  <p>Cette page est réservée aux maîtres du jeu. <a href="/account/">Connecte-toi</a> avec un compte maître du jeu.</p>
 </section>
 
 <section data-view="admin" hidden>

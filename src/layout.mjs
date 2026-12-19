@@ -15,10 +15,10 @@ const MENU = [
   { href: "/", label: "Accueil", key: "home" },
   { href: "/news/", label: "News", key: "news" },
   { href: "/wiki/", label: "Wiki", key: "wiki" },
-  { href: "/wiki/commandes/", label: "Commandes", key: "commands" },
-  { href: "/telecharger/", label: "Télécharger", key: "download" },
+  { href: "/wiki/commands/", label: "Commandes", key: "commands" },
+  { href: "/download/", label: "Télécharger", key: "download" },
   { href: "/changelog/", label: "Changelog", key: "changelog" },
-  { href: "/compte/", label: "Mon compte", key: "account" },
+  { href: "/account/", label: "Mon compte", key: "account" },
 ];
 
 function menu(active) {
@@ -30,7 +30,7 @@ function sidebar({ site, wiki }) {
   const wikiLinks = wiki.map((page) => `<li><a href="/wiki/${page.slug}/">${escapeHtml(page.title)}</a></li>`).join("");
   return `<aside class="sidebar">
   <a class="play-button" href="${site.playPath}"><span class="play-big">Jouer</span><span class="play-small">dans le navigateur, gratuit</span></a>
-  <a class="download-button" href="/telecharger/">Télécharger le client<span>Windows, Mac, Linux</span></a>
+  <a class="download-button" href="/download/"><span class="download-button-title">Télécharger le client</span><span class="download-button-platforms">Windows · Mac · Linux</span></a>
   <section class="box">
     <h2 class="box-title">Le serveur</h2>
     <div class="box-body">
@@ -46,7 +46,7 @@ function sidebar({ site, wiki }) {
   <section class="box">
     <h2 class="box-title">Mon compte</h2>
     <div class="box-body"><ul class="links">
-      <li><a href="/compte/">Mes personnages et mot de passe</a></li>
+      <li><a href="/account/">Mes personnages et mot de passe</a></li>
     </ul></div>
   </section>
   <section class="box">
@@ -75,7 +75,7 @@ export function page({ site, wiki, title, active, description = "", body, script
 <meta name="description" content="${escapeHtml(description || site.tagline)}">
 <link rel="icon" href="/img/emblem.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="News de ${escapeHtml(site.name)}" href="/news.xml">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=${site.assetVersion}">
 </head>
 <body>
 <div class="page">
@@ -98,7 +98,7 @@ ${body}
     <p class="small">Dofus est une marque d'Ankama. Ce site n'est ni géré ni approuvé par Ankama.</p>
   </footer>
 </div>
-<script src="/js/site.js" defer></script>${scripts.map((src) => `\n<script src="${src}" defer></script>`).join("")}
+<script src="/js/site.js?v=${site.assetVersion}" defer></script>${scripts.map((src) => `\n<script src="${src}?v=${site.assetVersion}" defer></script>`).join("")}
 </body>
 </html>
 `;
