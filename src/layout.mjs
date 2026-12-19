@@ -16,6 +16,7 @@ const MENU = [
   { href: "/news/", label: "News", key: "news" },
   { href: "/wiki/", label: "Wiki", key: "wiki" },
   { href: "/wiki/commandes/", label: "Commandes", key: "commands" },
+  { href: "/telecharger/", label: "Télécharger", key: "download" },
   { href: "/changelog/", label: "Changelog", key: "changelog" },
 ];
 
@@ -28,6 +29,7 @@ function sidebar({ site, wiki }) {
   const wikiLinks = wiki.map((page) => `<li><a href="/wiki/${page.slug}/">${escapeHtml(page.title)}</a></li>`).join("");
   return `<aside class="sidebar">
   <a class="play-button" href="${site.playPath}"><span class="play-big">Jouer</span><span class="play-small">dans le navigateur, gratuit</span></a>
+  <a class="download-button" href="/telecharger/">Télécharger le client<span>Windows, Mac, Linux</span></a>
   <section class="box">
     <h2 class="box-title">Le serveur</h2>
     <div class="box-body">

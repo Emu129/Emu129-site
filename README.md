@@ -40,7 +40,12 @@ npm test
 ```
 
 `npm run build` accepte `SITE_URL` (adresse publique, pour les liens absolus du flux RSS, `https://dofus.rawz06.fr`
-par défaut), `SITE_NAME` et `PLAY_PATH`. En local, `/play` n'existe pas : c'est l'image Docker qui le relie au client.
+par défaut), `SITE_NAME`, `PLAY_PATH` et `CLIENT_RELEASES_REPO` (dépôt dont les Releases portent les clients de bureau,
+`Emu129/Emu129-client-ruffle` par défaut).
+
+La page **Télécharger** (`/telecharger/`) prend les fichiers `.exe`, `.dmg` et `Linux….tar.gz` de la dernière release
+de ce dépôt : à la construction, puis à nouveau dans le navigateur, pour suivre les releases publiées entre deux
+déploiements. Sans réseau, ses boutons mènent à la page des Releases. En local, `/play` n'existe pas : c'est l'image Docker qui le relie au client.
 
 ## Image Docker et déploiement
 
