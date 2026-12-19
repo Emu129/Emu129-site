@@ -12,9 +12,14 @@ Tout le contenu est en Markdown, dans `content/`. Un push sur `main` reconstruit
 
 | Quoi | Où | En-tête |
 | --- | --- | --- |
-| News | `content/news/AAAA-MM-JJ-titre.md` | `title` (obligatoire), `author`, `summary` (résumé, sinon le premier paragraphe), `icon` (image à côté du titre sur l'écran de connexion) |
+| News | `content/news/AAAA-MM-JJ-titre.md` | `title` (obligatoire), `category` (`news` ou `maj`, `news` par défaut), `author`, `summary` (résumé, sinon le premier paragraphe), `icon` (image à côté du titre sur l'écran de connexion, sinon le badge de la catégorie) |
 | Page du wiki | `content/wiki/nom.md` | `title` (obligatoire), `order` (rang dans les menus), `description` |
 | Changelog | `content/changelog.md` | une section `## …` par date ou version, la plus récente en haut |
+
+Le flux `/news.xml`, repris par l'écran de connexion du jeu, contient les news et chaque section datée du changelog
+(`## 19 décembre 2026`), avec un badge par catégorie : **NEWS**, **MAJ** ou **CHANGELOG**
+(`static/img/news/*.png`). Le client les affiche tels quels dans un cadre de 60 x 26 px : pour les redessiner,
+`python3 tools/generate_news_icons.py` (Pillow).
 
 L'en-tête se place entre deux lignes `---` en haut du fichier :
 

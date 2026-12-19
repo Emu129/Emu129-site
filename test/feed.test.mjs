@@ -20,3 +20,19 @@ test("the feed links each news to its page, with absolute addresses", () => {
   assert.ok(xml.includes("<pubDate>Fri, 4 Dec 2026 00:00:00 GMT</pubDate><icon>https://example.org/img/i.png</icon>"));
   assert.ok(xml.endsWith("</channel></rss>\n"));
 });
+
+test("dated changelog sections join the news in the feed, newest first", async () => {
+  const { feedEntries } = await import("../src/feed.mjs");
+  const entries = feedEntries(
+    [{ slug: "a", title: "A", date: "2026-12-19", icon: "/img/news/news.png", excerpt: "" },
+      { slug: "b", title: "B", date: "2026-12-01", icon: "/img/news/maj.png", excerpt: "" }],
+    [{ heading: "19 décembre 2026", anchor: "19-decembre-2026", date: "2026-12-19", excerpt: "Métiers." },
+      { heading: "18 décembre 2026", anchor: "18-decembre-2026", date: "2026-12-18", excerpt: "Banque." },
+      { heading: "Version 0.1", anchor: "version-0-1", date: null, excerpt: "" }]);
+  assert.deepEqual(entries.map((entry) => [entry.title, entry.path, entry.icon]), [
+    ["A", "/news/a/", "/img/news/news.png"],
+    ["Changelog du 19 décembre 2026", "/changelog/#19-decembre-2026", "/img/news/changelog.png"],
+    ["Changelog du 18 décembre 2026", "/changelog/#18-decembre-2026", "/img/news/changelog.png"],
+    ["B", "/news/b/", "/img/news/maj.png"],
+  ]);
+});
