@@ -34,6 +34,20 @@ Texte de la news, en Markdown.
 Les deux dernières sections du changelog et les quatre dernières news apparaissent sur l'accueil. La page
 `content/wiki/commandes.md` reprend les tableaux du README d'Emu129 : la mettre à jour quand une commande change.
 
+## Mon compte et administration
+
+- **`/compte/`** : le joueur se connecte avec ses identifiants du jeu, voit ses personnages (classe, niveau), change son
+  mot de passe et sa question secrète.
+- **`/admin/`** : réservé aux comptes maîtres du jeu. Créer un compte (nom, mot de passe, pseudo, niveau de maître du
+  jeu, question secrète), chercher dans la liste, bannir ou débannir (un compte banni est aussitôt déconnecté du jeu),
+  changer le niveau de maître du jeu, réinitialiser un mot de passe. Un maître du jeu ne peut ni se bannir ni se retirer
+  ses propres droits.
+
+Ces pages sont statiques : `static/js/account.js` parle à l'API des comptes du serveur
+[Emu129](https://github.com/Emu129/Emu129), sur `/api/`, que l'image Docker relaie vers `SERVER_URL`. La session tient
+dans un cookie `HttpOnly`, `SameSite=Strict`, et `Secure` en https. En local (`npm run dev`), `/api/` n'existe pas : ces
+pages affichent alors « Le serveur de jeu ne répond pas ».
+
 ## Construire et prévisualiser
 
 Node 20 ou plus récent.
@@ -67,6 +81,10 @@ L'image sert le site avec nginx, et **relaie le client navigateur**
 | Variable | Rôle | Défaut |
 | --- | --- | --- |
 | `CLIENT_URL` | adresse du conteneur du client navigateur, vue depuis celui du site | `http://emu129-client:8000` |
+| `SERVER_URL` | adresse HTTP du serveur Emu129 (son port 8080, sans `/` final), vue depuis le conteneur du site : `/api/` y est relayé | `http://emu129:8080` |
+
+Le serveur de jeu peut être arrêté ou absent : le site démarre quand même (l'adresse est résolue à chaque requête), et
+seules les pages **Mon compte** et **Administration** en souffrent.
 
 Mise en place sur Dokploy, une fois :
 
@@ -75,9 +93,11 @@ Mise en place sur Dokploy, une fois :
 2. Déplacer le domaine public (`dofus.rawz06.fr`) du client vers cette application. Le client n'a plus besoin de
    domaine à lui.
 3. Copier l'URL du webhook de déploiement dans le secret `DOKPLOY_DEPLOY_URL` de ce dépôt.
+4. Pour **Mon compte** et **Administration** : mettre le conteneur du serveur Emu129 sur le même réseau Docker et régler
+   `SERVER_URL` sur son nom (par exemple `http://emu129:8080`).
 
 Sans Docker, n'importe quel hébergement statique sert `dist/` ; il faut alors relayer `/play` et les chemins du client
-soi-même, comme dans `docker/default.conf.template`.
+soi-même (et `/api/` vers le serveur), comme dans `docker/default.conf.template`.
 
 ## Contenu et droits
 

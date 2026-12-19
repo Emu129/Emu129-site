@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { accountPage, adminPage } from "../src/account.mjs";
+
+test("the account page has the login form and the account view, both hidden until the API answers", () => {
+  const html = accountPage();
+  assert.match(html, /data-account-page/);
+  assert.match(html, /<section data-view="login" hidden>/);
+  assert.match(html, /<section data-view="account" hidden>/);
+  for (const form of ["login", "password", "secret"]) assert.match(html, new RegExp(`data-form="${form}"`));
+});
+
+test("the admin page can create accounts and list them", () => {
+  const html = adminPage();
+  assert.match(html, /data-admin-page/);
+  assert.match(html, /data-form="create"/);
+  assert.match(html, /data-accounts/);
+  assert.match(html, /<section data-view="denied" hidden>/);
+});
