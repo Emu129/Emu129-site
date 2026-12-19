@@ -291,3 +291,39 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 /* Badges des news (les mêmes qu'en jeu) */
 .news-head h2 { display: flex; align-items: center; gap: 8px; }
 .news-badge { flex-shrink: 0; }
+/* Téléchargement */
+.download-button {
+  display: block;
+  margin: -4px 0 14px;
+  padding: 8px 10px;
+  border: 2px solid #6b3200;
+  border-radius: 12px;
+  background: linear-gradient(#ffb340, var(--orange) 55%, #d46f00);
+  color: #fff;
+  font: bold 14px Georgia, serif;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 0 1px 1px #6b3200;
+}
+.download-button span { display: block; font: 11px Verdana, sans-serif; }
+.download-button:hover { color: #fff; filter: brightness(1.08); }
+
+.release-version { color: var(--ink-soft); }
+.download-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 14px 0 6px; padding: 0; list-style: none; }
+.download-card {
+  display: block;
+  height: 100%;
+  padding: 14px 10px;
+  border: 2px solid var(--wood-light);
+  border-radius: 12px;
+  background: linear-gradient(#fffaf0, #f1e4c2);
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+.download-card:hover { border-color: var(--orange); color: var(--ink); }
+.download-card strong { display: block; font: bold 20px Georgia, serif; color: var(--wood); }
+.download-card strong::before { content: "⬇ "; color: var(--orange-dark); }
+.download-detail, .download-size { display: block; font-size: 11px; color: var(--ink-soft); }
+.download-size { margin-top: 4px; font-weight: bold; }
+.download-mine { border-color: var(--green-dark); background: linear-gradient(#f6fbe4, #dfeeb4); box-shadow: 0 0 0 2px #b5dd52; }

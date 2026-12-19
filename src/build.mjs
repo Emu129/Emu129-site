@@ -5,7 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadChangelog, loadNews, loadWiki } from "./content.mjs";
+import { latestRelease } from "./releases.mjs";
 import { newsFeed } from "./feed.mjs";
+import { downloadPage } from "./download.mjs";
 import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,6 +19,8 @@ const site = {
   name: process.env.SITE_NAME ?? "Emu129",
   tagline: "Le monde des Douze comme en 1.29",
   playPath: process.env.PLAY_PATH ?? "/play",
+  // Dépôt GitHub dont les Releases portent les clients de bureau.
+  clientReleasesRepo: process.env.CLIENT_RELEASES_REPO ?? "Emu129/Emu129-client-ruffle",
 };
 
 async function write(relativePath, content) {
@@ -33,6 +37,7 @@ function home({ news, changelog }) {
 les zaaps, les donjons, les métiers, les combats au tour par tour et l'interface d'origine.</p>
 <p>Pas besoin d'installer quoi que ce soit : le jeu se lance directement dans le navigateur.</p>
 <p class="cta-row"><a class="button" href="${site.playPath}">Jouer maintenant</a>
+<a class="button button-secondary" href="/telecharger/">Télécharger le client</a>
 <a class="button button-secondary" href="/wiki/premiers-pas/">Premiers pas</a></p>`,
   });
   const latestNews = panel({
@@ -51,10 +56,11 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
 }
 
 async function build() {
-  const [news, wiki, changelog] = await Promise.all([
+  const [news, wiki, changelog, release] = await Promise.all([
     loadNews(path.join(contentDir, "news")),
     loadWiki(path.join(contentDir, "wiki")),
     loadChangelog(path.join(contentDir, "changelog.md")),
+    latestRelease(site.clientReleasesRepo),
   ]);
   const common = { site, wiki };
 
@@ -97,6 +103,12 @@ async function build() {
       }),
     }));
   }
+
+  await write("telecharger/index.html", page({
+    ...common, title: "Télécharger le client", active: "download",
+    description: "Le client de bureau pour Windows, Mac et Linux.",
+    body: downloadPage({ site, release }),
+  }));
 
   await write("changelog/index.html", page({
     ...common, title: changelog.title, active: "changelog",
