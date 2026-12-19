@@ -96,6 +96,12 @@
     });
   }
 
+  // Page réservée demandée sans être connecté en maître du jeu : nginx renvoie ici avec ?next=<page>.
+  function nextPage() {
+    var next = new URLSearchParams(window.location.search).get("next");
+    return next && /^\/wiki\/admin\//.test(next) ? next : null;
+  }
+
   // ---------- Mon compte ----------
   function loadAccount() {
     return api("GET", "/account").then(function (result) {
@@ -140,6 +146,10 @@
         }
         say("", false);
         root.querySelector('[data-form="login"]').reset();
+        if (nextPage() && result.data.gameMaster) {
+          window.location.assign(nextPage());
+          return;
+        }
         return loadAccount();
       });
     });
@@ -182,6 +192,7 @@
       });
     });
 
+    if (nextPage()) say("Cette page du wiki est réservée aux maîtres du jeu : connecte-toi avec un compte maître du jeu.", true);
     loadAccount();
   }
 

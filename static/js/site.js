@@ -1,6 +1,6 @@
 // Filtre des tableaux de commandes du wiki : un champ de recherche au-dessus de chaque page qui en contient.
 (function () {
-  var panel = document.querySelector(".wiki-commands .panel-body");
+  var panel = document.querySelector(".wiki-commands .panel-body, .wiki-admin-console .panel-body");
   if (!panel) return;
   var tables = panel.querySelectorAll("table");
   if (!tables.length) return;
@@ -61,4 +61,18 @@
       });
     })
     .catch(function () { /* les liens de la page construite restent */ });
+})();
+
+// Liens réservés aux maîtres du jeu (wiki des MJ, administration) : montrés seulement à un maître du jeu connecté.
+// Ce n'est qu'un confort : les pages elles-mêmes sont protégées par le serveur.
+(function () {
+  var hidden = document.querySelectorAll("[data-game-master-only]");
+  if (!hidden.length || !window.fetch) return;
+  fetch("/api/session", { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (me) {
+      if (!me || !me.gameMaster) return;
+      hidden.forEach(function (element) { element.hidden = false; });
+    })
+    .catch(function () { /* serveur injoignable : les liens restent cachés */ });
 })();

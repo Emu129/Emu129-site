@@ -14,6 +14,7 @@ Tout le contenu est en Markdown, dans `content/`. Un push sur `main` reconstruit
 | --- | --- | --- |
 | News | `content/news/AAAA-MM-JJ-titre.md` | `title` (obligatoire), `category` (`news` ou `maj`, `news` par défaut), `author`, `summary` (résumé, sinon le premier paragraphe), `icon` (image à côté du titre sur l'écran de connexion, sinon le badge de la catégorie) |
 | Page du wiki | `content/wiki/nom.md` | `title` (obligatoire), `order` (rang dans les menus), `description` |
+| Page du wiki des maîtres du jeu | `content/wiki/admin/nom.md`, servie sur `/wiki/admin/nom/` | les mêmes |
 | Changelog | `content/changelog.md` | une section `## …` par date ou version, la plus récente en haut |
 
 Le flux `/news.xml`, repris par l'écran de connexion du jeu, contient les news et chaque section datée du changelog
@@ -34,9 +35,16 @@ Texte de la news, en Markdown.
 Les adresses sont en anglais : nommer les fichiers en anglais (`content/wiki/commands.md` donne `/wiki/commands/`).
 
 Les deux dernières sections du changelog et les quatre dernières news apparaissent sur l'accueil. La page
-`content/wiki/commands.md` reprend les tableaux du README d'Emu129 : la mettre à jour quand une commande change.
+`content/wiki/commands.md` (commandes du tchat) et `content/wiki/admin/console.md` (console des maîtres du jeu) reprennent
+les tableaux du README d'Emu129 : les mettre à jour quand une commande change.
 
 ## Mon compte et administration
+
+Le **wiki des maîtres du jeu** (`/wiki/admin/` : console, panel admin) n'est servi qu'à un maître du jeu connecté sur
+le site : pour chaque page, nginx demande au serveur si le cookie de session est celui d'un maître du jeu
+(`auth_request` vers `/api/session/game-master`). Sinon, il renvoie vers `/account/?next=…`, qui ramène à la page une
+fois connecté. Les liens vers ces pages n'apparaissent qu'aux maîtres du jeu. En local (`npm run dev`), rien n'est
+protégé.
 
 - **`/account/`** : le joueur se connecte avec ses identifiants du jeu, voit ses personnages (classe, niveau), change son
   mot de passe et sa question secrète.
