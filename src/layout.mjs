@@ -1,0 +1,115 @@
+// Gabarits HTML du site, dans l'esprit des sites de jeux de 2009 (parchemin, cadres bruns, gros bouton « Jouer »).
+import { escapeXml as escapeHtml } from "./feed.mjs";
+
+export { escapeHtml };
+
+const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+  "novembre", "décembre"];
+
+export function frenchDate(isoDate) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return `${day === 1 ? "1er" : day} ${MONTHS_FR[month - 1]} ${year}`;
+}
+
+const MENU = [
+  { href: "/", label: "Accueil", key: "home" },
+  { href: "/news/", label: "News", key: "news" },
+  { href: "/wiki/", label: "Wiki", key: "wiki" },
+  { href: "/wiki/commandes/", label: "Commandes", key: "commands" },
+  { href: "/changelog/", label: "Changelog", key: "changelog" },
+];
+
+function menu(active) {
+  return MENU.map((item) => `<li><a href="${item.href}"${item.key === active ? ' class="active"' : ""}>`
+    + `${item.label}</a></li>`).join("");
+}
+
+function sidebar({ site, wiki }) {
+  const wikiLinks = wiki.map((page) => `<li><a href="/wiki/${page.slug}/">${escapeHtml(page.title)}</a></li>`).join("");
+  return `<aside class="sidebar">
+  <a class="play-button" href="${site.playPath}"><span class="play-big">Jouer</span><span class="play-small">dans le navigateur, gratuit</span></a>
+  <section class="box">
+    <h2 class="box-title">Le serveur</h2>
+    <div class="box-body">
+      <p class="server-name">${escapeHtml(site.name)}</p>
+      <ul class="facts">
+        <li><span>Version</span> 1.29.1</li>
+        <li><span>Client</span> navigateur ou bureau</li>
+        <li><span>Prix</span> gratuit</li>
+      </ul>
+      <p class="small">Un projet de passionnés, sans lien avec l'éditeur du jeu.</p>
+    </div>
+  </section>
+  <section class="box">
+    <h2 class="box-title">Le wiki</h2>
+    <div class="box-body"><ul class="links">${wikiLinks}</ul></div>
+  </section>
+  <section class="box">
+    <h2 class="box-title">Suivre</h2>
+    <div class="box-body"><ul class="links">
+      <li><a href="/news.xml">Flux RSS des news</a></li>
+      <li><a href="/changelog/">Dernières mises à jour</a></li>
+    </ul></div>
+  </section>
+</aside>`;
+}
+
+/** Page complète : bandeau, menu, colonne de gauche et contenu. */
+export function page({ site, wiki, title, active, description = "", body }) {
+  const fullTitle = title ? `${escapeHtml(title)} - ${escapeHtml(site.name)}` : escapeHtml(site.name);
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${fullTitle}</title>
+<meta name="description" content="${escapeHtml(description || site.tagline)}">
+<link rel="icon" href="/img/emblem.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="News de ${escapeHtml(site.name)}" href="/news.xml">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="banner">
+    <a class="logo" href="/" aria-label="Accueil">
+      <img class="logo-emblem" src="/img/emblem.svg" alt="" width="84" height="84">
+      <span class="logo-text">${escapeHtml(site.name)}<small>${escapeHtml(site.tagline)}</small></span>
+    </a>
+    <a class="banner-play" href="${site.playPath}">Jouer maintenant</a>
+  </header>
+  <nav class="menu"><ul>${menu(active)}<li class="menu-play"><a href="${site.playPath}">Jouer</a></li></ul></nav>
+  <div class="columns">
+    ${sidebar({ site, wiki })}
+    <main class="content">
+${body}
+    </main>
+  </div>
+  <footer class="footer">
+    <p>${escapeHtml(site.name)} · serveur Dofus 1.29.1 fait par des fans · ${new Date().getUTCFullYear()}</p>
+    <p class="small">Dofus est une marque d'Ankama. Ce site n'est ni géré ni approuvé par Ankama.</p>
+  </footer>
+</div>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+/** Un bloc de contenu à bandeau de titre, comme les encarts des sites de l'époque. */
+export function panel({ title, meta = "", body, className = "" }) {
+  return `<article class="panel ${className}">
+  <header class="panel-title"><h1>${title}</h1>${meta ? `<span class="panel-meta">${meta}</span>` : ""}</header>
+  <div class="panel-body">${body}</div>
+</article>`;
+}
+
+export function newsSummary(item) {
+  return `<article class="news-item">
+  <header class="news-head">
+    <h2><a href="/news/${item.slug}/">${escapeHtml(item.title)}</a></h2>
+    <span class="news-date">${frenchDate(item.date)}</span>
+  </header>
+  <p>${escapeHtml(item.excerpt)}</p>
+  <p class="more"><a href="/news/${item.slug}/">Lire la suite</a></p>
+</article>`;
+}

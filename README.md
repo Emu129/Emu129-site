@@ -1,0 +1,75 @@
+# Site Emu129
+
+Le site du serveur Emu129, dans l'esprit des sites de jeux de 2009 : news, wiki (dont les commandes), changelog, et
+la page **Jouer** (`/play`) qui ouvre le client navigateur.
+
+Les news écrites ici s'affichent aussi **en jeu**, sur l'écran de connexion : le serveur
+[Emu129](https://github.com/Emu129/Emu129) lit le flux `/news.xml` du site (réglage `emu.server.news-feed`).
+
+## Écrire
+
+Tout le contenu est en Markdown, dans `content/`. Un push sur `main` reconstruit et redéploie le site.
+
+| Quoi | Où | En-tête |
+| --- | --- | --- |
+| News | `content/news/AAAA-MM-JJ-titre.md` | `title` (obligatoire), `author`, `summary` (résumé, sinon le premier paragraphe), `icon` (image à côté du titre sur l'écran de connexion) |
+| Page du wiki | `content/wiki/nom.md` | `title` (obligatoire), `order` (rang dans les menus), `description` |
+| Changelog | `content/changelog.md` | une section `## …` par date ou version, la plus récente en haut |
+
+L'en-tête se place entre deux lignes `---` en haut du fichier :
+
+```markdown
+---
+title: Les métiers arrivent
+author: L'équipe Emu129
+---
+Texte de la news, en Markdown.
+```
+
+Les deux dernières sections du changelog et les quatre dernières news apparaissent sur l'accueil. La page
+`content/wiki/commandes.md` reprend les tableaux du README d'Emu129 : la mettre à jour quand une commande change.
+
+## Construire et prévisualiser
+
+Node 20 ou plus récent.
+
+```
+npm ci
+npm run dev      # construit dans dist/ puis sert http://localhost:4000
+npm test
+```
+
+`npm run build` accepte `SITE_URL` (adresse publique, pour les liens absolus du flux RSS, `https://dofus.rawz06.fr`
+par défaut), `SITE_NAME` et `PLAY_PATH`. En local, `/play` n'existe pas : c'est l'image Docker qui le relie au client.
+
+## Image Docker et déploiement
+
+Chaque push sur `main` publie `ghcr.io/emu129/emu129-site` (`latest` et `sha-<commit>`) puis appelle le webhook Dokploy
+du secret `DOKPLOY_DEPLOY_URL`, s'il existe. La variable de dépôt `SITE_URL` change l'adresse publique.
+
+L'image sert le site avec nginx, et **relaie le client navigateur**
+([Emu129-client-ruffle](https://github.com/Emu129/Emu129-client-ruffle)) :
+
+- `/play` affiche la page du jeu (la racine du client) ;
+- tout chemin que le site n'a pas (`ruffle/`, `client/`, `v/`, `ws/` en WebSocket, `dofus/`, `settings.js`,
+  `client-manifest.txt`…) part au client. Les versions de bureau réglées sur `https://…` continuent donc de marcher.
+
+| Variable | Rôle | Défaut |
+| --- | --- | --- |
+| `CLIENT_URL` | adresse du conteneur du client navigateur, vue depuis celui du site | `http://emu129-client:8000` |
+
+Mise en place sur Dokploy, une fois :
+
+1. Créer une application à partir de l'image `ghcr.io/emu129/emu129-site:latest`, port **8080**, avec `CLIENT_URL`
+   pointant vers le conteneur du client (même réseau Docker).
+2. Déplacer le domaine public (`dofus.rawz06.fr`) du client vers cette application. Le client n'a plus besoin de
+   domaine à lui.
+3. Copier l'URL du webhook de déploiement dans le secret `DOKPLOY_DEPLOY_URL` de ce dépôt.
+
+Sans Docker, n'importe quel hébergement statique sert `dist/` ; il faut alors relayer `/play` et les chemins du client
+soi-même, comme dans `docker/default.conf.template`.
+
+## Contenu et droits
+
+Les illustrations (`static/img/`) sont originales. Le site ne contient aucun fichier d'Ankama : ne pas y ajouter
+d'images, de logos ou de textes du jeu officiel. Dofus est une marque d'Ankama.

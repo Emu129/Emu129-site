@@ -1,0 +1,116 @@
+// Construit le site statique dans dist/ : node src/build.mjs
+// Réglages : SITE_URL (adresse publique, pour les liens du flux RSS), SITE_NAME, PLAY_PATH (page du jeu).
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { loadChangelog, loadNews, loadWiki } from "./content.mjs";
+import { newsFeed } from "./feed.mjs";
+import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const contentDir = path.join(root, "content");
+const outDir = path.resolve(root, process.env.OUT_DIR ?? "dist");
+
+const site = {
+  url: process.env.SITE_URL ?? "https://dofus.rawz06.fr",
+  name: process.env.SITE_NAME ?? "Emu129",
+  tagline: "Le monde des Douze comme en 1.29",
+  playPath: process.env.PLAY_PATH ?? "/play",
+};
+
+async function write(relativePath, content) {
+  const file = path.join(outDir, relativePath);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, content);
+}
+
+function home({ news, changelog }) {
+  const welcome = panel({
+    title: `Bienvenue sur ${escapeHtml(site.name)}`,
+    className: "welcome",
+    body: `<p><strong>${escapeHtml(site.name)}</strong> fait revivre Dofus tel qu'il était en version 1.29.1 :
+les zaaps, les donjons, les métiers, les combats au tour par tour et l'interface d'origine.</p>
+<p>Pas besoin d'installer quoi que ce soit : le jeu se lance directement dans le navigateur.</p>
+<p class="cta-row"><a class="button" href="${site.playPath}">Jouer maintenant</a>
+<a class="button button-secondary" href="/wiki/premiers-pas/">Premiers pas</a></p>`,
+  });
+  const latestNews = panel({
+    title: "Dernières news",
+    meta: `<a href="/news/">Toutes les news</a>`,
+    body: news.slice(0, 4).map(newsSummary).join("") || "<p>Aucune news pour l'instant.</p>",
+  });
+  const updates = panel({
+    title: "Dernières mises à jour",
+    meta: `<a href="/changelog/">Tout le changelog</a>`,
+    className: "changelog",
+    body: changelog.latest.map((section) => `<h2>${escapeHtml(section.heading)}</h2>${section.html}`).join(""),
+  });
+  return `${welcome}\n${latestNews}\n${updates}`;
+}
+
+async function build() {
+  const [news, wiki, changelog] = await Promise.all([
+    loadNews(path.join(contentDir, "news")),
+    loadWiki(path.join(contentDir, "wiki")),
+    loadChangelog(path.join(contentDir, "changelog.md")),
+  ]);
+  const common = { site, wiki };
+
+  await rm(outDir, { recursive: true, force: true });
+  await cp(path.join(root, "static"), outDir, { recursive: true });
+
+  await write("index.html", page({ ...common, active: "home", body: home({ news, changelog }) }));
+
+  await write("news/index.html", page({
+    ...common, title: "News", active: "news",
+    body: panel({ title: "Toutes les news", body: news.map(newsSummary).join("") || "<p>Aucune news.</p>" }),
+  }));
+  for (const item of news) {
+    await write(`news/${item.slug}/index.html`, page({
+      ...common, title: item.title, active: "news", description: item.excerpt,
+      body: panel({
+        title: escapeHtml(item.title),
+        meta: `${frenchDate(item.date)} · ${escapeHtml(item.author)}`,
+        body: `${item.html}<p class="back"><a href="/news/">Retour aux news</a></p>`,
+      }),
+    }));
+  }
+
+  const wikiIndex = wiki.map((entry) => `<li class="wiki-card"><a href="/wiki/${entry.slug}/">`
+    + `<strong>${escapeHtml(entry.title)}</strong><span>${escapeHtml(entry.description)}</span></a></li>`).join("");
+  await write("wiki/index.html", page({
+    ...common, title: "Wiki", active: "wiki",
+    body: panel({ title: "Le wiki", body: `<p>Tout ce qu'il faut savoir pour jouer sur ${escapeHtml(site.name)}.</p>`
+      + `<ul class="wiki-cards">${wikiIndex}</ul>` }),
+  }));
+  for (const entry of wiki) {
+    await write(`wiki/${entry.slug}/index.html`, page({
+      ...common, title: entry.title, active: entry.slug === "commandes" ? "commands" : "wiki",
+      description: entry.description,
+      body: panel({
+        title: escapeHtml(entry.title),
+        meta: `<a href="/wiki/">Wiki</a>`,
+        className: `wiki wiki-${entry.slug}`,
+        body: entry.html,
+      }),
+    }));
+  }
+
+  await write("changelog/index.html", page({
+    ...common, title: changelog.title, active: "changelog",
+    body: panel({ title: escapeHtml(changelog.title), className: "changelog", body: changelog.html }),
+  }));
+
+  await write("404.html", page({
+    ...common, title: "Page introuvable",
+    body: panel({ title: "Page introuvable", body: `<p>Cette page s'est perdue quelque part entre Astrub et Incarnam.</p>`
+      + `<p><a href="/">Retour à l'accueil</a></p>` }),
+  }));
+
+  await write("news.xml", newsFeed({ siteUrl: site.url, siteName: site.name, news }));
+
+  console.log(`Built ${news.length} news, ${wiki.length} wiki pages into ${path.relative(root, outDir) || "."}`);
+}
+
+await build();
