@@ -108,7 +108,8 @@ export function panel({ title, meta = "", body, className = "" }) {
 export function newsSummary(item) {
   return `<article class="news-item">
   <header class="news-head">
-    <h2><a href="/news/${item.slug}/">${escapeHtml(item.title)}</a></h2>
+    <h2><img class="news-badge" src="/img/news/${item.category}.png" alt="${item.category}" width="60" height="26">`
+    + `<a href="/news/${item.slug}/">${escapeHtml(item.title)}</a></h2>
     <span class="news-date">${frenchDate(item.date)}</span>
   </header>
   <p>${escapeHtml(item.excerpt)}</p>

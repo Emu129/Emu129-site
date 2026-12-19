@@ -49,7 +49,8 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
     title: "Dernières mises à jour",
     meta: `<a href="/changelog/">Tout le changelog</a>`,
     className: "changelog",
-    body: changelog.latest.map((section) => `<h2>${escapeHtml(section.heading)}</h2>${section.html}`).join(""),
+    body: changelog.latest.map((section) => `<h2><a href="/changelog/#${section.anchor}">`
+      + `${escapeHtml(section.heading)}</a></h2>${section.html}`).join(""),
   });
   return `${welcome}\n${latestNews}\n${updates}`;
 }
@@ -120,7 +121,8 @@ async function build() {
       + `<p><a href="/">Retour à l'accueil</a></p>` }),
   }));
 
-  await write("news.xml", newsFeed({ siteUrl: site.url, siteName: site.name, news }));
+  await write("news.xml", newsFeed({ siteUrl: site.url, siteName: site.name, news,
+    changelogSections: changelog.sections }));
 
   console.log(`Built ${news.length} news, ${wiki.length} wiki pages into ${path.relative(root, outDir) || "."}`);
 }

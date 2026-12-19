@@ -23,9 +23,21 @@ export function absoluteUrl(siteUrl, pathOrUrl) {
   return new URL(pathOrUrl, `${siteUrl.replace(/\/$/, "")}/`).href;
 }
 
-export function newsFeed({ siteUrl, siteName, news }) {
-  const items = news.map((item) => {
-    const link = absoluteUrl(siteUrl, `/news/${item.slug}/`);
+/** Les news, puis chaque section datée du changelog, les plus récentes en premier. */
+export function feedEntries(news, changelogSections = []) {
+  const entries = news.map((item) => ({ ...item, path: `/news/${item.slug}/` }));
+  for (const section of changelogSections) {
+    if (!section.date) continue;
+    entries.push({ title: `Changelog du ${section.heading}`, date: section.date, icon: "/img/news/changelog.png",
+      excerpt: section.excerpt, path: `/changelog/#${section.anchor}` });
+  }
+  // Tri stable : à date égale, les news restent avant le changelog.
+  return entries.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function newsFeed({ siteUrl, siteName, news, changelogSections = [] }) {
+  const items = feedEntries(news, changelogSections).map((item) => {
+    const link = absoluteUrl(siteUrl, item.path);
     const icon = item.icon ? `<icon>${escapeXml(absoluteUrl(siteUrl, item.icon))}</icon>` : "";
     return `<item><title>${escapeXml(item.title)}</title><link>${escapeXml(link)}</link>`
       + `<guid isPermaLink="true">${escapeXml(link)}</guid><pubDate>${rfc822(item.date)}</pubDate>${icon}`

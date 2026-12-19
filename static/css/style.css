@@ -288,6 +288,9 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
   .menu .menu-play { margin-left: 0; }
 }
 
+/* Badges des news (les mêmes qu'en jeu) */
+.news-head h2 { display: flex; align-items: center; gap: 8px; }
+.news-badge { flex-shrink: 0; }
 /* Téléchargement */
 .download-button {
   display: block;
