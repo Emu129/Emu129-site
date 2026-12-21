@@ -24,6 +24,7 @@ ${NOSCRIPT}
     <p><a class="button button-secondary" href="/api/oidc/login" data-oidc-link>Se connecter avec Authelia</a></p>
   </div>
   <p class="small">Pas encore de compte ? Demande à un maître du jeu de t'en créer un.</p>
+  <p class="small">Mot de passe oublié ? Un maître du jeu peut t'en donner un nouveau.</p>
 </section>
 
 <section data-view="account" hidden>

@@ -92,7 +92,7 @@ export function page({ site, wiki, adminWiki, title, active, description = "", b
 <title>${fullTitle}</title>
 <meta name="description" content="${escapeHtml(description || site.tagline)}">
 <link rel="icon" href="/img/emblem.svg" type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" title="News de ${escapeHtml(site.name)}" href="/news.xml">
+<link rel="alternate" type="application/rss+xml" title="Les news du serveur ${escapeHtml(site.name)}" href="/news.xml">
 <link rel="stylesheet" href="/css/style.css?v=${site.assetVersion}">
 </head>
 <body>

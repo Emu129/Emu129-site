@@ -47,6 +47,6 @@ export function newsFeed({ siteUrl, siteName, news, changelogSections = [] }) {
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>`
     + `<title>${escapeXmlText(siteName)}</title><link>${escapeXmlText(absoluteUrl(siteUrl, "/"))}</link>`
-    + `<description>News de ${escapeXmlText(siteName)}</description><language>fr</language>`
+    + `<description>Les news du serveur ${escapeXmlText(siteName)}</description><language>fr</language>`
     + `${items.join("")}</channel></rss>\n`;
 }

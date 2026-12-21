@@ -1,6 +1,6 @@
 ---
 title: Les métiers et la forgemagie arrivent
-author: L'équipe Emu129
+author: L'équipe Alaxar
 category: maj
 ---
 Grosse mise à jour pour les artisans : les **métiers** sont là. Apprenez-les auprès des maîtres de métier, récoltez les
