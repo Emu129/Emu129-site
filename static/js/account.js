@@ -26,6 +26,18 @@
     password_mismatch: "Les deux nouveaux mots de passe ne sont pas identiques.",
     unreachable: "Le serveur de jeu ne répond pas. Réessaie dans un moment.",
   };
+  // Retour de la connexion par Authelia (OpenID Connect) : /account/?oidc_error=<code>
+  var OIDC_ERRORS = {
+    no_game_account: "Aucun compte du jeu ne porte ton nom d'utilisateur Authelia. Demande à un maître du jeu de le créer.",
+    not_in_group: "Ton compte Authelia n'a pas accès au jeu.",
+    banned: "Ce compte est banni.",
+    invalid_username: "Ton nom d'utilisateur Authelia ne peut pas servir de nom de compte du jeu (lettres, chiffres, - et _).",
+    invalid_state: "La connexion a expiré ou a été ouverte dans un autre navigateur : recommence.",
+    access_denied: "Connexion annulée.",
+    account_creation_failed: "Impossible de créer ton compte du jeu (pseudo déjà pris ?). Demande à un maître du jeu.",
+    provider_unavailable: "Authelia ne répond pas. Réessaie dans un moment.",
+    provider_error: "La connexion par Authelia a échoué. Recommence.",
+  };
 
   function api(method, path, body) {
     var options = { method: method, credentials: "same-origin", headers: { Accept: "application/json" } };
@@ -137,6 +149,18 @@
     });
   }
 
+  // Bouton « Se connecter avec Authelia », seulement si le serveur a la connexion OpenID Connect. Le serveur ramène
+  // ensuite sur la page demandée (wiki des maîtres du jeu) ou ici.
+  function setUpOidc() {
+    api("GET", "/oidc").then(function (result) {
+      if (!result.ok || !result.data || !result.data.enabled) return;
+      var link = root.querySelector("[data-oidc-link]");
+      if (result.data.label) link.textContent = result.data.label;
+      link.href = "/api/oidc/login?next=" + encodeURIComponent(nextPage() || "/account/");
+      root.querySelector("[data-oidc]").hidden = false;
+    });
+  }
+
   function setUpAccountPage() {
     onSubmit(root.querySelector('[data-form="login"]'), function (values) {
       return api("POST", "/session", { username: values.username, password: values.password }).then(function (result) {
@@ -193,6 +217,9 @@
     });
 
     if (nextPage()) say("Cette page du wiki est réservée aux maîtres du jeu : connecte-toi avec un compte maître du jeu.", true);
+    var oidcError = new URLSearchParams(window.location.search).get("oidc_error");
+    if (oidcError) say(OIDC_ERRORS[oidcError] || OIDC_ERRORS.provider_error, true);
+    setUpOidc();
     loadAccount();
   }
 

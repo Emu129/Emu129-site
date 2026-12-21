@@ -332,6 +332,7 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 
 /* Mon compte et administration */
 .account-message { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font-weight: bold; }
+.account-oidc { margin: 4px 0 14px; }
 .account-error { border: 1px solid #b33; background: #fbe3dc; color: #8a1d0e; }
 .account-success { border: 1px solid var(--green-dark); background: #eef6d6; color: var(--green-dark); }
 .account-form { display: grid; gap: 8px; max-width: 360px; margin: 8px 0 14px; }

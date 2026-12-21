@@ -19,6 +19,10 @@ ${NOSCRIPT}
     <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required></label>
     <button class="button" type="submit">Se connecter</button>
   </form>
+  <div class="account-oidc" data-oidc hidden>
+    <p class="small">ou, sans mot de passe du jeu :</p>
+    <p><a class="button button-secondary" href="/api/oidc/login" data-oidc-link>Se connecter avec Authelia</a></p>
+  </div>
   <p class="small">Pas encore de compte ? Demande à un maître du jeu de t'en créer un.</p>
 </section>
 
