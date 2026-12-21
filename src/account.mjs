@@ -103,3 +103,18 @@ ${NOSCRIPT}
 </div>`,
   });
 }
+
+// Connexion du client de bureau (EMU129-90) : le relais du client ouvre cette page dans le navigateur avec le port où
+// il écoute sur 127.0.0.1 et un state aléatoire. static/js/desktop-login.js obtient un jeton de jeu avec la session du
+// site (en passant par Authelia si besoin), puis le renvoie au relais.
+export function desktopLoginPage() {
+  return panel({
+    title: "Connexion du client",
+    className: "account",
+    body: `<div data-desktop-login>
+${NOSCRIPT}
+<p class="account-message" data-message>Connexion du client de bureau en cours…</p>
+<p class="small">Le jeu s'ouvre tout seul une fois connecté. Tu pourras ensuite fermer cet onglet.</p>
+</div>`,
+  });
+}
