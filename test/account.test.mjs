@@ -24,3 +24,10 @@ test("the account page has a hidden Authelia button, shown only when the server 
   assert.match(html, /<div class="account-oidc" data-oidc hidden>/);
   assert.match(html, /href="\/api\/oidc\/login" data-oidc-link/);
 });
+
+test("the desktop login page waits for its script, which hands a game token to the local client", async () => {
+  const { desktopLoginPage } = await import("../src/account.mjs");
+  const html = desktopLoginPage();
+  assert.match(html, /data-desktop-login/);
+  assert.match(html, /data-message/);
+});

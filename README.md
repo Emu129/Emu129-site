@@ -52,6 +52,9 @@ protégé.
   d'Emu129), `/account/` propose ce bouton. Le joueur s'identifie chez Authelia et revient connecté sur le compte du jeu
   qui porte son nom d'utilisateur ; `/play` le fait alors entrer en jeu sans mot de passe. Les erreurs reviennent sur
   `/account/?oidc_error=<code>`, que la page traduit. Rien à changer dans nginx : tout passe par `/api/oidc/`.
+- **`/desktop-login/`** : page ouverte par le client de bureau quand le joueur choisit Authelia au lancement
+  (`?port=<port>&state=<state>`). Elle obtient un jeton de jeu avec la session du site, en passant par Authelia si
+  besoin, puis le renvoie au relais du client sur `http://127.0.0.1:<port>/callback`. Voir Emu129-client-ruffle.
 - **`/admin/`** : réservé aux comptes maîtres du jeu. Créer un compte (nom, mot de passe, pseudo, niveau de maître du
   jeu, question secrète), chercher dans la liste, bannir ou débannir (un compte banni est aussitôt déconnecté du jeu),
   changer le niveau de maître du jeu, réinitialiser un mot de passe. Un maître du jeu ne peut ni se bannir ni se retirer
