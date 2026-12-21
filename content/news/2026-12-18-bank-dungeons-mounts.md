@@ -1,6 +1,6 @@
 ---
 title: Banque, donjons et dragodindes
-author: L'équipe Emu129
+author: L'équipe Alaxar
 category: maj
 ---
 La banque ouvre ses coffres : parlez à un banquier pour ranger vos objets et vos kamas, partagés entre les personnages

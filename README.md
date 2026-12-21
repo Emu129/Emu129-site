@@ -1,6 +1,6 @@
-# Site Emu129
+# Site d'Alaxar
 
-Le site du serveur Emu129, dans l'esprit des sites de jeux de 2009 : news, wiki (dont les commandes), changelog, et
+Le site du serveur de jeu **Alaxar**, qui tourne avec l'émulateur Emu129, dans l'esprit des sites de jeux de 2009 : news, wiki (dont les commandes), changelog, et
 la page **Jouer** (`/play`) qui ouvre le client navigateur.
 
 Les news écrites ici s'affichent aussi **en jeu**, sur l'écran de connexion : le serveur
@@ -27,7 +27,7 @@ L'en-tête se place entre deux lignes `---` en haut du fichier :
 ```markdown
 ---
 title: Les métiers arrivent
-author: L'équipe Emu129
+author: L'équipe Alaxar
 ---
 Texte de la news, en Markdown.
 ```
@@ -91,7 +91,7 @@ Avec un serveur Emu129 lancé en local, `API_URL=http://127.0.0.1:8080 npm run d
 compte**, **Administration** et l'**Encyclopédie** marchent alors aussi en local.
 
 `npm run build` accepte `SITE_URL` (adresse publique, pour les liens absolus du flux RSS, `https://dofus.rawz06.fr`
-par défaut), `SITE_NAME`, `PLAY_PATH` et `CLIENT_RELEASES_REPO` (dépôt dont les Releases portent les clients de bureau,
+par défaut), `SITE_NAME` (`Alaxar` par défaut), `PLAY_PATH` et `CLIENT_RELEASES_REPO` (dépôt dont les Releases portent les clients de bureau,
 `Emu129/Emu129-client-ruffle` par défaut).
 
 La page **Télécharger** (`/download/`) prend les fichiers `.exe`, `.dmg` et `Linux….tar.gz` de la dernière release

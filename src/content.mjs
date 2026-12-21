@@ -89,7 +89,7 @@ export async function loadNews(directory) {
       date,
       category,
       icon: data.icon ?? `/img/news/${category}.png`,
-      author: data.author ?? "L'équipe Emu129",
+      author: data.author ?? "L'équipe Alaxar",
       excerpt: data.summary ?? excerpt(body),
       html: renderMarkdown(body),
     });

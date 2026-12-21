@@ -19,7 +19,7 @@ const outDir = path.resolve(root, process.env.OUT_DIR ?? "dist");
 
 const site = {
   url: process.env.SITE_URL ?? "https://dofus.rawz06.fr",
-  name: process.env.SITE_NAME ?? "Emu129",
+  name: process.env.SITE_NAME ?? "Alaxar",
   tagline: "Le monde des Douze comme en 1.29",
   playPath: process.env.PLAY_PATH ?? "/play",
   // Dépôt GitHub dont les Releases portent les clients de bureau.

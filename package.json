@@ -2,7 +2,7 @@
   "name": "emu129-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Emu129 website: news, wiki, changelog and the play page",
+  "description": "Alaxar website: news, wiki, changelog and the play page",
   "type": "module",
   "scripts": {
     "build": "node src/build.mjs",

@@ -1,8 +1,8 @@
 ---
-title: Le site d'Emu129 ouvre ses portes !
-author: L'équipe Emu129
+title: Le site d'Alaxar ouvre ses portes !
+author: L'équipe Alaxar
 ---
-Bienvenue sur le site d'Emu129 ! Vous y trouverez désormais tout au même endroit : les news du serveur, le
+Bienvenue sur le site d'Alaxar ! Vous y trouverez désormais tout au même endroit : les news du serveur, le
 [wiki](/wiki/) avec la liste des [commandes](/wiki/commands/), et le [changelog](/changelog/) qui suit chaque mise à
 jour.
 
