@@ -48,6 +48,10 @@ protégé.
 
 - **`/account/`** : le joueur se connecte avec ses identifiants du jeu, voit ses personnages (classe, niveau), change son
   mot de passe et sa question secrète.
+- **Se connecter avec Authelia** : si le serveur a la connexion OpenID Connect (`emu.web.oidc.enabled`, voir le README
+  d'Emu129), `/account/` propose ce bouton. Le joueur s'identifie chez Authelia et revient connecté sur le compte du jeu
+  qui porte son nom d'utilisateur ; `/play` le fait alors entrer en jeu sans mot de passe. Les erreurs reviennent sur
+  `/account/?oidc_error=<code>`, que la page traduit. Rien à changer dans nginx : tout passe par `/api/oidc/`.
 - **`/admin/`** : réservé aux comptes maîtres du jeu. Créer un compte (nom, mot de passe, pseudo, niveau de maître du
   jeu, question secrète), chercher dans la liste, bannir ou débannir (un compte banni est aussitôt déconnecté du jeu),
   changer le niveau de maître du jeu, réinitialiser un mot de passe. Un maître du jeu ne peut ni se bannir ni se retirer

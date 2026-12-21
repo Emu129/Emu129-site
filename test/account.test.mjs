@@ -18,3 +18,9 @@ test("the admin page can create accounts and list them", () => {
   assert.match(html, /data-accounts/);
   assert.match(html, /<section data-view="denied" hidden>/);
 });
+
+test("the account page has a hidden Authelia button, shown only when the server offers OpenID Connect", () => {
+  const html = accountPage();
+  assert.match(html, /<div class="account-oidc" data-oidc hidden>/);
+  assert.match(html, /href="\/api\/oidc\/login" data-oidc-link/);
+});
