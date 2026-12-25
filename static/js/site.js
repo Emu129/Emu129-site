@@ -31,7 +31,7 @@
 (function () {
   var root = document.querySelector("[data-release-repo]");
   if (!root) return;
-  var patterns = { windows: /\.exe$/i, mac: /\.dmg$/i, linux: /linux.*\.tar\.gz$/i };
+  var patterns = { windows: /\.exe$/i, mac: /\.dmg$/i, linux: /\.AppImage$/i };
 
   var agent = navigator.userAgent;
   var mine = /Windows/i.test(agent) ? "windows" : /Mac OS X|Macintosh/i.test(agent) ? "mac"

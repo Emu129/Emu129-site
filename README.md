@@ -91,10 +91,10 @@ Avec un serveur Emu129 lancé en local, `API_URL=http://127.0.0.1:8080 npm run d
 compte**, **Administration** et l'**Encyclopédie** marchent alors aussi en local.
 
 `npm run build` accepte `SITE_URL` (adresse publique, pour les liens absolus du flux RSS, `https://dofus.rawz06.fr`
-par défaut), `SITE_NAME` (`Alaxar` par défaut), `PLAY_PATH` et `CLIENT_RELEASES_REPO` (dépôt dont les Releases portent les clients de bureau,
-`Emu129/Emu129-client-ruffle` par défaut).
+par défaut), `SITE_NAME` (`Alaxar` par défaut), `PLAY_PATH` et `CLIENT_RELEASES_REPO` (dépôt dont les Releases portent l'Uplauncher,
+`Emu129/Emu129-Uplauncher` par défaut).
 
-La page **Télécharger** (`/download/`) prend les fichiers `.exe`, `.dmg` et `Linux….tar.gz` de la dernière release
+La page **Télécharger** (`/download/`) prend les fichiers `.exe`, `.dmg` et `.AppImage` de la dernière release
 de ce dépôt : à la construction, puis à nouveau dans le navigateur, pour suivre les releases publiées entre deux
 déploiements. Sans réseau, ses boutons mènent à la page des Releases. En local, `/play` n'existe pas : c'est l'image Docker qui le relie au client.
 
