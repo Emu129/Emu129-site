@@ -1,7 +1,7 @@
 ---
-title: Navigateur ou bureau
+title: Navigateur ou Uplauncher
 order: 4
-description: Jouer dans le navigateur ou avec le client de bureau, et quoi faire en cas de souci.
+description: Jouer dans le navigateur ou avec l'Uplauncher, et quoi faire en cas de souci.
 ---
 ## Dans le navigateur
 
@@ -12,11 +12,21 @@ remplace Flash Player. Rien à installer, et le jeu est toujours à jour.
 - Si l'écran reste noir, recharge la page : le navigateur garde les fichiers du jeu et le second lancement est plus
   rapide.
 
-## Client de bureau
+## Avec l'Uplauncher
 
-Un client de bureau existe aussi pour Windows, Mac (puces M et Intel) et Linux : il se télécharge sur la page
-[Télécharger](/download/), avec les étapes d'installation. Il se met à jour tout seul à chaque lancement en
-récupérant les fichiers de la version navigateur.
+L'Uplauncher est l'application d'Alaxar pour Windows, Mac (puces M et Intel) et Linux. Il se télécharge sur la page
+[Télécharger](/download/), avec les étapes d'installation. Il installe le jeu, le met à jour à chaque lancement et te
+connecte à ton compte.
+
+- **Lecteur du jeu** : Ruffle par défaut, ou le lecteur Flash d'Adobe si tu préfères. Sur un Mac à puce M, Flash
+  demande Rosetta 2.
+- **Réparer** : relit tous les fichiers du jeu et retélécharge ceux qui sont abîmés.
+- **Journaux** : ouvre le dossier des journaux, à joindre si tu signales un problème.
+
+## Depuis l'ancien client de bureau
+
+L'ancien programme « Dofus » marche encore, mais il n'a plus de nouvelle version. Installe l'Uplauncher : il reprend
+les réglages de l'ancien client la première fois que tu joues. Tu peux ensuite désinstaller « Dofus ».
 
 ## Un souci ?
 

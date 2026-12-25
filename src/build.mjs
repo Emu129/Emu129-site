@@ -23,7 +23,7 @@ const site = {
   tagline: "Le monde des Douze comme en 1.29",
   playPath: process.env.PLAY_PATH ?? "/play",
   // Dépôt GitHub dont les Releases portent les clients de bureau.
-  clientReleasesRepo: process.env.CLIENT_RELEASES_REPO ?? "Emu129/Emu129-client-ruffle",
+  clientReleasesRepo: process.env.CLIENT_RELEASES_REPO ?? "Emu129/Emu129-Uplauncher",
 };
 
 async function write(relativePath, content) {

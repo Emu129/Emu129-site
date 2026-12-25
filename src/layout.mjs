@@ -33,14 +33,14 @@ function sidebar({ site, wiki, adminWiki = [] }) {
   const wikiLinks = wiki.map((page) => `<li><a href="/wiki/${page.slug}/">${escapeHtml(page.title)}</a></li>`).join("");
   return `<aside class="sidebar">
   <a class="play-button" href="${site.playPath}"><span class="play-big">Jouer</span><span class="play-small">dans le navigateur, gratuit</span></a>
-  <a class="download-button" href="/download/"><span class="download-button-title">Télécharger le client</span><span class="download-button-platforms">Windows · Mac · Linux</span></a>
+  <a class="download-button" href="/download/"><span class="download-button-title">Télécharger l'Uplauncher</span><span class="download-button-platforms">Windows · Mac · Linux</span></a>
   <section class="box">
     <h2 class="box-title">Le serveur</h2>
     <div class="box-body">
       <p class="server-name">${escapeHtml(site.name)}</p>
       <ul class="facts">
         <li><span>Version</span> 1.29.1</li>
-        <li><span>Client</span> navigateur ou bureau</li>
+        <li><span>Client</span> web ou Uplauncher</li>
         <li><span>Prix</span> gratuit</li>
       </ul>
       <p class="small">Un projet de passionnés, sans lien avec l'éditeur du jeu.</p>

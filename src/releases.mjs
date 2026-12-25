@@ -1,11 +1,11 @@
-// Dernière version des clients de bureau, publiée dans les Releases GitHub d'Emu129-client-ruffle.
+// Dernière version de l'Uplauncher, publiée dans les Releases GitHub d'Emu129-Uplauncher.
 // Lue à la construction du site ; la page la relit aussi dans le navigateur (static/js/site.js), pour rester à jour
 // entre deux déploiements.
 
 export const PLATFORMS = [
   { key: "windows", label: "Windows", detail: "Windows 10 et 11, 64 bits", pattern: /\.exe$/i },
   { key: "mac", label: "Mac", detail: "puces M et Intel", pattern: /\.dmg$/i },
-  { key: "linux", label: "Linux", detail: "x86_64, archive .tar.gz", pattern: /linux.*\.tar\.gz$/i },
+  { key: "linux", label: "Linux", detail: "x86_64, fichier .AppImage", pattern: /\.AppImage$/i },
 ];
 
 /** Associe à chaque plateforme le fichier de la release qui lui correspond. */
