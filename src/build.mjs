@@ -121,7 +121,7 @@ async function build() {
     + `<strong>${escapeHtml(entry.title)}</strong><span>${escapeHtml(entry.description)}</span></a></li>`).join("");
   await write("wiki/admin/index.html", page({
     ...common, title: "Wiki des maîtres du jeu", active: "wiki",
-    body: panel({ title: "Wiki des maîtres du jeu", meta: `<a href="/admin/">Administration des comptes</a>`,
+    body: panel({ title: "Wiki des maîtres du jeu", meta: `<a href="/admin/">Administration</a>`,
       body: `<p>Réservé aux comptes maîtres du jeu.</p><ul class="wiki-cards">${adminWikiIndex}</ul>` }),
   }));
   for (const entry of adminWiki) {
@@ -149,7 +149,7 @@ async function build() {
   }));
 
   await write("admin/index.html", page({
-    ...common, title: "Administration des comptes", active: "account",
+    ...common, title: "Administration", active: "account",
     body: adminPage(), scripts: ["/js/account.js"],
   }));
 

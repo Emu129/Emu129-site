@@ -68,7 +68,7 @@ ${NOSCRIPT}
 
 export function adminPage() {
   return panel({
-    title: "Administration des comptes",
+    title: "Administration",
     className: "account admin",
     meta: `<a href="/account/">Mon compte</a>`,
     body: `<div data-admin-page>
@@ -100,6 +100,31 @@ ${NOSCRIPT}
     <thead><tr><th>#</th><th>Compte</th><th>Pseudo</th><th>Persos</th><th>MJ</th><th>État</th><th>Actions</th></tr></thead>
     <tbody></tbody>
   </table>
+
+  <h2 id="guildes">Guildes</h2>
+  <form class="account-form account-form-wide" data-form="guild">
+    <label>Nom de la guilde <input name="name" required maxlength="30" autocomplete="off"></label>
+    <label>Meneur (nom du personnage) <input name="leader" required maxlength="20" autocomplete="off"
+      list="admin-character-names"></label>
+    <button class="button" type="submit">Fonder la guilde</button>
+  </form>
+  <p class="small">Le blason est choisi parmi ceux encore libres. Les changements se voient tout de suite en jeu.</p>
+  <div data-guilds></div>
+  <p class="small" data-no-guilds hidden>Aucune guilde pour l'instant.</p>
+
+  <h2 id="personnages">Personnages</h2>
+  <input class="command-filter" type="search" data-character-filter
+    placeholder="Chercher un personnage, un compte ou une guilde…" aria-label="Chercher un personnage">
+  <div class="table-scroll">
+    <table data-admin-characters>
+      <thead><tr><th>Personnage</th><th>Compte</th><th>Classe</th><th>Guilde</th><th>Niveau</th><th>Camp</th>
+        <th>Grade</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="small">Baisser un niveau remet les caractéristiques et les sorts à zéro. Changer de camp y fait repartir de
+    zéro ; un neutre n'a pas de grade.</p>
+  <datalist id="admin-character-names"></datalist>
 </section>
 </div>`,
   });

@@ -8,6 +8,17 @@
 
   var BREEDS = ["", "Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Ecaflip", "Eniripsa", "Iop", "Crâ", "Sadida",
     "Sacrieur", "Pandawa"];
+  var ALIGNMENTS = [[0, "Neutre"], [1, "Bonta"], [2, "Brâkmar"], [3, "Mercenaire"]];
+  // Numéro et nom des rangs, dans l'ordre du client (lang ranks).
+  var GUILD_RANKS = [
+    [1, "Meneur"], [2, "Bras Droit"], [3, "Trésorier"], [4, "Protecteur"], [5, "Artisan"], [6, "Réserviste"],
+    [7, "Larbin"], [8, "Gardien"], [9, "Eclaireur"], [10, "Espion"], [11, "Diplomate"], [12, "Secrétaire"],
+    [33, "Tueur de familiers"], [32, "Traître"], [31, "Braconnier"], [30, "Chercheur de trésors"], [29, "Voleur"],
+    [28, "Initié"], [27, "Assassin"], [26, "Gouverneur"], [25, "Muse"], [24, "Conseiller"], [23, "Elu"],
+    [21, "Guide"], [22, "Mentor"], [20, "Recruteur"], [19, "Eleveur"], [18, "Marchand"], [17, "Apprenti"],
+    [0, "À l'essai"], [16, "Bourreau"], [15, "Déserteur"], [14, "Boulet"], [13, "Pénitent"], [34, "Mascotte"],
+    [35, "Tueur de Percepteur"],
+  ];
   var ERRORS = {
     invalid_credentials: "Nom de compte ou mot de passe incorrect.",
     banned: "Ce compte est banni.",
@@ -23,6 +34,20 @@
     invalid_game_master_level: "Le niveau de maître du jeu va de 0 à 10.",
     not_allowed_on_self: "Impossible sur ton propre compte.",
     account_not_found: "Ce compte n'existe plus.",
+    guild_not_found: "Cette guilde n'existe plus.",
+    character_not_found: "Aucun personnage ne porte ce nom.",
+    not_a_member: "Ce personnage n'a pas de guilde.",
+    already_in_guild: "Ce personnage a déjà une guilde.",
+    invalid_guild_name: "Ce nom de guilde n'est pas accepté par le jeu.",
+    guild_name_taken: "Ce nom de guilde est déjà pris.",
+    guild_full: "Cette guilde est complète : monte son niveau pour faire de la place.",
+    leader_stays: "Un meneur garde son rang et ses droits : nomme d'abord un autre meneur.",
+    invalid_rank: "Ce rang n'existe pas.",
+    invalid_level: "Le niveau va de 1 à 200.",
+    invalid_alignment: "Ce camp n'existe pas.",
+    invalid_grade: "Le grade va de 1 à 10.",
+    neutral: "Un personnage neutre n'a pas de grade : donne-lui d'abord un camp.",
+    fighting: "Ce personnage est en combat : réessaie quand il aura fini.",
     password_mismatch: "Les deux nouveaux mots de passe ne sont pas identiques.",
     unreachable: "Le serveur de jeu ne répond pas. Réessaie dans un moment.",
   };
@@ -309,7 +334,230 @@
     });
   }
 
+  // Un choix (niveau, rang…) et son bouton « OK ».
+  function choice(parent, field, label, onApply) {
+    field.className = "level-input";
+    field.setAttribute("aria-label", label);
+    parent.appendChild(field);
+    parent.appendChild(button("OK", function () { onApply(field.value); }, true));
+  }
+
+  function numberInput(min, max, value) {
+    var field = document.createElement("input");
+    field.type = "number";
+    field.min = String(min);
+    field.max = String(max);
+    field.value = String(value);
+    return field;
+  }
+
+  function textInput(maxLength, placeholder) {
+    var field = document.createElement("input");
+    field.maxLength = maxLength;
+    field.placeholder = placeholder;
+    return field;
+  }
+
+  function select(options, value) {
+    var field = document.createElement("select");
+    options.forEach(function (option) {
+      var element = document.createElement("option");
+      element.value = String(option[0]);
+      element.textContent = option[1];
+      field.appendChild(element);
+    });
+    field.value = String(value);
+    return field;
+  }
+
+  // Le premier clic demande confirmation, le deuxième agit : pas de fenêtre du navigateur.
+  function confirmButton(label, question, onConfirm) {
+    var armed = false;
+    var element = button(label, function () {
+      if (armed) {
+        onConfirm();
+        return;
+      }
+      armed = true;
+      element.textContent = question;
+      setTimeout(function () {
+        armed = false;
+        element.textContent = label;
+      }, 4000);
+    });
+    return element;
+  }
+
+  // ---------- Administration : guildes ----------
+  var guilds = [];
+  var openGuilds = {};
+
+  function changeWorld(method, path, body, success) {
+    return api(method, "/admin" + path, body).then(function (result) {
+      if (!result.ok) {
+        say(errorText(result), true);
+        messageBox.scrollIntoView({ block: "nearest" });
+        if (result.status === 401 || result.status === 403) show("denied");
+        return false;
+      }
+      say(success, false);
+      return loadWorld().then(function () { return true; });
+    });
+  }
+
+  function renderGuildMember(tbody, member) {
+    var path = "/guilds/members/" + member.id;
+    var row = document.createElement("tr");
+    cell(row, member.name + (member.online ? " (en jeu)" : ""));
+    cell(row, String(member.level));
+    choice(cell(row, ""), select(GUILD_RANKS, member.rank), "Rang de " + member.name, function (rank) {
+      changeWorld("POST", path + "/rank", { rank: Number(rank) }, "Rang de " + member.name + " changé.");
+    });
+    var rights = cell(row, member.leader ? "Tous (meneur)" : "");
+    if (!member.leader) {
+      rights.appendChild(button(member.allRights ? "Retirer tous les droits" : "Donner tous les droits", function () {
+        changeWorld("POST", path + "/rights", { all: !member.allRights }, "Droits de " + member.name + " changés.");
+      }, true));
+    }
+    cell(row, "").appendChild(confirmButton("Exclure", "Vraiment exclure ?", function () {
+      changeWorld("DELETE", path, undefined, member.name + " n'est plus dans la guilde.");
+    }));
+    tbody.appendChild(row);
+  }
+
+  function renderGuild(guild) {
+    var path = "/guilds/" + guild.id;
+    var block = document.createElement("details");
+    block.className = "admin-guild";
+    block.open = Boolean(openGuilds[guild.id]);
+    block.addEventListener("toggle", function () { openGuilds[guild.id] = block.open; });
+    var summary = document.createElement("summary");
+    summary.textContent = guild.name + " : niveau " + guild.level + ", " + guild.members.length + " / "
+      + guild.maxMembers + " membres";
+    block.appendChild(summary);
+
+    var actions = document.createElement("div");
+    actions.className = "admin-guild-actions";
+    choice(actions, numberInput(1, 200, guild.level), "Niveau de " + guild.name, function (level) {
+      changeWorld("POST", path + "/level", { level: Number(level) }, guild.name + " passe au niveau " + level + ".");
+    });
+    var name = textInput(30, "Nouveau nom");
+    actions.appendChild(name);
+    name.setAttribute("aria-label", "Nouveau nom de " + guild.name);
+    actions.appendChild(button("Renommer", function () {
+      changeWorld("POST", path + "/name", { name: name.value }, guild.name + " s'appelle maintenant " + name.value + ".");
+    }, true));
+    var newcomer = textInput(20, "Personnage");
+    newcomer.setAttribute("list", "admin-character-names");
+    newcomer.setAttribute("aria-label", "Personnage à faire entrer dans " + guild.name);
+    actions.appendChild(newcomer);
+    actions.appendChild(button("Faire entrer", function () {
+      changeWorld("POST", path + "/members", { character: newcomer.value },
+        newcomer.value + " entre dans " + guild.name + ".");
+    }, true));
+    actions.appendChild(button(guild.sizeWaived ? "Exiger le nombre de membres" : "Dispenser du nombre de membres",
+      function () {
+        changeWorld("POST", path + "/size-waiver", { waived: !guild.sizeWaived }, guild.name
+          + (guild.sizeWaived ? " doit à nouveau réunir assez de membres." : " est dispensée du nombre de membres."));
+      }, true));
+    actions.appendChild(confirmButton("Dissoudre", "Vraiment dissoudre ?", function () {
+      changeWorld("DELETE", path, undefined, "La guilde " + guild.name + " est dissoute.");
+    }));
+    block.appendChild(actions);
+
+    var scroll = document.createElement("div");
+    scroll.className = "table-scroll";
+    var table = document.createElement("table");
+    var head = document.createElement("tr");
+    ["Membre", "Niveau", "Rang", "Droits", ""].forEach(function (title) {
+      var th = document.createElement("th");
+      th.textContent = title;
+      head.appendChild(th);
+    });
+    table.appendChild(document.createElement("thead")).appendChild(head);
+    var tbody = table.appendChild(document.createElement("tbody"));
+    guild.members.forEach(function (member) { renderGuildMember(tbody, member); });
+    scroll.appendChild(table);
+    block.appendChild(scroll);
+    return block;
+  }
+
+  function renderGuilds() {
+    var list = root.querySelector("[data-guilds]");
+    list.textContent = "";
+    guilds.forEach(function (guild) { list.appendChild(renderGuild(guild)); });
+    root.querySelector("[data-no-guilds]").hidden = guilds.length !== 0;
+  }
+
+  // ---------- Administration : personnages ----------
+  var characters = [];
+
+  function renderCharacters() {
+    var query = root.querySelector("[data-character-filter]").value.trim().toLowerCase();
+    var tbody = root.querySelector("[data-admin-characters] tbody");
+    tbody.textContent = "";
+    characters.filter(function (character) {
+      return !query || [character.name, character.username, character.guild || ""].some(function (text) {
+        return text.toLowerCase().indexOf(query) !== -1;
+      });
+    }).forEach(function (character) {
+      var path = "/characters/" + character.id;
+      var row = document.createElement("tr");
+      cell(row, character.name + (character.online ? " (en jeu)" : ""));
+      cell(row, character.username);
+      cell(row, BREEDS[character.breed] || "?");
+      cell(row, character.guild || "");
+      choice(cell(row, ""), numberInput(1, 200, character.level), "Niveau de " + character.name, function (level) {
+        changeWorld("POST", path + "/level", { level: Number(level) }, character.name + " passe au niveau " + level + ".");
+      });
+      choice(cell(row, ""), select(ALIGNMENTS, character.alignment), "Camp de " + character.name, function (alignment) {
+        changeWorld("POST", path + "/alignment", { alignment: Number(alignment) },
+          "Camp de " + character.name + " changé.");
+      });
+      var grade = cell(row, "");
+      if (character.alignment !== 0) {
+        choice(grade, numberInput(1, 10, character.grade), "Grade de " + character.name, function (value) {
+          changeWorld("POST", path + "/grade", { grade: Number(value) }, character.name + " passe au grade " + value + ".");
+        });
+      }
+      tbody.appendChild(row);
+    });
+  }
+
+  function renderCharacterNames() {
+    var names = document.getElementById("admin-character-names");
+    names.textContent = "";
+    characters.forEach(function (character) {
+      var option = document.createElement("option");
+      option.value = character.name;
+      names.appendChild(option);
+    });
+  }
+
+  function loadWorld() {
+    return Promise.all([api("GET", "/admin/guilds"), api("GET", "/admin/characters")]).then(function (results) {
+      var failed = results.filter(function (result) { return !result.ok; })[0];
+      if (failed) {
+        say(errorText(failed), true);
+        return;
+      }
+      guilds = results[0].data;
+      characters = results[1].data;
+      renderGuilds();
+      renderCharacters();
+      renderCharacterNames();
+    });
+  }
+
   function setUpAdminPage() {
+    root.querySelector("[data-character-filter]").addEventListener("input", renderCharacters);
+    var guildForm = root.querySelector('[data-form="guild"]');
+    onSubmit(guildForm, function (values) {
+      return changeWorld("POST", "/guilds", { name: values.name, leader: values.leader },
+        "La guilde " + values.name + " est fondée, menée par " + values.leader + ".").then(function (done) {
+        if (done) guildForm.reset();
+      });
+    });
     root.querySelector("[data-filter]").addEventListener("input", renderAccounts);
     var createForm = root.querySelector('[data-form="create"]');
     onSubmit(createForm, function (values) {
@@ -339,7 +587,7 @@
         show("denied");
         return;
       }
-      loadAccounts();
+      loadAccounts().then(loadWorld);
     });
   }
 

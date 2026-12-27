@@ -19,6 +19,15 @@ test("the admin page can create accounts and list them", () => {
   assert.match(html, /<section data-view="denied" hidden>/);
 });
 
+test("the admin page manages guilds and characters", () => {
+  const html = adminPage();
+  assert.match(html, /data-form="guild"/);
+  assert.match(html, /data-guilds/);
+  assert.match(html, /data-admin-characters/);
+  assert.match(html, /data-character-filter/);
+  assert.match(html, /<datalist id="admin-character-names">/);
+});
+
 test("the account page has a hidden Authelia button, shown only when the server offers OpenID Connect", () => {
   const html = accountPage();
   assert.match(html, /<div class="account-oidc" data-oidc hidden>/);

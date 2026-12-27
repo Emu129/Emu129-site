@@ -59,6 +59,8 @@ protégé.
   jeu, question secrète), chercher dans la liste, bannir ou débannir (un compte banni est aussitôt déconnecté du jeu),
   changer le niveau de maître du jeu, réinitialiser un mot de passe. Un maître du jeu ne peut ni se bannir ni se retirer
   ses propres droits.
+  Il y gère aussi les **guildes** (fonder, faire entrer, exclure, rang, droits, niveau, nom, dispense du nombre de
+  membres, dissoudre) et les **personnages** (niveau, camp, grade), en jeu ou non.
 
 Ces pages sont statiques : `static/js/account.js` parle à l'API des comptes du serveur
 [Emu129](https://github.com/Emu129/Emu129), sur `/api/`, que l'image Docker relaie vers `SERVER_URL`. La session tient
