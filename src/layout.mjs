@@ -55,7 +55,7 @@ function sidebar({ site, wiki, adminWiki = [] }) {
   <section class="box" data-game-master-only hidden>
     <h2 class="box-title">Maître du jeu</h2>
     <div class="box-body"><ul class="links">
-      <li><a href="/admin/">Administration des comptes</a></li>
+      <li><a href="/admin/">Administration</a></li>
       ${adminLinks}
     </ul></div>
   </section>

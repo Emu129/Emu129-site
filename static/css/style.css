@@ -338,7 +338,7 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .account-form { display: grid; gap: 8px; max-width: 360px; margin: 8px 0 14px; }
 .account-form-wide { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: none; align-items: end; }
 .account-form label { display: grid; gap: 3px; font-size: 12px; font-weight: bold; color: var(--ink-soft); }
-.account-form input, .level-input, .password-reset input {
+.account-form input, .level-input, .password-reset input, .admin-guild-actions input {
   padding: 6px 8px;
   border: 2px solid var(--wood-light);
   border-radius: 6px;
@@ -357,6 +357,11 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .password-reset input { width: 140px; margin: 4px 4px 0 0; padding: 3px 6px; font-size: 11px; }
 .account-banned td { color: #8a1d0e; text-decoration: line-through; }
 .account-banned td:last-child, .account-banned td:nth-child(5) { text-decoration: none; }
+select.level-input { width: auto; max-width: 150px; }
+.admin-guild { margin: 6px 0; padding: 6px 12px; border: 1px solid #c8b17e; border-radius: 10px; background: #fbf5e3; }
+.admin-guild summary { cursor: pointer; font-weight: bold; color: var(--wood); }
+.admin-guild-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.admin-guild-actions input:not(.level-input) { width: 130px; padding: 3px 6px; }
 
 /* Encyclopédie */
 .encyclopedia-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 12px; border-bottom: 2px solid var(--wood); }
