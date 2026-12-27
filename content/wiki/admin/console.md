@@ -32,7 +32,7 @@ Entre `<chevrons>` : valeur obligatoire. Entre `[crochets]` : valeur facultative
 | `GUILD RANK <0 à 35> [personnage]` | changer son rang (0 à l'essai, 1 meneur, 2 bras droit, 3 trésorier…) ; au rang 1, l'ancien meneur devient bras droit |
 | `GUILD RIGHTS <ALL\|NONE> [personnage]` | lui donner tous les droits de la guilde, ou les retirer |
 | `GUILD LEVEL <niveau> [personnage]` | porter la guilde du personnage à un niveau, de 1 à 200 |
-| `GUILD FREE [personnage]`, `GUILD STRICT [personnage]` | dispenser la guilde des 10 membres nécessaires aux percepteurs, ou plus |
+| `GUILD FREE [personnage]`, `GUILD STRICT [personnage]` | dispenser la guilde du minimum de membres, ou plus |
 | `GUILD RENAME <nom> [personnage]` / `GUILD DISBAND [personnage]` | renommer sa guilde / la dissoudre |
 | `KAMAS <montant> [personnage]` | donner des kamas (à toi par défaut) |
 | `LEVEL <niveau> [personnage]` | passer un personnage (toi par défaut, sinon par son nom, en jeu ou non) à un niveau. En montant, il gagne les points des niveaux passés et apprend ses sorts ; en baissant, tout son équipement retourne dans le sac, ses caractéristiques et ses sorts repartent de zéro avec tous les points de son nouveau niveau |
