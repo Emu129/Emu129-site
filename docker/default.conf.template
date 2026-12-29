@@ -26,9 +26,8 @@ map $uri $legacy_redirect {
     ~^/wiki/premiers-pas/?$                   /wiki/getting-started/;
     ~^/wiki/panel-admin/?$                    /wiki/admin/panel/;
     ~^/wiki/admin-panel/?$                    /wiki/admin/panel/;
-    ~^/news/ouverture-du-site/?$              /news/site-launch/;
-    ~^/news/metiers-et-forgemagie/?$          /news/jobs-and-forgemagic/;
-    ~^/news/banque-donjons-montures/?$        /news/bank-dungeons-mounts/;
+    # News d'avant l'ouverture, retirées avec la 1.2.0 (EMU129-314).
+    ~^/news/(ouverture-du-site|site-launch|metiers-et-forgemagie|jobs-and-forgemagic|banque-donjons-montures|bank-dungeons-mounts|uplauncher)/?$  /news/;
 }
 
 server {

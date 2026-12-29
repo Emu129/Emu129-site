@@ -64,9 +64,9 @@ test("changelog sections have anchors, dates and excerpts", async () => {
   const { loadChangelog } = await import("../src/content.mjs");
   const directory = await mkdtemp(path.join(tmpdir(), "changelog-"));
   const file = path.join(directory, "changelog.md");
-  await writeFile(file, "Intro.\n\n## 19 décembre 2026\n\n- Métiers.\n- Forgemagie.\n\n## Version 0.1\n\n- Début.\n");
+  await writeFile(file, "Intro.\n\n## 1.2.0 - 29 décembre 2026\n\n- Ouverture.\n\n## 19 décembre 2026\n\n- Métiers.\n- Forgemagie.\n\n## Version 0.1\n\n- Début.\n");
   const changelog = await loadChangelog(file);
   assert.deepEqual(changelog.sections.map((section) => [section.anchor, section.date, section.excerpt]),
-    [["2026-12-19", "2026-12-19", "Métiers. Forgemagie."], ["version-0-1", null, "Début."]]);
+    [["1-2-0", "2026-12-29", "Ouverture."], ["2026-12-19", "2026-12-19", "Métiers. Forgemagie."], ["version-0-1", null, "Début."]]);
   assert.ok(changelog.html.includes('<h2 id="2026-12-19">19 décembre 2026</h2>'));
 });
