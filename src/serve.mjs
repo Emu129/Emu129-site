@@ -18,6 +18,7 @@ const TYPES = {
 
 /** Les fiches (/encyclopedia/items/42/, /characters/4007/Nom/) n'existent pas en fichier : c'est la page de la rubrique. */
 function rewrite(urlPath) {
+  if (/^\/guilds\/\d+\/\d+\/?$/.test(urlPath)) return "/guilds/";
   if (/^\/characters\/\d+\/[^/]+\/?$/.test(urlPath)) return "/characters/";
   const sheet = urlPath.match(/^\/encyclopedia\/(monsters|items|sets|dungeons)\/\d+\/?$/);
   return sheet ? `/encyclopedia/${sheet[1]}/` : urlPath;

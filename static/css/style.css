@@ -499,3 +499,11 @@ select.level-input { width: auto; max-width: 150px; }
 .event-running { color: #3f6f14; font-weight: bold; }
 .event { margin-top: 20px; scroll-margin-top: 12px; }
 .event-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+
+/* Blasons : une forme blanche ou beige du client, découpée et teinte de la couleur choisie par la guilde */
+.emblem { position: relative; display: inline-block; flex: none; width: 128px; height: 128px; }
+.emblem-back, .emblem-up { position: absolute; inset: 0; -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; }
+.emblem-back { background-image: var(--shape); background-position: center; background-size: contain; background-repeat: no-repeat; background-blend-mode: multiply; filter: brightness(1.12); }
+.emblem-up { inset: 22%; }
+.emblem-small { width: 34px; height: 34px; }
+.character small a { color: inherit; font-weight: normal; }

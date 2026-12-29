@@ -8,16 +8,6 @@
 
   var BREEDS = Alaxar.BREEDS;
   var ALIGNMENTS = [[0, "Neutre"], [1, "Bonta"], [2, "Brâkmar"], [3, "Mercenaire"]];
-  // Numéro et nom des rangs, dans l'ordre du client (lang ranks).
-  var GUILD_RANKS = [
-    [1, "Meneur"], [2, "Bras Droit"], [3, "Trésorier"], [4, "Protecteur"], [5, "Artisan"], [6, "Réserviste"],
-    [7, "Larbin"], [8, "Gardien"], [9, "Eclaireur"], [10, "Espion"], [11, "Diplomate"], [12, "Secrétaire"],
-    [33, "Tueur de familiers"], [32, "Traître"], [31, "Braconnier"], [30, "Chercheur de trésors"], [29, "Voleur"],
-    [28, "Initié"], [27, "Assassin"], [26, "Gouverneur"], [25, "Muse"], [24, "Conseiller"], [23, "Elu"],
-    [21, "Guide"], [22, "Mentor"], [20, "Recruteur"], [19, "Eleveur"], [18, "Marchand"], [17, "Apprenti"],
-    [0, "À l'essai"], [16, "Bourreau"], [15, "Déserteur"], [14, "Boulet"], [13, "Pénitent"], [34, "Mascotte"],
-    [35, "Tueur de Percepteur"],
-  ];
   var ERRORS = {
     invalid_credentials: "Nom de compte ou mot de passe incorrect.",
     banned: "Ce compte est banni.",
@@ -472,7 +462,7 @@
     var row = document.createElement("tr");
     cell(row, member.name + (member.online ? " (en jeu)" : ""));
     cell(row, String(member.level));
-    choice(cell(row, ""), select(GUILD_RANKS, member.rank), "Rang de " + member.name, function (rank) {
+    choice(cell(row, ""), select(Alaxar.GUILD_RANKS, member.rank), "Rang de " + member.name, function (rank) {
       changeWorld("POST", path + "/rank", { rank: Number(rank) }, "Rang de " + member.name + " changé.");
     });
     var rights = cell(row, member.leader ? "Tous (meneur)" : "");

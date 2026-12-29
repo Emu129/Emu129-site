@@ -190,6 +190,12 @@ async function build() {
     body: sheetPage("character"), scripts: ["/js/community.js"],
   }));
 
+  await write("guilds/index.html", page({
+    ...common, title: "Page d'une guilde", active: "ladder",
+    description: "Blason, niveau et membres d'une guilde du serveur.",
+    body: sheetPage("guild"), scripts: ["/js/community.js"],
+  }));
+
   await write("events/index.html", page({
     ...common, title: "Almanax et événements", active: "home",
     description: "La date du monde des Douze et le calendrier des événements du serveur.",

@@ -75,7 +75,7 @@ server {
 
     # Liste des serveurs, encyclopédie, classements et état des serveurs : publics et en lecture seule, le serveur dit lui-même combien de
     # temps les garder en cache.
-    location ~ ^/api/(servers$|(servers/[0-9]+/)?(status$|events$|(encyclopedia|ladder)/)) {
+    location ~ ^/api/(servers$|(servers/[0-9]+/)?(status$|events$|guilds/[0-9]+$|(encyclopedia|ladder)/)) {
         resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
         set $emu_server ${SERVER_URL};
         proxy_pass $emu_server;
@@ -95,6 +95,11 @@ server {
     # Page d'un personnage (/characters/4007/Nom/) : le script lit le serveur et le nom dans l'adresse.
     location ~ ^/characters/[0-9]+/[^/]+/?$ {
         try_files /characters/index.html =404;
+    }
+
+    # Page d'une guilde (/guilds/4007/12/) : de même, avec son numéro.
+    location ~ ^/guilds/[0-9]+/[0-9]+/?$ {
+        try_files /guilds/index.html =404;
     }
 
     # Dessins du jeu (objets, monstres, blasons…) : dans l'image du client, jamais dans celle du site. Le client les donne

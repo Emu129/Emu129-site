@@ -4,6 +4,17 @@
   var STORAGE_KEY = "alaxar.server";
   var NO_PICTURE = "/img/no-picture.svg";
 
+  // Numéro et nom des rangs, dans l'ordre du client (lang ranks).
+  var GUILD_RANKS = [
+    [1, "Meneur"], [2, "Bras Droit"], [3, "Trésorier"], [4, "Protecteur"], [5, "Artisan"], [6, "Réserviste"],
+    [7, "Larbin"], [8, "Gardien"], [9, "Eclaireur"], [10, "Espion"], [11, "Diplomate"], [12, "Secrétaire"],
+    [33, "Tueur de familiers"], [32, "Traître"], [31, "Braconnier"], [30, "Chercheur de trésors"], [29, "Voleur"],
+    [28, "Initié"], [27, "Assassin"], [26, "Gouverneur"], [25, "Muse"], [24, "Conseiller"], [23, "Elu"],
+    [21, "Guide"], [22, "Mentor"], [20, "Recruteur"], [19, "Eleveur"], [18, "Marchand"], [17, "Apprenti"],
+    [0, "À l'essai"], [16, "Bourreau"], [15, "Déserteur"], [14, "Boulet"], [13, "Pénitent"], [34, "Mascotte"],
+    [35, "Tueur de Percepteur"],
+  ];
+
   // Petit constructeur d'éléments : el("a", { href: "/x", className: "y" }, ["texte", autreElement]).
   // Les données reçues ne passent jamais par innerHTML.
   function el(tag, attributes, children) {
@@ -143,6 +154,30 @@
   }
 
   /** Un texte, avec le dessin du jeu à sa gauche. */
+  /** Le nom d'une guilde, vers sa page ; sans lien si l'on ne sait pas de quel serveur elle est. */
+  function guildLink(server, guild, name) {
+    var shown = name || guild.name;
+    return server ? el("a", { href: "/guilds/" + server.id + "/" + guild.id + "/" }, [shown]) : shown;
+  }
+
+  function color(rgb) {
+    return "#" + ("00000" + rgb.toString(16)).slice(-6);
+  }
+
+  /** Une forme du client teinte de sa couleur ; style.css la découpe d'après --shape. */
+  function shape(kind, id, rgb) {
+    var node = el("span", { className: "emblem-" + kind });
+    node.style.setProperty("--shape", 'url("/images/emblems/' + kind + "/" + id + '.webp")');
+    node.style.backgroundColor = color(rgb);
+    return node;
+  }
+
+  /** Le blason d'une guilde, dessiné comme en jeu : le symbole sur l'écu. */
+  function emblem(drawn, className) {
+    return el("span", { className: "emblem" + (className ? " " + className : ""), "aria-hidden": "true" }, [
+      shape("back", drawn.background, drawn.backgroundColor), shape("up", drawn.symbol, drawn.symbolColor)]);
+  }
+
   function pictured(image, node) {
     return el("span", { className: "pictured" }, [picture(image), node]);
   }
@@ -152,7 +187,8 @@
     var name = el("strong", { text: who.name });
     return pictured("faces/" + who.breed + who.gender, el("span", { className: "character" }, [
       who.profile && server
-        ? el("a", { href: "/characters/" + server.id + "/" + encodeURIComponent(who.name) + "/" }, [name]) : name, who.guild ? el("small", { text: who.guild.name }) : null]));
+        ? el("a", { href: "/characters/" + server.id + "/" + encodeURIComponent(who.name) + "/" }, [name]) : name,
+      who.guild ? el("small", {}, [guildLink(server, who.guild)]) : null]));
   }
 
   /** Les boutons de choix du serveur, placés en tête de `parent` ; rien s'il n'y en a qu'un. */
@@ -184,7 +220,7 @@
   window.Alaxar = { el: el, number: number, picture: picture, servers: servers, currentServer: currentServer, choose: choose,
     gameApi: gameApi, serverPicker: serverPicker,
     read: read, clear: clear, renderPager: renderPager, table: table, pictured: pictured, character: character,
-    sheetAddress: sheetAddress,
+    sheetAddress: sheetAddress, guildLink: guildLink, emblem: emblem, color: color, GUILD_RANKS: GUILD_RANKS,
     BREEDS: ["", "Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Ecaflip", "Eniripsa", "Iop", "Crâ", "Sadida",
       "Sacrieur", "Pandawa"] };
 })();
