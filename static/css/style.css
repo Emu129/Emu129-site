@@ -113,7 +113,7 @@ a:hover { color: var(--orange-dark); }
 
 .menu a {
   display: block;
-  padding: 10px 16px;
+  padding: 10px 13px;
   color: #f7e3b5;
   font-weight: bold;
   text-decoration: none;
@@ -447,3 +447,14 @@ select.level-input { width: auto; max-width: 150px; }
 .game-portrait { width: 140px; height: 140px; flex: none; object-fit: contain; margin: 0 auto; }
 .encyclopedia-recipe, .encyclopedia-used-in { padding-left: 0; list-style: none; }
 .encyclopedia-list td { vertical-align: middle; }
+
+/* Ladder */
+.rank { display: inline-block; min-width: 26px; padding: 3px 4px; border-radius: 13px; text-align: center; font-weight: bold; }
+.rank-1 { background: #f2c230; color: #4a2f00; }
+.rank-2 { background: #cfd3d6; color: #333; }
+.rank-3 { background: #d59a63; color: #3d1f05; }
+.character { display: inline-flex; flex-direction: column; }
+.character small { color: var(--ink-soft); }
+.ladder-list td:first-child, .ladder-list th:first-child { width: 1%; }
+/* Une colonne de grille ne s'élargit pas à son contenu : un tableau trop large défile dans son cadre. */
+.content { min-width: 0; }

@@ -87,6 +87,63 @@
     });
   }
 
+  /** Lit une page publique du serveur de jeu choisi ; { notFound: true } si elle n'existe pas, refusé s'il est arrêté. */
+  function read(path) {
+    return gameApi(path).then(function (address) {
+      return fetch(address, { headers: { Accept: "application/json" } });
+    }).then(function (response) {
+      if (response.status === 404) return { notFound: true };
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    });
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  /** Les boutons de page d'une liste { page, pageCount } ; go(numéro) quand on en choisit une. */
+  function renderPager(pager, page, go) {
+    clear(pager);
+    if (page.pageCount <= 1) return;
+    function button(target, label, isCurrent) {
+      var node = el("button", { type: "button", className: "button button-small" + (isCurrent ? " current" : ""),
+        text: label, disabled: isCurrent, "aria-current": isCurrent ? "page" : null });
+      node.addEventListener("click", function () { go(target); });
+      return node;
+    }
+    if (page.page > 1) pager.appendChild(button(page.page - 1, "« Précédente"));
+    var first = Math.max(1, page.page - 3);
+    var last = Math.min(page.pageCount, page.page + 3);
+    if (first > 1) { pager.appendChild(button(1, "1")); if (first > 2) pager.appendChild(el("span", { text: "…" })); }
+    for (var number = first; number <= last; number++) pager.appendChild(button(number, String(number), number === page.page));
+    if (last < page.pageCount) {
+      if (last < page.pageCount - 1) pager.appendChild(el("span", { text: "…" }));
+      pager.appendChild(button(page.pageCount, String(page.pageCount)));
+    }
+    if (page.page < page.pageCount) pager.appendChild(button(page.page + 1, "Suivante »"));
+  }
+
+  /** Un tableau : titres des colonnes, puis cellules (texte ou élément) de chaque ligne. */
+  function table(className, columns, rows) {
+    return el("table", { className: className }, [
+      el("thead", {}, [el("tr", {}, columns.map(function (column) { return el("th", { text: column }); }))]),
+      el("tbody", {}, rows.map(function (cells) {
+        return el("tr", {}, cells.map(function (cell) { return el("td", {}, [cell]); }));
+      }))]);
+  }
+
+  /** Un texte, avec le dessin du jeu à sa gauche. */
+  function pictured(image, node) {
+    return el("span", { className: "pictured" }, [picture(image), node]);
+  }
+
+  /** Un personnage : son portrait, son nom et sa guilde. */
+  function character(who) {
+    return pictured("faces/" + who.breed + who.gender, el("span", { className: "character" }, [
+      el("strong", { text: who.name }), who.guild ? el("small", { text: who.guild.name }) : null]));
+  }
+
   /** Les boutons de choix du serveur, placés en tête de `parent` ; rien s'il n'y en a qu'un. */
   function serverPicker(parent, onChange) {
     return Promise.all([servers(), currentServer()]).then(function (results) {
@@ -115,6 +172,7 @@
 
   window.Alaxar = { el: el, number: number, picture: picture, servers: servers, currentServer: currentServer, choose: choose,
     gameApi: gameApi, serverPicker: serverPicker,
+    read: read, clear: clear, renderPager: renderPager, table: table, pictured: pictured, character: character,
     BREEDS: ["", "Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Ecaflip", "Eniripsa", "Iop", "Crâ", "Sadida",
       "Sacrieur", "Pandawa"] };
 })();

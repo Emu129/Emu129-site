@@ -11,6 +11,7 @@ import { newsFeed } from "./feed.mjs";
 import { downloadPage } from "./download.mjs";
 import { accountPage, adminPage, desktopLoginPage } from "./account.mjs";
 import { SECTIONS, encyclopediaPage } from "./encyclopedia.mjs";
+import { ladderPage } from "./ladder.mjs";
 import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -172,6 +173,12 @@ async function build() {
       body: encyclopediaPage(section.key), scripts: ["/js/common.js", "/js/encyclopedia.js"],
     }));
   }
+
+  await write("ladder/index.html", page({
+    ...common, title: "Ladder", active: "ladder",
+    description: "Les classements du serveur : personnages, guildes, métiers et succès.",
+    body: ladderPage(), scripts: ["/js/common.js", "/js/ladder.js"],
+  }));
 
   await write("changelog/index.html", page({
     ...common, title: changelog.title, active: "changelog",

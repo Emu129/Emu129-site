@@ -84,10 +84,16 @@ client ([Emu129-client-ruffle](https://github.com/Emu129/Emu129-client-ruffle), 
 fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montrer ; s'il en manque une, c'est
 `static/img/no-picture.svg`. En local, `IMAGES_DIR=<dossier>` les donne à `npm run dev`.
 
+## Ladder
+
+**`/ladder/`** : classements des personnages (avec un choix de classe), des guildes, des métiers et des succès, lus par
+`static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les maîtres du jeu et les
+comptes bannis, et n'y donne jamais un nom de compte.
+
 ## Plusieurs serveurs de jeu
 
-Le serveur annonce ses serveurs de jeu sur `/api/servers`. S'il y en a plusieurs, l'encyclopédie et l'administration
-proposent de choisir (`static/js/common.js`) : le choix passe par `?server=<identifiant>` dans l'adresse, puis est retenu
+Le serveur annonce ses serveurs de jeu sur `/api/servers`. S'il y en a plusieurs, l'encyclopédie, le ladder et
+l'administration proposent de choisir (`static/js/common.js`) : le choix passe par `?server=<identifiant>` dans l'adresse, puis est retenu
 dans le navigateur, et les pages lisent `/api/servers/<identifiant>/…`. Avec un seul serveur, rien ne change à l'écran.
 
 ## Construire et prévisualiser
