@@ -3,6 +3,15 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.3.0 - 29 décembre 2026
+
+- La saison Temporis Parchomancie s'ouvre sur Lithiniel, où tout le monde repart de zéro. Eratz ne change pas.
+- La Tour des défis a 42 étages, avec leurs gardiens, leurs clés cachées et leurs Dofus.
+- 55 sorts s'apprennent grâce aux pages laissées par les monstres.
+- La collection de sorts et les decks se rangent dans un livre ouvert.
+- La fenêtre du sablier montre la progression, les étages et les règles de la saison.
+- La Parchouette à nourrir, les Sablés Yé et les Parchotons rejoignent l'aventure.
+
 ## 1.2.3 - 29 décembre 2026
 
 - Les statues de classe ramènent à Incarnam à tout niveau : la limite du niveau 15 est retirée.
