@@ -61,7 +61,7 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
 /** Empreinte de la feuille de style et du script : change à chaque modification, pour que le navigateur les recharge. */
 async function assetVersion() {
   const hash = createHash("sha256");
-  for (const file of ["static/css/style.css", "static/js/site.js", "static/js/account.js", "static/js/desktop-login.js", "static/js/encyclopedia.js"]) hash.update(await readFile(path.join(root, file)));
+  for (const file of ["static/css/style.css", "static/js/session.js", "static/js/site.js", "static/js/account.js", "static/js/desktop-login.js", "static/js/encyclopedia.js"]) hash.update(await readFile(path.join(root, file)));
   return hash.digest("hex").slice(0, 10);
 }
 

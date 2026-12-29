@@ -52,6 +52,11 @@ protégé.
   d'Emu129), `/account/` propose ce bouton. Le joueur s'identifie chez Authelia et revient connecté sur le compte du jeu
   qui porte son nom d'utilisateur ; `/play` le fait alors entrer en jeu sans mot de passe. Les erreurs reviennent sur
   `/account/?oidc_error=<code>`, que la page traduit. Rien à changer dans nginx : tout passe par `/api/oidc/`.
+- **Rester connecté** : `static/js/session.js`, chargé sur toutes les pages, demande au serveur qui est connecté ; le
+  cookie repart alors pour trente jours. Sans session, il tente une connexion silencieuse par Authelia dans un cadre caché
+  (`/api/oidc/login?silent=true`) : un joueur déjà connecté à Authelia l'est aussitôt sur le site, sinon rien ne se voit.
+  Une seule tentative par visite, et aucune après « Se déconnecter » tant que le joueur ne s'est pas reconnecté. Les
+  autres scripts attendent `AlaxarSession.ready` (le compte connecté, ou `null`).
 - **`/desktop-login/`** : page ouverte par le client de bureau quand le joueur choisit Authelia au lancement
   (`?port=<port>&state=<state>`). Elle obtient un jeton de jeu avec la session du site, en passant par Authelia si
   besoin, puis le renvoie au relais du client sur `http://127.0.0.1:<port>/callback`. Voir Emu129-client-ruffle.

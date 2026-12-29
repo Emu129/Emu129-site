@@ -24,7 +24,10 @@
       headers: { Accept: "application/json" } });
   }
 
-  post("/session/play-token").then(function (response) {
+  // session.js essaie d'abord la connexion silencieuse : un joueur connu d'Authelia ne quitte pas la page.
+  window.AlaxarSession.ready.then(function () {
+    return post("/session/play-token");
+  }).then(function (response) {
     if (response.status === 401) {
       return fetch("/api/oidc", { credentials: "same-origin" }).then(function (oidc) {
         return oidc.ok ? oidc.json() : {};

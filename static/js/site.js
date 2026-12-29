@@ -67,12 +67,9 @@
 // Ce n'est qu'un confort : les pages elles-mêmes sont protégées par le serveur.
 (function () {
   var hidden = document.querySelectorAll("[data-game-master-only]");
-  if (!hidden.length || !window.fetch) return;
-  fetch("/api/session", { credentials: "same-origin", headers: { Accept: "application/json" } })
-    .then(function (response) { return response.ok ? response.json() : null; })
-    .then(function (me) {
-      if (!me || !me.gameMaster) return;
-      hidden.forEach(function (element) { element.hidden = false; });
-    })
-    .catch(function () { /* serveur injoignable : les liens restent cachés */ });
+  if (!hidden.length || !window.AlaxarSession) return;
+  window.AlaxarSession.ready.then(function (me) {
+    if (!me || !me.gameMaster) return;
+    hidden.forEach(function (element) { element.hidden = false; });
+  });
 })();

@@ -204,7 +204,12 @@
     });
 
     root.querySelector('[data-action="logout"]').addEventListener("click", function () {
-      api("DELETE", "/session").then(function () {
+      api("DELETE", "/session").then(function (result) {
+        if (!result.ok) {
+          say(errorText(result), true);
+          return;
+        }
+        window.AlaxarSession.loggedOut();
         say("Tu es déconnecté.", false);
         show("login");
       });
@@ -241,11 +246,20 @@
       });
     });
 
-    if (nextPage()) say("Cette page du wiki est réservée aux maîtres du jeu : connecte-toi avec un compte maître du jeu.", true);
     var oidcError = new URLSearchParams(window.location.search).get("oidc_error");
     if (oidcError) say(OIDC_ERRORS[oidcError] || OIDC_ERRORS.provider_error, true);
     setUpOidc();
-    loadAccount();
+    // La session peut s'ouvrir toute seule par Authelia (session.js) : on attend de savoir avant de montrer la page.
+    window.AlaxarSession.ready.then(function (me) {
+      if (nextPage() && me && me.gameMaster) {
+        window.location.replace(nextPage());
+        return;
+      }
+      if (nextPage() && !oidcError) {
+        say("Cette page du wiki est réservée aux maîtres du jeu : connecte-toi avec un compte maître du jeu.", true);
+      }
+      loadAccount();
+    });
   }
 
   // ---------- Administration ----------
@@ -576,7 +590,7 @@
       });
     });
 
-    api("GET", "/session").then(function (result) {
+    window.AlaxarSession.ready.then(function () { return api("GET", "/session"); }).then(function (result) {
       if (!result.ok) {
         if (result.status !== 401) say(errorText(result), true);
         show("denied");
