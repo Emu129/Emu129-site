@@ -19,7 +19,7 @@ function links(document, selector) {
 
 test("the menu holds the sections only", () => {
   assert.deepEqual(links(render("home"), ".menu"),
-    ["/", "/news/", "/wiki/", "/encyclopedia/", "/ladder/", "/shop/", "/account/"]);
+    ["/", "/news/", "/wiki/", "/encyclopedia/", "/ladder/", "/shop/", "/account/", "/play"]);
 });
 
 test("the pages that left the menu stay reachable from every page", () => {
@@ -30,6 +30,12 @@ test("the pages that left the menu stay reachable from every page", () => {
 test("the wiki pages are listed in the column of the wiki only", () => {
   assert.ok(links(render("wiki"), ".sidebar").includes("/wiki/commands/"));
   assert.ok(!links(render("ladder"), ".sidebar").includes("/wiki/commands/"));
+});
+
+test("the banner does not push Play: on a phone it is a link of the menu", () => {
+  const document = render("home");
+  assert.deepEqual(links(document, ".banner"), ["/"]);
+  assert.equal(document.querySelector(".menu-play a").textContent, "Jouer");
 });
 
 test("the phone menu button opens the menu", () => {

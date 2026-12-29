@@ -89,8 +89,8 @@ a:hover { color: var(--orange-dark); }
   text-shadow: 0 1px 2px #000;
 }
 
-/* Menu et Jouer du bandeau : seulement sur un petit écran, où il n'y a ni menu en ligne ni colonne à gauche. */
-.banner-play, .menu-button { display: none; }
+/* Bouton Menu et lien Jouer du menu : seulement sur un petit écran, où il n'y a ni menu en ligne ni bouton de la colonne. */
+.menu-button, .menu-play { display: none; }
 
 /* Menu : en ligne ; sur un petit écran, un volet que le bouton Menu ouvre (attribut popover). */
 .menu {
@@ -557,7 +557,7 @@ select.level-input { width: auto; max-width: 150px; }
 .emblem-small { width: 34px; height: 34px; }
 .character small a { color: inherit; font-weight: normal; }
 
-/* Petits écrans : bandeau réduit à une barre qui reste en haut (Menu, nom, Jouer), page bord à bord, cibles d'au moins
+/* Petits écrans : bandeau réduit à une barre qui reste en haut (nom, Menu), page bord à bord, cibles d'au moins
    44 px, champs en 16 px (en dessous, l'iPhone zoome dans la page). En dernier, pour l'emporter sur le reste. */
 @media (max-width: 860px) {
   html { scroll-padding-top: 68px; }
@@ -569,7 +569,8 @@ select.level-input { width: auto; max-width: 150px; }
   .logo-emblem { width: 38px; height: 38px; }
   .logo-text { font-size: 24px; -webkit-text-stroke-width: 1px; }
   .logo-text small { display: none; }
-  .menu-button, .banner-play {
+  .menu-button {
+    order: 2;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -584,8 +585,6 @@ select.level-input { width: auto; max-width: 150px; }
     cursor: pointer;
   }
   .menu-button::before { content: "☰"; margin-right: 7px; }
-  .banner-play { border-color: #6b3200; background: linear-gradient(#f09a2c, #cf6c00 55%, #b45a00); color: #fff; }
-  .banner-play:hover { color: #fff; }
 
   /* Un navigateur sans popover ignore cette règle et garde le menu affiché sous le bandeau. */
   .menu:not(:popover-open) { display: none; }
@@ -596,6 +595,7 @@ select.level-input { width: auto; max-width: 150px; }
   .menu a, .menu .menu-account a { padding: 13px 20px; border: 0; border-bottom: 1px solid rgba(0, 0, 0, 0.35); box-shadow: none; font-size: 17px; }
   .menu a.active, .menu .menu-account a.active { box-shadow: inset 4px 0 0 var(--orange); }
   .menu .menu-account { margin-left: 0; }
+  .menu .menu-play { display: block; }
 
   .columns { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 10px; }
   .sidebar { order: 2; }
@@ -652,7 +652,6 @@ select.level-input { width: auto; max-width: 150px; }
 }
 
 @media (max-width: 359px) {
-  .logo-emblem { display: none; }
   .encyclopedia-list .game-icon { width: 26px; height: 26px; }
   .encyclopedia-tabs a { font-size: 13px; padding: 11px 2px; }
 }

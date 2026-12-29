@@ -93,9 +93,8 @@ export function page({ site, wiki, adminWiki, title, active, description = "", b
       <img class="logo-emblem" src="/img/emblem.svg" alt="" width="60" height="60">
       <span class="logo-text">${escapeHtml(site.name)}<small>${escapeHtml(site.tagline)}</small></span>
     </a>
-    <a class="banner-play" href="${site.playPath}">Jouer</a>
   </header>
-  <nav class="menu" id="menu" popover aria-label="Menu principal"><ul>${menu(active)}</ul></nav>
+  <nav class="menu" id="menu" popover aria-label="Menu principal"><ul>${menu(active)}<li class="menu-play"><a href="${site.playPath}">Jouer</a></li></ul></nav>
   <div class="columns">
     ${sidebar({ site, wiki, adminWiki, active })}
     <main class="content" id="content" tabindex="-1">

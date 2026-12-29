@@ -45,8 +45,8 @@ L'apparence est celle d'un site de 2009, l'usage celui d'aujourd'hui (`src/layou
 - **Menu** : seulement les rubriques. Une page qui a sa place dans une rubrique n'y est pas ajoutée : les commandes sont
   dans le wiki, le changelog est un onglet des news. **Télécharger** est dans la colonne et en pied de page.
 - **Colonne** : Jouer, Télécharger, l'état des serveurs, et les pages du wiki quand on y est. Elle reste en vue.
-- **Sous 860 px** : une barre fixe (Menu, nom, Jouer) remplace le bandeau et la colonne passe sous le contenu. Le menu
-  s'ouvre avec l'attribut `popover`, sans script. Boutons et champs font au moins 44 px de haut, le ladder devient des fiches.
+- **Sous 860 px** : une barre fixe (nom, Menu) remplace le bandeau et la colonne passe sous le contenu. Jouer n'y est
+  qu'un lien du menu, sans bouton mis en avant. Le menu s'ouvre avec l'attribut `popover`, sans script. Boutons et champs font au moins 44 px de haut, le ladder devient des fiches.
 
 ## Mon compte et administration
 

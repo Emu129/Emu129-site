@@ -44,8 +44,7 @@ function home({ news, changelog }) {
 les zaaps, les donjons, les métiers, les combats au tour par tour et l'interface d'origine.</p>
 <p>Pas besoin d'installer quoi que ce soit : le jeu se lance directement dans le navigateur.</p>
 <div class="phone-only">${serverStatus()}</div>
-<p class="cta-row"><a class="button phone-only" href="${site.playPath}">Jouer maintenant</a>
-<a class="button button-secondary" href="/wiki/getting-started/">Premiers pas</a></p>`,
+<p class="cta-row"><a class="button button-secondary" href="/wiki/getting-started/">Premiers pas</a></p>`,
   });
   const latestNews = panel({
     title: "Dernières news",
