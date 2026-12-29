@@ -12,6 +12,7 @@ import { downloadPage } from "./download.mjs";
 import { accountPage, adminPage, desktopLoginPage } from "./account.mjs";
 import { SECTIONS, encyclopediaPage } from "./encyclopedia.mjs";
 import { sheetPage } from "./community.mjs";
+import { eventsBox, eventsPage } from "./events.mjs";
 import { ladderPage } from "./ladder.mjs";
 import { escapeHtml, frenchDate, newsSummary, page, panel, serverStatus } from "./layout.mjs";
 
@@ -58,7 +59,7 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
     body: changelog.latest.map((section) => `<h2><a href="/changelog/#${section.anchor}">`
       + `${escapeHtml(section.heading)}</a></h2>${section.html}`).join(""),
   });
-  return `${welcome}\n${latestNews}\n${updates}`;
+  return `${welcome}\n${eventsBox()}\n${latestNews}\n${updates}`;
 }
 
 /** Empreinte de la feuille de style et des scripts : change à chaque modification, pour que le navigateur les recharge. */
@@ -84,7 +85,8 @@ async function build() {
   await rm(outDir, { recursive: true, force: true });
   await cp(path.join(root, "static"), outDir, { recursive: true });
 
-  await write("index.html", page({ ...common, active: "home", body: home({ news, changelog }) }));
+  await write("index.html", page({ ...common, active: "home", body: home({ news, changelog }),
+    scripts: ["/js/events.js"] }));
 
   await write("news/index.html", page({
     ...common, title: "News", active: "news",
@@ -166,7 +168,7 @@ async function build() {
   // Encyclopédie : une coquille par rubrique ; nginx sert aussi celle-ci pour les fiches (/encyclopedia/items/42/).
   await write("encyclopedia/index.html", page({
     ...common, title: "Encyclopédie", active: "encyclopedia",
-    description: "Le bestiaire, les objets et les panoplies du serveur.",
+    description: "Le bestiaire, les objets, les panoplies et les donjons du serveur.",
     body: encyclopediaPage(),
   }));
   for (const section of SECTIONS) {
@@ -186,6 +188,12 @@ async function build() {
     ...common, title: "Profil d'un personnage", active: "ladder",
     description: "Classe, guilde, équipement, métiers et succès d'un personnage du serveur.",
     body: sheetPage("character"), scripts: ["/js/community.js"],
+  }));
+
+  await write("events/index.html", page({
+    ...common, title: "Almanax et événements", active: "home",
+    description: "La date du monde des Douze et le calendrier des événements du serveur.",
+    body: eventsPage(), scripts: ["/js/events.js"],
   }));
 
   await write("changelog/index.html", page({

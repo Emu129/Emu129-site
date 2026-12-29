@@ -487,3 +487,15 @@ select.level-input { width: auto; max-width: 150px; }
 /* Donjons */
 .encyclopedia-monsters { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; vertical-align: top; }
 .encyclopedia-rooms td:first-child { width: 1%; white-space: nowrap; font-weight: bold; }
+
+/* Almanax et événements */
+.almanax { font-size: 1.1em; margin: 0 0 10px; }
+.almanax-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.almanax-months li { padding: 6px 8px; border: 1px solid rgba(122, 84, 36, 0.35); border-radius: 6px; text-align: center; }
+.almanax-months li span { display: block; font-size: 0.85em; opacity: 0.8; }
+.almanax-months .current { background: #5b3a1a; color: #fff; }
+.event-lines, .event-states { margin: 0; padding: 0; list-style: none; }
+.event-states { margin: 4px 0; }
+.event-running { color: #3f6f14; font-weight: bold; }
+.event { margin-top: 20px; scroll-margin-top: 12px; }
+.event-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
