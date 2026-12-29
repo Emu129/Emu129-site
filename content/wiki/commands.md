@@ -15,5 +15,14 @@ Elles s'écrivent dans le tchat et commencent par `!`. Une commande inconnue par
 ## Canaux du tchat
 
 Un message part sur un autre canal quand il commence par son raccourci : `/p` pour le groupe, `/g` pour la guilde, `/b` pour
-le commerce, `/r` pour le recrutement, `/a` pour l'alignement, `/t` pour l'équipe en combat. Le canal VIP (`/v`) est réservé
-aux joueurs VIP : voir la [Boutique](/shop/).
+le commerce, `/r` pour le recrutement, `/a` pour l'alignement, `/t` pour l'équipe en combat. Tout le monde lit
+le canal VIP, mais seuls les joueurs VIP y écrivent (`/v`) : voir la [Boutique](/shop/).
+
+## Commandes des VIP
+
+| Commande | Effet |
+| --- | --- |
+| `/banque` | ouvre sa banque de n'importe où, au prix du banquier |
+| `/zaap` | ouvre la liste des zaaps découverts de n'importe où, au prix normal |
+
+Aucune des deux ne marche en combat, dans un donjon, en prison ou pendant un échange.
