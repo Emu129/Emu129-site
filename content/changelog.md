@@ -3,6 +3,17 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.2.2 - 29 décembre 2026
+
+- L'abonnement VIP arrive en jeu : son canal de discussion bleu (`/v`), son titre et le temps restant au choix du serveur
+  et du personnage. La boutique montre les offres, qui ne sont pas encore en vente.
+- Chaque classe commence à Incarnam devant sa propre statue et y revient. Ganymede l'envoie aussi à sa statue d'Astrub, ou
+  de Pandala pour les Pandawas.
+- Les passages d'Incarnam qui menaient chez une autre classe sont corrigés.
+- En affichage 16/9, le jeu touche le tchat, et le tchat est là dès le choix du serveur.
+- Les annonces et les messages de modération s'affichent en rouge.
+- Les maîtres du jeu apparaissent dans le classement, sur leur page et dans leur guilde.
+
 ## 1.2.1 - 29 décembre 2026
 
 - Dans le jeu installé, sur Windows et Mac, le tchat de l'affichage 16/9 devient le même que dans le navigateur, avec sa
