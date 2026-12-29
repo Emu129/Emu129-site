@@ -81,6 +81,7 @@ function sidebar({ site, wiki, adminWiki = [] }) {
       <li><a href="/encyclopedia/monsters/">Bestiaire</a></li>
       <li><a href="/encyclopedia/items/">Objets</a></li>
       <li><a href="/encyclopedia/sets/">Panoplies</a></li>
+      <li><a href="/encyclopedia/dungeons/">Donjons</a></li>
     </ul></div>
   </section>
   <section class="box">

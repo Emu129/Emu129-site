@@ -1,4 +1,4 @@
-// Encyclopédie : bestiaire, objets et panoplies du serveur. La page est une coquille statique que
+// Encyclopédie : bestiaire, objets, panoplies et donjons du serveur. La page est une coquille statique que
 // static/js/encyclopedia.js remplit avec l'API publique du serveur Emu129 (/api/encyclopedia/, relayée par nginx).
 // Le site lui-même ne contient aucune donnée du jeu.
 import { panel } from "./layout.mjs";
@@ -8,6 +8,7 @@ export const SECTIONS = [
   { key: "monsters", label: "Bestiaire", title: "Le bestiaire", description: "Tous les monstres du monde des Douze : niveaux, points de vie, résistances, butin et zones." },
   { key: "items", label: "Objets", title: "Les objets", description: "Équipements, armes, ressources et consommables : effets, conditions, recettes et monstres qui les laissent." },
   { key: "sets", label: "Panoplies", title: "Les panoplies", description: "Les panoplies et leurs bonus selon le nombre d'objets portés." },
+  { key: "dungeons", label: "Donjons", title: "Les donjons", description: "Les donjons du plus facile au plus dur : clef, entrée, salles, monstres, boss et son butin." },
 ];
 
 function tabs(active) {

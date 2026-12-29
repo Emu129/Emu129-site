@@ -483,3 +483,7 @@ select.level-input { width: auto; max-width: 150px; }
 .server-status span { display: block; font-size: 11px; color: var(--ink-soft); }
 .phone-only { display: none; }
 @media (max-width: 760px) { .phone-only { display: block; } }
+
+/* Donjons */
+.encyclopedia-monsters { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; vertical-align: top; }
+.encyclopedia-rooms td:first-child { width: 1%; white-space: nowrap; font-weight: bold; }
