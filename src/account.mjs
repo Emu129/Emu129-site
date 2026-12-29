@@ -39,10 +39,12 @@ ${NOSCRIPT}
   </p>
 
   <h2>Mes personnages</h2>
-  <table data-characters>
-    <thead><tr><th>Nom</th><th>Classe</th><th>Niveau</th></tr></thead>
+  <div class="table-scroll"><table data-characters>
+    <thead><tr><th>Nom</th><th>Classe</th><th>Niveau</th><th data-server-column hidden>Serveur</th><th data-profile-column hidden>Profil public</th></tr></thead>
     <tbody></tbody>
-  </table>
+  </table></div>
+  <p class="small">Le profil public montre l'équipement porté, les métiers et les succès du personnage, jamais ton compte.
+  Masqué, il disparaît tout de suite ; le personnage garde sa place au ladder.</p>
   <p class="small" data-no-characters hidden>Aucun personnage pour l'instant : crée-le en jeu.</p>
 
   <h2>Changer de mot de passe</h2>
@@ -101,6 +103,7 @@ ${NOSCRIPT}
     <tbody></tbody>
   </table>
 
+  <div data-world-server></div>
   <h2 id="guildes">Guildes</h2>
   <form class="account-form account-form-wide" data-form="guild">
     <label>Nom de la guilde <input name="name" required maxlength="30" autocomplete="off"></label>

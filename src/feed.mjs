@@ -30,7 +30,7 @@ export function feedEntries(news, changelogSections = []) {
   const entries = news.map((item) => ({ ...item, path: `/news/${item.slug}/` }));
   for (const section of changelogSections) {
     if (!section.date) continue;
-    entries.push({ title: `Changelog du ${section.heading}`, date: section.date, icon: "/img/news/changelog.png",
+    entries.push({ title: section.version ? `Alaxar ${section.version}` : `Changelog du ${section.heading}`, date: section.date, icon: "/img/news/changelog.png",
       excerpt: section.excerpt, path: `/changelog/#${section.anchor}` });
   }
   // Tri stable : à date égale, les news restent avant le changelog.

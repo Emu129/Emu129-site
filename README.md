@@ -15,10 +15,10 @@ Tout le contenu est en Markdown, dans `content/`. Un push sur `main` reconstruit
 | News | `content/news/AAAA-MM-JJ-titre.md` | `title` (obligatoire), `category` (`news` ou `maj`, `news` par défaut), `author`, `summary` (résumé, sinon le premier paragraphe), `icon` (image à côté du titre sur l'écran de connexion, sinon le badge de la catégorie) |
 | Page du wiki | `content/wiki/nom.md` | `title` (obligatoire), `order` (rang dans les menus), `description` |
 | Page du wiki des maîtres du jeu | `content/wiki/admin/nom.md`, servie sur `/wiki/admin/nom/` | les mêmes |
-| Changelog | `content/changelog.md` | une section `## …` par date ou version, la plus récente en haut |
+| Changelog | `content/changelog.md` | une section par version d'Alaxar, `## 1.2.0 - 29 décembre 2026`, la plus récente en haut |
 
 Le flux `/news.xml`, repris par l'écran de connexion du jeu, contient les news et chaque section datée du changelog
-(`## 19 décembre 2026`), avec un badge par catégorie : **NEWS**, **MAJ** ou **CHANGELOG**
+(`## 1.2.0 - 29 décembre 2026`), avec un badge par catégorie : **NEWS**, **MAJ** ou **CHANGELOG**
 (`static/img/news/*.png`). Le client les affiche tels quels dans un cadre de 60 x 26 px : pour les redessiner,
 `python3 tools/generate_news_icons.py` (Pillow).
 
@@ -83,6 +83,35 @@ Le site ne contient aucune donnée du jeu : `static/js/encyclopedia.js` lit l'AP
 [Emu129](https://github.com/Emu129/Emu129) (`/api/encyclopedia/`, sans connexion, relayée comme `/api/`). Les fiches
 n'existent pas en fichier : nginx sert la page de la rubrique, que le script remplit. Si le serveur de jeu est arrêté,
 l'encyclopédie le dit et revient avec lui.
+
+Les **images** (objets, monstres, et plus tard blasons et classes) ne sont pas non plus dans ce dépôt : l'image Docker du
+client ([Emu129-client-ruffle](https://github.com/Emu129/Emu129-client-ruffle), `tools/ExportImages.java`) les tire des
+fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montrer ; s'il en manque une, c'est
+`static/img/no-picture.svg`. En local, `IMAGES_DIR=<dossier>` les donne à `npm run dev`.
+
+## Ladder
+
+**`/ladder/`** : classements des personnages (avec un choix de classe), des guildes, des métiers et des succès, lus par
+`static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les maîtres du jeu et les
+comptes bannis, et n'y donne jamais un nom de compte.
+
+## État des serveurs
+
+`static/js/servers.js`, chargé sur toutes les pages avec `common.js`, montre dans la colonne (et sur l'accueil d'un téléphone)
+si chaque serveur de jeu est en ligne et combien de joueurs y sont. Il le relit chaque minute, et dit « hors ligne »
+quand rien ne répond.
+
+## Profils
+
+**`/characters/<serveur>/<nom>/`** : la page publique d'un personnage, ouverte depuis le ladder et remplie par
+`static/js/community.js`. Son joueur la masque ou la montre dans « Mon compte » ; un profil masqué et un nom inconnu
+donnent la même page, qui ne dit pas lequel des deux.
+
+## Plusieurs serveurs de jeu
+
+Le serveur annonce ses serveurs de jeu sur `/api/servers`. S'il y en a plusieurs, l'encyclopédie, le ladder et
+l'administration proposent de choisir (`static/js/common.js`) : le choix passe par `?server=<identifiant>` dans l'adresse, puis est retenu
+dans le navigateur, et les pages lisent `/api/servers/<identifiant>/…`. Avec un seul serveur, rien ne change à l'écran.
 
 ## Construire et prévisualiser
 

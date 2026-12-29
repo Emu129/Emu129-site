@@ -26,9 +26,8 @@ map $uri $legacy_redirect {
     ~^/wiki/premiers-pas/?$                   /wiki/getting-started/;
     ~^/wiki/panel-admin/?$                    /wiki/admin/panel/;
     ~^/wiki/admin-panel/?$                    /wiki/admin/panel/;
-    ~^/news/ouverture-du-site/?$              /news/site-launch/;
-    ~^/news/metiers-et-forgemagie/?$          /news/jobs-and-forgemagic/;
-    ~^/news/banque-donjons-montures/?$        /news/bank-dungeons-mounts/;
+    # News d'avant l'ouverture, retirées avec la 1.2.0 (EMU129-314).
+    ~^/news/(ouverture-du-site|site-launch|metiers-et-forgemagie|jobs-and-forgemagic|banque-donjons-montures|bank-dungeons-mounts|uplauncher)/?$  /news/;
 }
 
 server {
@@ -73,8 +72,9 @@ server {
         client_max_body_size 16k;
     }
 
-    # Encyclopédie : publique et en lecture seule, le serveur dit lui-même combien de temps la garder en cache.
-    location /api/encyclopedia/ {
+    # Liste des serveurs, encyclopédie, classements et état des serveurs : publics et en lecture seule, le serveur dit lui-même combien de
+    # temps les garder en cache.
+    location ~ ^/api/(servers$|(servers/[0-9]+/)?(status$|events$|guilds/[0-9]+$|(encyclopedia|ladder)/)) {
         resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
         set $emu_server ${SERVER_URL};
         proxy_pass $emu_server;
@@ -87,8 +87,27 @@ server {
     }
 
     # Fiches de l'encyclopédie (/encyclopedia/items/42/) : la page de la rubrique, que le script remplit.
-    location ~ ^/encyclopedia/(monsters|items|sets)/[0-9]+/?$ {
+    location ~ ^/encyclopedia/(monsters|items|sets|dungeons)/[0-9]+/?$ {
         try_files /encyclopedia/$1/index.html =404;
+    }
+
+    # Page d'un personnage (/characters/4007/Nom/) : le script lit le serveur et le nom dans l'adresse.
+    location ~ ^/characters/[0-9]+/[^/]+/?$ {
+        try_files /characters/index.html =404;
+    }
+
+    # Page d'une guilde (/guilds/4007/12/) : de même, avec son numéro.
+    location ~ ^/guilds/[0-9]+/[0-9]+/?$ {
+        try_files /guilds/index.html =404;
+    }
+
+    # Dessins du jeu (objets, monstres, blasons…) : dans l'image du client, jamais dans celle du site. Le client les donne
+    # sans cache, le navigateur les garderait sinon à redemander à chaque ligne de l'encyclopédie.
+    location /images/ {
+        proxy_pass ${CLIENT_URL};
+        include /etc/nginx/client_proxy.conf;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=604800";
     }
 
     # Wiki des maîtres du jeu : chaque page demande au serveur si le cookie de session est celui d'un maître du jeu.

@@ -8,40 +8,24 @@
   var sheetId = match ? Number(match[1]) : null;
 
   var ELEMENTS = [["neutral", "Neutre"], ["earth", "Terre"], ["fire", "Feu"], ["water", "Eau"], ["air", "Air"]];
-  var SINGULAR = { monsters: "monstre", items: "objet", sets: "panoplie" };
-
-  // Petit constructeur d'éléments : el("a", { href: "/x", className: "y" }, ["texte", autreElement]).
-  function el(tag, attributes, children) {
-    var node = document.createElement(tag);
-    Object.keys(attributes || {}).forEach(function (key) {
-      var value = attributes[key];
-      if (value === null || value === undefined || value === false) return;
-      if (key === "className") node.className = value;
-      else if (key === "text") node.textContent = value;
-      else node.setAttribute(key, value === true ? "" : value);
-    });
-    (children || []).forEach(function (child) {
-      if (child === null || child === undefined || child === false) return;
-      node.appendChild(typeof child === "string" || typeof child === "number"
-        ? document.createTextNode(String(child)) : child);
-    });
-    return node;
-  }
+  var el = Alaxar.el;
+  var number = Alaxar.number;
+  var SINGULAR = { monsters: "monstre", items: "objet", sets: "panoplie", dungeons: "donjon" };
 
   function link(kind, id, name) {
     return el("a", { href: "/encyclopedia/" + kind + "/" + id + "/", text: name });
   }
 
-  function number(value) {
-    return Number(value).toLocaleString("fr-FR");
+  var pictured = Alaxar.pictured;
+
+  /** La fiche, avec son dessin à côté. */
+  function introduction(image, children) {
+    return el("div", { className: "encyclopedia-card encyclopedia-introduction" }, [
+      Alaxar.picture(image, "game-portrait"), el("div", {}, children)]);
   }
 
   function api(path) {
-    return fetch("/api/encyclopedia" + path, { headers: { Accept: "application/json" } }).then(function (response) {
-      if (response.status === 404) return { notFound: true };
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json();
-    });
+    return Alaxar.read("/encyclopedia" + path);
   }
 
   function clear() {
@@ -87,7 +71,8 @@
     var form = el("form", { className: "encyclopedia-search", role: "search" });
     var field = el("input", { type: "search", name: "q", value: state.q, maxlength: "100",
       placeholder: section === "monsters" ? "Chercher un monstre (ex. Bouftou)…"
-        : section === "items" ? "Chercher un objet (ex. Coiffe)…" : "Chercher une panoplie…",
+        : section === "items" ? "Chercher un objet (ex. Coiffe)…"
+          : section === "sets" ? "Chercher une panoplie…" : "Chercher un donjon ou un boss…",
       "aria-label": "Chercher" });
     form.appendChild(field);
 
@@ -148,8 +133,23 @@
     return min === max ? String(min) : min + " à " + max;
   }
 
+  function dungeonLevel(dungeon) {
+    return dungeon.level ? String(dungeon.level) : "non précisé";
+  }
+
+  /** Des monstres côte à côte, chacun avec son dessin et son lien. */
+  function monsters(found) {
+    return found.length ? el("ul", { className: "encyclopedia-monsters" }, found.map(function (monster) {
+      return el("li", {}, [pictured(monster.image, link("monsters", monster.id, monster.name))]);
+    })) : "aucun";
+  }
+
   function renderList(page) {
     while (results.firstChild) results.removeChild(results.firstChild);
+    if (page.notFound) {
+      counter.textContent = "Ce serveur ne donne pas encore cette rubrique : elle arrive avec sa prochaine mise à jour.";
+      return;
+    }
     counter.textContent = page.total === 0 ? "Aucun résultat."
       : page.total + " " + SINGULAR[section] + (page.total > 1 ? "s" : "")
         + (page.pageCount > 1 ? " · page " + page.page + " sur " + page.pageCount : "");
@@ -158,17 +158,23 @@
     if (section === "monsters") {
       table = el("table", { className: "encyclopedia-list" }, [header(["Monstre", "Famille", "Niveau"]),
         el("tbody", {}, page.results.map(function (monster) {
-          return row([link("monsters", monster.id, monster.name), monster.family, levels(monster.minLevel, monster.maxLevel)]);
+          return row([pictured(monster.image, link("monsters", monster.id, monster.name)), monster.family, levels(monster.minLevel, monster.maxLevel)]);
         }))]);
     } else if (section === "items") {
       table = el("table", { className: "encyclopedia-list" }, [header(["Objet", "Type", "Niveau"]),
         el("tbody", {}, page.results.map(function (item) {
-          return row([link("items", item.id, item.name), item.type, String(item.level)]);
+          return row([pictured(item.image, link("items", item.id, item.name)), item.type, String(item.level)]);
         }))]);
+    } else if (section === "dungeons") {
+      table = Alaxar.table("encyclopedia-list", ["Donjon", "Boss", "Niveau"], page.results.map(function (dungeon) {
+        return [link("dungeons", dungeon.id, dungeon.name), monsters(dungeon.bosses), dungeonLevel(dungeon)];
+      }));
     } else {
       table = el("table", { className: "encyclopedia-list" }, [header(["Panoplie", "Objets", "Niveau"]),
         el("tbody", {}, page.results.map(function (set) {
-          return row([link("sets", set.id, set.name), String(set.itemCount), String(set.level)]);
+          return row([el("span", {}, [link("sets", set.id, set.name),
+            set.images ? el("span", { className: "set-pictures" }, set.images.map(function (image) { return Alaxar.picture(image); })) : null]),
+            String(set.itemCount), String(set.level)]);
         }))]);
     }
     results.appendChild(table);
@@ -176,36 +182,20 @@
   }
 
   function renderPager(page) {
-    while (pager.firstChild) pager.removeChild(pager.firstChild);
-    if (page.pageCount <= 1) return;
-    function go(target, label, current) {
-      var button = el("button", { type: "button", className: "button button-small" + (current ? " current" : ""),
-        text: label, disabled: current, "aria-current": current ? "page" : null });
-      button.addEventListener("click", function () {
-        state.page = target;
-        loadList();
-        root.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-      return button;
-    }
-    if (page.page > 1) pager.appendChild(go(page.page - 1, "« Précédente"));
-    var first = Math.max(1, page.page - 3);
-    var last = Math.min(page.pageCount, page.page + 3);
-    if (first > 1) { pager.appendChild(go(1, "1")); if (first > 2) pager.appendChild(el("span", { text: "…" })); }
-    for (var pageNumber = first; pageNumber <= last; pageNumber++) pager.appendChild(go(pageNumber, String(pageNumber), pageNumber === page.page));
-    if (last < page.pageCount) {
-      if (last < page.pageCount - 1) pager.appendChild(el("span", { text: "…" }));
-      pager.appendChild(go(page.pageCount, String(page.pageCount)));
-    }
-    if (page.page < page.pageCount) pager.appendChild(go(page.page + 1, "Suivante »"));
+    Alaxar.renderPager(pager, page, function (target) {
+      state.page = target;
+      loadList();
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function loadList() {
     var search = query();
-    history.replaceState(null, "", location.pathname + (search ? "?" + search : ""));
+    var server = new URLSearchParams(location.search).get("server");
+    var shown = [server ? "server=" + encodeURIComponent(server) : "", search].filter(Boolean).join("&");
+    history.replaceState(null, "", location.pathname + (shown ? "?" + shown : ""));
     var request = ++listRequest;
-    var apiQuery = new URLSearchParams(search);
-    api("/" + section + (apiQuery.toString() ? "?" + apiQuery.toString() : "")).then(function (page) {
+    api("/" + section + (search ? "?" + search : "")).then(function (page) {
       if (request === listRequest) renderList(page);
     }, failure);
   }
@@ -248,14 +238,80 @@
     return text;
   }
 
+  /** Les donjons d'une clef ou d'un boss ; rien sans donjon, ou si le serveur est trop ancien pour le dire. */
+  function dungeonLinks(label, dungeons) {
+    if (!dungeons || !dungeons.length) return null;
+    return [label, el("span", {}, dungeons.reduce(function (nodes, dungeon) {
+      return nodes.concat(nodes.length ? [", "] : [], [link("dungeons", dungeon.id, dungeon.name)]);
+    }, []))];
+  }
+
+  function recipe(made) {
+    return list("encyclopedia-recipe", made.ingredients.map(function (ingredient) {
+      return pictured(ingredient.image, el("span", {}, [ingredient.quantity + " × ", link("items", ingredient.id, ingredient.name)]));
+    }));
+  }
+
+  function rooms(entries) {
+    return el("div", { className: "table-scroll" }, [
+      Alaxar.table("encyclopedia-list encyclopedia-rooms", ["Salle", "Monstres"], entries)]);
+  }
+
+  function dungeonSheet(dungeon) {
+    title(dungeon.name);
+    var place = dungeon.entrance;
+    // Les cartes d'intérieur sont en [0,0] dans le client : ces coordonnées ne mèneraient nulle part.
+    var where = place.area + (place.x || place.y ? " [" + place.x + "," + place.y + "]" : "");
+    var nodes = [introduction(dungeon.bosses.length ? dungeon.bosses[0].image : undefined, [facts([
+      ["Niveau conseillé", dungeonLevel(dungeon)],
+      ["Entrée", where],
+      ["Clef", dungeon.key ? link("items", dungeon.key.id, dungeon.key.name) : "aucune, l'entrée est libre"],
+      ["Boss", dungeon.bosses.length ? monsters(dungeon.bosses) : "aucun"],
+    ])])];
+    if (dungeon.keyRecipe) {
+      nodes = nodes.concat(block("Fabriquer la clef" + (dungeon.keyRecipe.job ? " (" + dungeon.keyRecipe.job + ")" : ""),
+        [recipe(dungeon.keyRecipe)]));
+    }
+    var last = dungeon.rooms.length;
+    if (dungeon.freeOrder) {
+      // Sans ordre fixe, une liste de salles tromperait : ce qu'on y croise, puis la dernière.
+      var met = {};
+      var before = [];
+      dungeon.rooms.slice(0, -1).forEach(function (room) {
+        room.forEach(function (monster) {
+          if (!met[monster.id]) { met[monster.id] = true; before.push(monster); }
+        });
+      });
+      nodes = nodes.concat(block("Salles", [
+        el("p", { text: "Ici, les salles n'ont pas d'ordre fixe : le chemin change ou se choisit." }),
+        rooms([
+          ["Avant le boss", monsters(before)], ["La dernière", monsters(dungeon.rooms[last - 1])]])]));
+    } else {
+      nodes = nodes.concat(block("Salles", [rooms(
+        dungeon.rooms.map(function (room, index) {
+          return [String(index + 1), monsters(room)];
+        }))]));
+    }
+    if (dungeon.drops.length) {
+      nodes = nodes.concat(block("Butin du boss", [el("div", { className: "table-scroll" }, [
+        Alaxar.table("encyclopedia-list", dungeon.bosses.length > 1 ? ["Objet", "Boss", "Chance"] : ["Objet", "Chance"],
+          dungeon.drops.map(function (drop) {
+            var item = pictured(drop.itemImage, link("items", drop.itemId, drop.itemName));
+            return dungeon.bosses.length > 1 ? [item, drop.monsterName, dropRate(drop)] : [item, dropRate(drop)];
+          }))])]));
+    }
+    return nodes;
+  }
+
   function monsterSheet(monster) {
     title(monster.name);
-    var nodes = [facts([
+    var nodes = [introduction(monster.image, [facts([
       ["Famille", monster.family],
       ["Niveau", levels(monster.grades.length ? monster.grades[0].level : 0,
         monster.grades.length ? monster.grades[monster.grades.length - 1].level : 0)],
       monster.maxKamas > 0 ? ["Kamas", levels(number(monster.minKamas), number(monster.maxKamas))] : null,
-    ])];
+      dungeonLinks("Boss de", monster.bossOf),
+    ])])];
     if (monster.grades.length) {
       var gradeRow = function (label, value, className) {
         return el("tr", { className: className }, [el("th", { text: label })].concat(monster.grades.map(function (grade) {
@@ -286,7 +342,7 @@
     }
     nodes = nodes.concat(block("Butin", monster.drops.length ? [el("table", { className: "encyclopedia-list" }, [
       header(["Objet", "Chance"]),
-      el("tbody", {}, monster.drops.map(function (drop) { return row([link("items", drop.itemId, drop.itemName), dropRate(drop)]); }))])]
+      el("tbody", {}, monster.drops.map(function (drop) { return row([pictured(drop.itemImage, link("items", drop.itemId, drop.itemName)), dropRate(drop)]); }))])]
       : [el("p", { className: "small", text: "Ce monstre ne laisse rien de particulier." })]));
     nodes = nodes.concat(block("Où le trouver", monster.areas.length ? [list("encyclopedia-areas", monster.areas)]
       : [el("p", { className: "small", text: "Il n'apparaît dans aucune zone connue (invocation, quête ou événement)." })]));
@@ -295,29 +351,28 @@
 
   function itemSheet(item) {
     title(item.name);
-    var nodes = [el("div", { className: "encyclopedia-card" }, [
+    var nodes = [introduction(item.image, [
       facts([["Type", item.type], ["Niveau", String(item.level)], ["Poids", item.weight + " pod" + (item.weight > 1 ? "s" : "")],
         item.price > 0 ? ["Prix de base", number(item.price) + " kamas"] : null,
-        item.set ? ["Panoplie", link("sets", item.set.id, item.set.name)] : null]),
+        item.set ? ["Panoplie", link("sets", item.set.id, item.set.name)] : null,
+        dungeonLinks("Ouvre", item.opens)]),
       item.description ? el("p", { className: "encyclopedia-description", text: item.description }) : null])];
     nodes = nodes.concat(block("Effets", item.effects.length ? [list("encyclopedia-effects", item.effects)]
       : [el("p", { className: "small", text: "Aucun effet." })]));
     if (item.conditions.length) nodes = nodes.concat(block("Conditions", [list("encyclopedia-conditions", item.conditions)]));
     if (item.recipe) {
       nodes = nodes.concat(block("Recette" + (item.recipe.job ? " (" + item.recipe.job + ")" : ""), [
-        list("encyclopedia-recipe", item.recipe.ingredients.map(function (ingredient) {
-          return el("span", {}, [ingredient.quantity + " × ", link("items", ingredient.id, ingredient.name)]);
-        }))]));
+        recipe(item.recipe)]));
     }
     if (item.usedIn.length) {
       nodes = nodes.concat(block("Sert à fabriquer", [list("encyclopedia-used-in", item.usedIn.map(function (used) {
-        return link("items", used.id, used.name);
+        return pictured(used.image, link("items", used.id, used.name));
       }))]));
     }
     if (item.droppedBy.length) {
       nodes = nodes.concat(block("Laissé par", [el("table", { className: "encyclopedia-list" }, [
         header(["Monstre", "Chance"]),
-        el("tbody", {}, item.droppedBy.map(function (drop) { return row([link("monsters", drop.monsterId, drop.monsterName), dropRate(drop)]); }))])]));
+        el("tbody", {}, item.droppedBy.map(function (drop) { return row([pictured(drop.monsterImage, link("monsters", drop.monsterId, drop.monsterName)), dropRate(drop)]); }))])]));
     }
     return nodes;
   }
@@ -327,7 +382,7 @@
     var nodes = [facts([["Objets", String(set.items.length)], ["Niveau", String(set.level)]])];
     nodes = nodes.concat(block("Objets de la panoplie", [el("table", { className: "encyclopedia-list" }, [
       header(["Objet", "Type", "Niveau"]),
-      el("tbody", {}, set.items.map(function (item) { return row([link("items", item.id, item.name), item.type, String(item.level)]); }))])]));
+      el("tbody", {}, set.items.map(function (item) { return row([pictured(item.image, link("items", item.id, item.name)), item.type, String(item.level)]); }))])]));
     nodes = nodes.concat(block("Bonus", set.bonuses.length ? [el("div", { className: "encyclopedia-bonuses" },
       set.bonuses.map(function (bonus) {
         return el("div", { className: "encyclopedia-bonus" }, [el("h3", { text: bonus.itemCount + " objets" }),
@@ -343,13 +398,15 @@
         root.appendChild(el("p", { text: "Cette fiche n'existe pas. " }, [el("a", { href: "/encyclopedia/" + section + "/", text: "Retour à la liste" })]));
         return;
       }
-      var nodes = section === "monsters" ? monsterSheet(sheet) : section === "items" ? itemSheet(sheet) : setSheet(sheet);
+      var nodes = section === "monsters" ? monsterSheet(sheet) : section === "items" ? itemSheet(sheet)
+        : section === "sets" ? setSheet(sheet) : dungeonSheet(sheet);
       nodes.forEach(function (node) { root.appendChild(node); });
       root.appendChild(el("p", { className: "back" }, [el("a", { href: "/encyclopedia/" + section + "/",
         text: "Retour à la liste" })]));
     }, failure);
   }
 
-  if (sheetId === null) showList();
-  else showSheet();
+  // Le butin change d'un serveur à l'autre : le choix est au-dessus de chaque page.
+  var show = sheetId === null ? showList : showSheet;
+  Alaxar.serverPicker(root.parentNode, show).then(show);
 })();

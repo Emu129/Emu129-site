@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { SECTIONS, encyclopediaPage } from "../src/encyclopedia.mjs";
 
-test("the encyclopedia has a monsters, an items and a sets section, with English addresses", () => {
-  assert.deepEqual(SECTIONS.map((section) => section.key), ["monsters", "items", "sets"]);
+test("the encyclopedia has a monsters, an items, a sets and a dungeons section, with English addresses", () => {
+  assert.deepEqual(SECTIONS.map((section) => section.key), ["monsters", "items", "sets", "dungeons"]);
 });
 
 test("the encyclopedia home links every section and needs no script", () => {

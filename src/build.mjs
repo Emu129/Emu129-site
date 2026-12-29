@@ -1,7 +1,7 @@
 // Construit le site statique dans dist/ : node src/build.mjs
 // Réglages : SITE_URL (adresse publique, pour les liens du flux RSS), SITE_NAME, PLAY_PATH (page du jeu).
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +11,10 @@ import { newsFeed } from "./feed.mjs";
 import { downloadPage } from "./download.mjs";
 import { accountPage, adminPage, desktopLoginPage } from "./account.mjs";
 import { SECTIONS, encyclopediaPage } from "./encyclopedia.mjs";
-import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
+import { sheetPage } from "./community.mjs";
+import { eventsBox, eventsPage } from "./events.mjs";
+import { ladderPage } from "./ladder.mjs";
+import { escapeHtml, frenchDate, newsSummary, page, panel, serverStatus } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(root, "content");
@@ -39,6 +42,7 @@ function home({ news, changelog }) {
     body: `<p><strong>${escapeHtml(site.name)}</strong> fait revivre Dofus tel qu'il était en version 1.29.1 :
 les zaaps, les donjons, les métiers, les combats au tour par tour et l'interface d'origine.</p>
 <p>Pas besoin d'installer quoi que ce soit : le jeu se lance directement dans le navigateur.</p>
+<div class="phone-only">${serverStatus()}</div>
 <p class="cta-row"><a class="button" href="${site.playPath}">Jouer maintenant</a>
 <a class="button button-secondary" href="/download/">Télécharger le client</a>
 <a class="button button-secondary" href="/wiki/getting-started/">Premiers pas</a></p>`,
@@ -55,13 +59,15 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
     body: changelog.latest.map((section) => `<h2><a href="/changelog/#${section.anchor}">`
       + `${escapeHtml(section.heading)}</a></h2>${section.html}`).join(""),
   });
-  return `${welcome}\n${latestNews}\n${updates}`;
+  return `${welcome}\n${eventsBox()}\n${latestNews}\n${updates}`;
 }
 
-/** Empreinte de la feuille de style et du script : change à chaque modification, pour que le navigateur les recharge. */
+/** Empreinte de la feuille de style et des scripts : change à chaque modification, pour que le navigateur les recharge. */
 async function assetVersion() {
   const hash = createHash("sha256");
-  for (const file of ["static/css/style.css", "static/js/session.js", "static/js/site.js", "static/js/account.js", "static/js/desktop-login.js", "static/js/encyclopedia.js"]) hash.update(await readFile(path.join(root, file)));
+  hash.update(await readFile(path.join(root, "static/css/style.css")));
+  const scripts = path.join(root, "static/js");
+  for (const file of (await readdir(scripts)).sort()) hash.update(await readFile(path.join(scripts, file)));
   return hash.digest("hex").slice(0, 10);
 }
 
@@ -79,7 +85,8 @@ async function build() {
   await rm(outDir, { recursive: true, force: true });
   await cp(path.join(root, "static"), outDir, { recursive: true });
 
-  await write("index.html", page({ ...common, active: "home", body: home({ news, changelog }) }));
+  await write("index.html", page({ ...common, active: "home", body: home({ news, changelog }),
+    scripts: ["/js/events.js"] }));
 
   await write("news/index.html", page({
     ...common, title: "News", active: "news",
@@ -161,7 +168,7 @@ async function build() {
   // Encyclopédie : une coquille par rubrique ; nginx sert aussi celle-ci pour les fiches (/encyclopedia/items/42/).
   await write("encyclopedia/index.html", page({
     ...common, title: "Encyclopédie", active: "encyclopedia",
-    description: "Le bestiaire, les objets et les panoplies du serveur.",
+    description: "Le bestiaire, les objets, les panoplies et les donjons du serveur.",
     body: encyclopediaPage(),
   }));
   for (const section of SECTIONS) {
@@ -170,6 +177,30 @@ async function build() {
       body: encyclopediaPage(section.key), scripts: ["/js/encyclopedia.js"],
     }));
   }
+
+  await write("ladder/index.html", page({
+    ...common, title: "Ladder", active: "ladder",
+    description: "Les classements du serveur : personnages, guildes, métiers et succès.",
+    body: ladderPage(), scripts: ["/js/ladder.js"],
+  }));
+
+  await write("characters/index.html", page({
+    ...common, title: "Profil d'un personnage", active: "ladder",
+    description: "Classe, guilde, équipement, métiers et succès d'un personnage du serveur.",
+    body: sheetPage("character"), scripts: ["/js/community.js"],
+  }));
+
+  await write("guilds/index.html", page({
+    ...common, title: "Page d'une guilde", active: "ladder",
+    description: "Blason, niveau et membres d'une guilde du serveur.",
+    body: sheetPage("guild"), scripts: ["/js/community.js"],
+  }));
+
+  await write("events/index.html", page({
+    ...common, title: "Almanax et événements", active: "home",
+    description: "La date du monde des Douze et le calendrier des événements du serveur.",
+    body: eventsPage(), scripts: ["/js/events.js"],
+  }));
 
   await write("changelog/index.html", page({
     ...common, title: changelog.title, active: "changelog",

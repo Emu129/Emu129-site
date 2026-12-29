@@ -115,8 +115,8 @@ export async function loadWiki(directory) {
 }
 
 /**
- * Le changelog : un seul fichier, une section « ## » par date (« ## 19 décembre 2026 ») ou par version. Chaque
- * section a une ancre ; celles qui portent une date passent aussi dans le flux des news, avec le badge Changelog.
+ * Le changelog : un seul fichier, une section « ## » par version (« ## 1.2.0 - 29 décembre 2026 »). Chaque section a une
+ * ancre ; celles qui portent une date passent aussi dans le flux des news, avec le badge Changelog.
  */
 export async function loadChangelog(file) {
   const { data, body } = parseFrontMatter(await readFile(file, "utf8"));
@@ -125,8 +125,9 @@ export async function loadChangelog(file) {
     const title = heading.replace(/^## /, "").trim();
     const text = rest.join("\n");
     const date = parseFrenchDate(title);
-    // Ancre en anglais et stable : la date ISO, sinon le titre.
-    return { heading: title, anchor: date ?? slugify(title), date, html: renderMarkdown(text),
+    const version = /^\d+\.\d+\.\d+(?= )/.exec(title)?.[0] ?? null;
+    // Ancre stable : la version, sinon la date ISO, sinon le titre.
+    return { heading: title, version, anchor: version ? slugify(version) : date ?? slugify(title), date, html: renderMarkdown(text),
       excerpt: excerpt(text.replace(/^- /gm, "").replace(/\n(?!\n)/g, " "), 200) };
   });
   // Ancres sur les titres de section, pour les liens du flux.

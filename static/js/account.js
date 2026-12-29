@@ -6,19 +6,8 @@
   if (!accountRoot && !adminRoot) return;
   var root = accountRoot || adminRoot;
 
-  var BREEDS = ["", "Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Ecaflip", "Eniripsa", "Iop", "Crâ", "Sadida",
-    "Sacrieur", "Pandawa"];
+  var BREEDS = Alaxar.BREEDS;
   var ALIGNMENTS = [[0, "Neutre"], [1, "Bonta"], [2, "Brâkmar"], [3, "Mercenaire"]];
-  // Numéro et nom des rangs, dans l'ordre du client (lang ranks).
-  var GUILD_RANKS = [
-    [1, "Meneur"], [2, "Bras Droit"], [3, "Trésorier"], [4, "Protecteur"], [5, "Artisan"], [6, "Réserviste"],
-    [7, "Larbin"], [8, "Gardien"], [9, "Eclaireur"], [10, "Espion"], [11, "Diplomate"], [12, "Secrétaire"],
-    [33, "Tueur de familiers"], [32, "Traître"], [31, "Braconnier"], [30, "Chercheur de trésors"], [29, "Voleur"],
-    [28, "Initié"], [27, "Assassin"], [26, "Gouverneur"], [25, "Muse"], [24, "Conseiller"], [23, "Elu"],
-    [21, "Guide"], [22, "Mentor"], [20, "Recruteur"], [19, "Eleveur"], [18, "Marchand"], [17, "Apprenti"],
-    [0, "À l'essai"], [16, "Bourreau"], [15, "Déserteur"], [14, "Boulet"], [13, "Pénitent"], [34, "Mascotte"],
-    [35, "Tueur de Percepteur"],
-  ];
   var ERRORS = {
     invalid_credentials: "Nom de compte ou mot de passe incorrect.",
     banned: "Ce compte est banni.",
@@ -49,6 +38,7 @@
     neutral: "Un personnage neutre n'a pas de grade : donne-lui d'abord un camp.",
     fighting: "Ce personnage est en combat : réessaie quand il aura fini.",
     password_mismatch: "Les deux nouveaux mots de passe ne sont pas identiques.",
+    game_server_offline: "Ce serveur de jeu est arrêté.",
     unreachable: "Le serveur de jeu ne répond pas. Réessaie dans un moment.",
   };
   // Retour de la connexion par Authelia (OpenID Connect) : /account/?oidc_error=<code>
@@ -80,6 +70,11 @@
     }, function () {
       return { ok: false, status: 0, data: { error: "unreachable" } };
     });
+  }
+
+  /** Comme api, mais sur le serveur de jeu choisi. */
+  function gameApi(method, path, body) {
+    return Alaxar.gameApi(path).then(function (address) { return api(method, address.replace(/^\/api/, ""), body); });
   }
 
   function errorText(result) {
@@ -141,7 +136,11 @@
 
   // ---------- Mon compte ----------
   function loadAccount() {
-    return api("GET", "/account").then(function (result) {
+    return Promise.all([api("GET", "/account"), Alaxar.servers()]).then(function (results) {
+      var result = results[0];
+      // Avec plusieurs serveurs de jeu, le tableau dit où vit chaque personnage.
+      var serverNames = results[1].length < 2 ? null : {};
+      if (serverNames) results[1].forEach(function (server) { serverNames[server.id] = server.name; });
       if (result.status === 401) {
         show("login");
         return;
@@ -166,12 +165,65 @@
         cell(row, character.name);
         cell(row, BREEDS[character.breed] || "?");
         cell(row, String(character.level));
+        if (serverNames) cell(row, serverNames[character.server] || "?");
+        cell(row, "").setAttribute("data-profile", character.server + "/" + character.name);
         tbody.appendChild(row);
       });
+      loadProfiles(tbody, data.characters);
+      root.querySelector("[data-server-column]").hidden = !serverNames;
       root.querySelector("[data-characters]").hidden = data.characters.length === 0;
       root.querySelector("[data-no-characters]").hidden = data.characters.length !== 0;
       show("account");
     });
+  }
+
+  /** La page publique de chaque personnage, et la case qui la masque ; chaque serveur de jeu a les siens. */
+  function loadProfiles(tbody, characters) {
+    var column = root.querySelector("[data-profile-column]");
+    column.hidden = true;
+    var cells = {};
+    tbody.querySelectorAll("[data-profile]").forEach(function (td) {
+      td.hidden = true;
+      cells[td.getAttribute("data-profile")] = td;
+    });
+    var ids = characters.map(function (character) { return character.server; })
+      .filter(function (id, index, all) { return id && all.indexOf(id) === index; });
+    ids.forEach(function (id) {
+      // Un serveur arrêté, ou plus ancien que cette page, ne répond pas : la colonne reste cachée.
+      var path = "/servers/" + id + "/account/characters";
+      api("GET", path).then(function (result) {
+        if (!result.ok || !result.data.length) return;
+        column.hidden = false;
+        Object.keys(cells).forEach(function (key) { cells[key].hidden = false; });
+        result.data.forEach(function (profile) {
+          var td = cells[id + "/" + profile.name];
+          if (td) renderProfile(td, id, path, profile);
+        });
+      });
+    });
+  }
+
+  function renderProfile(td, server, path, profile) {
+    var name = encodeURIComponent(profile.name);
+    td.textContent = "";
+    td.appendChild(profile.hidden ? document.createTextNode("Masqué ")
+      : Alaxar.el("a", { href: "/characters/" + server + "/" + name + "/", text: "Voir" }));
+    td.appendChild(document.createTextNode(" "));
+    var toggle = button(profile.hidden ? "Montrer" : "Masquer", function () {
+      toggle.disabled = true;
+      api("PUT", path + "/" + name, { hidden: !profile.hidden }).then(function (result) {
+        toggle.disabled = false;
+        if (!result.ok) {
+          say(errorText(result), true);
+          return;
+        }
+        profile.hidden = !profile.hidden;
+        say("", false);
+        renderProfile(td, server, path, profile);
+      });
+    }, true);
+    toggle.setAttribute("aria-label", toggle.textContent + " le profil de " + profile.name);
+    td.appendChild(toggle);
   }
 
   // Bouton « Se connecter avec Authelia », seulement si le serveur a la connexion OpenID Connect. Le serveur ramène
@@ -407,7 +459,7 @@
   var openGuilds = {};
 
   function changeWorld(method, path, body, success) {
-    return api(method, "/admin" + path, body).then(function (result) {
+    return gameApi(method, "/admin" + path, body).then(function (result) {
       if (!result.ok) {
         say(errorText(result), true);
         messageBox.scrollIntoView({ block: "nearest" });
@@ -424,7 +476,7 @@
     var row = document.createElement("tr");
     cell(row, member.name + (member.online ? " (en jeu)" : ""));
     cell(row, String(member.level));
-    choice(cell(row, ""), select(GUILD_RANKS, member.rank), "Rang de " + member.name, function (rank) {
+    choice(cell(row, ""), select(Alaxar.GUILD_RANKS, member.rank), "Rang de " + member.name, function (rank) {
       changeWorld("POST", path + "/rank", { rank: Number(rank) }, "Rang de " + member.name + " changé.");
     });
     var rights = cell(row, member.leader ? "Tous (meneur)" : "");
@@ -549,9 +601,15 @@
   }
 
   function loadWorld() {
-    return Promise.all([api("GET", "/admin/guilds"), api("GET", "/admin/characters")]).then(function (results) {
+    return Promise.all([gameApi("GET", "/admin/guilds"), gameApi("GET", "/admin/characters")]).then(function (results) {
       var failed = results.filter(function (result) { return !result.ok; })[0];
       if (failed) {
+        // Rien de l'autre serveur ne reste affiché : un bouton agirait sur le mauvais.
+        guilds = [];
+        characters = [];
+        renderGuilds();
+        renderCharacters();
+        renderCharacterNames();
         say(errorText(failed), true);
         return;
       }
@@ -601,7 +659,9 @@
         show("denied");
         return;
       }
-      loadAccounts().then(loadWorld);
+      loadAccounts().then(function () {
+        return Alaxar.serverPicker(root.querySelector("[data-world-server]"), loadWorld);
+      }).then(loadWorld);
     });
   }
 

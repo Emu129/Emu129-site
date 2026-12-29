@@ -113,7 +113,7 @@ a:hover { color: var(--orange-dark); }
 
 .menu a {
   display: block;
-  padding: 10px 16px;
+  padding: 10px 13px;
   color: #f7e3b5;
   font-weight: bold;
   text-decoration: none;
@@ -349,7 +349,7 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .account-form button { justify-self: start; cursor: pointer; }
 .account-facts { padding: 0; list-style: none; }
 .account-facts li { margin: 4px 0; }
-.account-facts span { display: inline-block; width: 70px; color: var(--ink-soft); }
+.account-facts li > span { display: inline-block; min-width: 80px; color: var(--ink-soft); }
 .button-small { padding: 3px 8px; font-size: 11px; cursor: pointer; }
 .level-input { width: 52px; padding: 3px 4px; margin-right: 4px; }
 .password-reset { display: inline-block; margin-left: 6px; }
@@ -422,3 +422,88 @@ select.level-input { width: auto; max-width: 150px; }
 .element-fire th::before { color: #ff5a1f; }
 .element-water th::before { color: #4bb3ff; }
 .element-air th::before { color: #8fdc4a; }
+
+/* Choix du serveur de jeu */
+.server-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.server-picker button {
+  padding: 5px 14px;
+  border: 2px solid var(--wood-light);
+  border-radius: 14px;
+  background: linear-gradient(#fffaf0, #efe0b8);
+  color: var(--wood);
+  font: bold 13px Georgia, serif;
+  cursor: pointer;
+}
+.server-picker button:hover { border-color: var(--orange); }
+.server-picker button[aria-pressed="true"] { border-color: var(--green-dark); background: linear-gradient(#93b53d, var(--green-dark)); color: #fff; cursor: default; }
+
+/* Dessins du jeu */
+.pictured { display: inline-flex; align-items: center; gap: 8px; }
+.game-icon { width: 36px; height: 36px; flex: none; object-fit: contain; }
+.set-pictures { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; }
+.set-pictures .game-icon { width: 28px; height: 28px; }
+.encyclopedia-introduction { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.encyclopedia-introduction > div { flex: 1 1 240px; }
+.game-portrait { width: 140px; height: 140px; flex: none; object-fit: contain; margin: 0 auto; }
+.encyclopedia-recipe, .encyclopedia-used-in { padding-left: 0; list-style: none; }
+.encyclopedia-list td { vertical-align: middle; }
+
+/* Ladder */
+.rank { display: inline-block; min-width: 26px; padding: 3px 4px; border-radius: 13px; text-align: center; font-weight: bold; }
+.rank-1 { background: #f2c230; color: #4a2f00; }
+.rank-2 { background: #cfd3d6; color: #333; }
+.rank-3 { background: #d59a63; color: #3d1f05; }
+.character { display: inline-flex; flex-direction: column; }
+.character small { color: var(--ink-soft); }
+.ladder-list td:first-child, .ladder-list th:first-child { width: 1%; }
+/* Une colonne de grille ne s'élargit pas à son contenu : un tableau trop large défile dans son cadre. */
+.content { min-width: 0; }
+
+/* Profils */
+.sheet-head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.sheet-head > div { flex: 1; min-width: 220px; }
+.sheet-artwork { width: 170px; height: 200px; object-fit: contain; }
+.swatches { display: inline-flex; gap: 5px; vertical-align: middle; }
+.swatch { width: 20px; height: 20px; border: 2px solid var(--wood); border-radius: 50%; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tiles li, .tiles a { display: flex; align-items: center; gap: 10px; }
+.tiles li { padding: 6px 10px; border: 1px solid var(--parchment-dark); border-radius: 8px; background: #fffaeb; }
+.tiles li span { display: flex; flex-direction: column; }
+.tiles small { color: var(--ink-soft); }
+.tiles .game-portrait { width: 52px; height: 52px; }
+.tiles-small { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+/* L'attribut hidden l'emporte sur l'affichage des boutons et des cadres. */
+[hidden] { display: none !important; }
+
+/* État des serveurs */
+.server-status { margin: 0 0 8px; padding: 0; list-style: none; }
+.server-status li { padding: 4px 0 4px 16px; position: relative; }
+.server-status li::before { content: ""; position: absolute; left: 0; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #a9a18c; }
+.server-status .online::before { background: var(--green); }
+.server-status span { display: block; font-size: 11px; color: var(--ink-soft); }
+.phone-only { display: none; }
+@media (max-width: 760px) { .phone-only { display: block; } }
+
+/* Donjons */
+.encyclopedia-monsters { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; vertical-align: top; }
+.encyclopedia-rooms td:first-child { width: 1%; white-space: nowrap; font-weight: bold; }
+
+/* Almanax et événements */
+.almanax { font-size: 1.1em; margin: 0 0 10px; }
+.almanax-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.almanax-months li { padding: 6px 8px; border: 1px solid rgba(122, 84, 36, 0.35); border-radius: 6px; text-align: center; }
+.almanax-months li span { display: block; font-size: 0.85em; opacity: 0.8; }
+.almanax-months .current { background: #5b3a1a; color: #fff; }
+.event-lines, .event-states { margin: 0; padding: 0; list-style: none; }
+.event-states { margin: 4px 0; }
+.event-running { color: #3f6f14; font-weight: bold; }
+.event { margin-top: 20px; scroll-margin-top: 12px; }
+.event-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+
+/* Blasons : une forme blanche ou beige du client, découpée et teinte de la couleur choisie par la guilde */
+.emblem { position: relative; display: inline-block; flex: none; width: 128px; height: 128px; }
+.emblem-back, .emblem-up { position: absolute; inset: 0; -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; }
+.emblem-back { background-image: var(--shape); background-position: center; background-size: contain; background-repeat: no-repeat; background-blend-mode: multiply; filter: brightness(1.12); }
+.emblem-up { inset: 22%; }
+.emblem-small { width: 34px; height: 34px; }
+.character small a { color: inherit; font-weight: normal; }

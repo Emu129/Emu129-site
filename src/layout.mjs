@@ -17,6 +17,7 @@ const MENU = [
   { href: "/wiki/", label: "Wiki", key: "wiki" },
   { href: "/wiki/commands/", label: "Commandes", key: "commands" },
   { href: "/encyclopedia/", label: "Encyclopédie", key: "encyclopedia" },
+  { href: "/ladder/", label: "Ladder", key: "ladder" },
   { href: "/download/", label: "Télécharger", key: "download" },
   { href: "/changelog/", label: "Changelog", key: "changelog" },
   { href: "/account/", label: "Mon compte", key: "account" },
@@ -25,6 +26,11 @@ const MENU = [
 function menu(active) {
   return MENU.map((item) => `<li><a href="${item.href}"${item.key === active ? ' class="active"' : ""}>`
     + `${item.label}</a></li>`).join("");
+}
+
+/** L'état des serveurs de jeu, rempli par static/js/servers.js. */
+export function serverStatus() {
+  return `<ul class="server-status" data-server-status aria-live="polite" hidden></ul>`;
 }
 
 function sidebar({ site, wiki, adminWiki = [] }) {
@@ -38,11 +44,13 @@ function sidebar({ site, wiki, adminWiki = [] }) {
     <h2 class="box-title">Le serveur</h2>
     <div class="box-body">
       <p class="server-name">${escapeHtml(site.name)}</p>
+      ${serverStatus()}
       <ul class="facts">
         <li><span>Version</span> 1.29.1</li>
         <li><span>Client</span> web ou Uplauncher</li>
         <li><span>Prix</span> gratuit</li>
       </ul>
+      <p class="small"><a href="/events/">Almanax et événements</a></p>
       <p class="small">Un projet de passionnés, sans lien avec l'éditeur du jeu.</p>
     </div>
   </section>
@@ -60,11 +68,21 @@ function sidebar({ site, wiki, adminWiki = [] }) {
     </ul></div>
   </section>
   <section class="box">
+    <h2 class="box-title">Ladder</h2>
+    <div class="box-body"><ul class="links">
+      <li><a href="/ladder/">Personnages</a></li>
+      <li><a href="/ladder/?view=guilds">Guildes</a></li>
+      <li><a href="/ladder/?view=jobs">Métiers</a></li>
+      <li><a href="/ladder/?view=achievements">Succès</a></li>
+    </ul></div>
+  </section>
+  <section class="box">
     <h2 class="box-title">Encyclopédie</h2>
     <div class="box-body"><ul class="links">
       <li><a href="/encyclopedia/monsters/">Bestiaire</a></li>
       <li><a href="/encyclopedia/items/">Objets</a></li>
       <li><a href="/encyclopedia/sets/">Panoplies</a></li>
+      <li><a href="/encyclopedia/dungeons/">Donjons</a></li>
     </ul></div>
   </section>
   <section class="box">
@@ -116,8 +134,7 @@ ${body}
     <p class="small">Dofus est une marque d'Ankama. Ce site n'est ni géré ni approuvé par Ankama.</p>
   </footer>
 </div>
-<script src="/js/session.js?v=${site.assetVersion}" defer></script>
-<script src="/js/site.js?v=${site.assetVersion}" defer></script>${scripts.map((src) => `\n<script src="${src}?v=${site.assetVersion}" defer></script>`).join("")}
+${["/js/session.js", "/js/site.js", "/js/common.js", "/js/servers.js", ...scripts].map((src) => `<script src="${src}?v=${site.assetVersion}" defer></script>`).join("\n")}
 </body>
 </html>
 `;
