@@ -9,7 +9,7 @@ Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente 
   recherche et un texte qui se sélectionne.
 - Les salles vides du donjon des Firefoux, de l'antre du Koulosse, du donjon du Skeunk, des cachots des Bworks et du
   sous-sol des Scarafeuilles ont retrouvé leurs monstres.
-- À Astrub, le Disciple Mercenaire ne vend plus d'objets : ils se trouvent à la boutique.
+- Le Disciple mercenaire ne vend plus rien. Ses certificats de dragodinde passent chez un nouveau vendeur du Duty Free.
 
 ## 1.2.0 - 29 décembre 2026
 
