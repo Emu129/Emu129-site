@@ -176,13 +176,64 @@
         cell(row, BREEDS[character.breed] || "?");
         cell(row, String(character.level));
         if (serverNames) cell(row, serverNames[character.server] || "?");
+        cell(row, "").setAttribute("data-profile", character.server + "/" + character.name);
         tbody.appendChild(row);
       });
+      loadProfiles(tbody, data.characters);
       root.querySelector("[data-server-column]").hidden = !serverNames;
       root.querySelector("[data-characters]").hidden = data.characters.length === 0;
       root.querySelector("[data-no-characters]").hidden = data.characters.length !== 0;
       show("account");
     });
+  }
+
+  /** La page publique de chaque personnage, et la case qui la masque ; chaque serveur de jeu a les siens. */
+  function loadProfiles(tbody, characters) {
+    var column = root.querySelector("[data-profile-column]");
+    column.hidden = true;
+    var cells = {};
+    tbody.querySelectorAll("[data-profile]").forEach(function (td) {
+      td.hidden = true;
+      cells[td.getAttribute("data-profile")] = td;
+    });
+    var ids = characters.map(function (character) { return character.server; })
+      .filter(function (id, index, all) { return id && all.indexOf(id) === index; });
+    ids.forEach(function (id) {
+      // Un serveur arrêté, ou plus ancien que cette page, ne répond pas : la colonne reste cachée.
+      var path = "/servers/" + id + "/account/characters";
+      api("GET", path).then(function (result) {
+        if (!result.ok || !result.data.length) return;
+        column.hidden = false;
+        Object.keys(cells).forEach(function (key) { cells[key].hidden = false; });
+        result.data.forEach(function (profile) {
+          var td = cells[id + "/" + profile.name];
+          if (td) renderProfile(td, id, path, profile);
+        });
+      });
+    });
+  }
+
+  function renderProfile(td, server, path, profile) {
+    var name = encodeURIComponent(profile.name);
+    td.textContent = "";
+    td.appendChild(profile.hidden ? document.createTextNode("Masqué ")
+      : Alaxar.el("a", { href: "/characters/" + server + "/" + name + "/", text: "Voir" }));
+    td.appendChild(document.createTextNode(" "));
+    var toggle = button(profile.hidden ? "Montrer" : "Masquer", function () {
+      toggle.disabled = true;
+      api("PUT", path + "/" + name, { hidden: !profile.hidden }).then(function (result) {
+        toggle.disabled = false;
+        if (!result.ok) {
+          say(errorText(result), true);
+          return;
+        }
+        profile.hidden = !profile.hidden;
+        say("", false);
+        renderProfile(td, server, path, profile);
+      });
+    }, true);
+    toggle.setAttribute("aria-label", toggle.textContent + " le profil de " + profile.name);
+    td.appendChild(toggle);
   }
 
   // Bouton « Se connecter avec Authelia », seulement si le serveur a la connexion OpenID Connect. Le serveur ramène

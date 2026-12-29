@@ -61,9 +61,16 @@
     return list;
   }
 
+  /** /characters/643/Nom/ et /guilds/643/12/ : le serveur, puis le nom ou le numéro. Null ailleurs. */
+  function sheetAddress() {
+    var match = location.pathname.match(/^\/(?:characters|guilds)\/(\d+)\/([^/]+)\/?$/);
+    return match ? { server: Number(match[1]), key: decodeURIComponent(match[2]) } : null;
+  }
+
   /** Le serveur demandé par l'adresse (?server=643), sinon le dernier choisi, sinon le premier. */
   function choose(found, search, last) {
-    var asked = Number(new URLSearchParams(search).get("server"));
+    var sheet = sheetAddress();
+    var asked = sheet ? sheet.server : Number(new URLSearchParams(search).get("server"));
     function byId(id) { return found.filter(function (server) { return server.id === id; })[0]; }
     return byId(asked) || byId(last) || found[0] || null;
   }
@@ -138,10 +145,12 @@
     return el("span", { className: "pictured" }, [picture(image), node]);
   }
 
-  /** Un personnage : son portrait, son nom et sa guilde. */
-  function character(who) {
+  /** Un personnage du serveur donné : son portrait, son nom (vers sa page, s'il ne l'a pas masquée) et sa guilde. */
+  function character(who, server) {
+    var name = el("strong", { text: who.name });
     return pictured("faces/" + who.breed + who.gender, el("span", { className: "character" }, [
-      el("strong", { text: who.name }), who.guild ? el("small", { text: who.guild.name }) : null]));
+      who.profile && server
+        ? el("a", { href: "/characters/" + server.id + "/" + encodeURIComponent(who.name) + "/" }, [name]) : name, who.guild ? el("small", { text: who.guild.name }) : null]));
   }
 
   /** Les boutons de choix du serveur, placés en tête de `parent` ; rien s'il n'y en a qu'un. */
@@ -173,6 +182,7 @@
   window.Alaxar = { el: el, number: number, picture: picture, servers: servers, currentServer: currentServer, choose: choose,
     gameApi: gameApi, serverPicker: serverPicker,
     read: read, clear: clear, renderPager: renderPager, table: table, pictured: pictured, character: character,
+    sheetAddress: sheetAddress,
     BREEDS: ["", "Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Ecaflip", "Eniripsa", "Iop", "Crâ", "Sadida",
       "Sacrieur", "Pandawa"] };
 })();

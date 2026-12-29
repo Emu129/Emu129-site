@@ -90,6 +90,12 @@ fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montr
 `static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les maîtres du jeu et les
 comptes bannis, et n'y donne jamais un nom de compte.
 
+## Profils
+
+**`/characters/<serveur>/<nom>/`** : la page publique d'un personnage, ouverte depuis le ladder et remplie par
+`static/js/community.js`. Son joueur la masque ou la montre dans « Mon compte » ; un profil masqué et un nom inconnu
+donnent la même page, qui ne dit pas lequel des deux.
+
 ## Plusieurs serveurs de jeu
 
 Le serveur annonce ses serveurs de jeu sur `/api/servers`. S'il y en a plusieurs, l'encyclopédie, le ladder et

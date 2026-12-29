@@ -58,7 +58,10 @@
     },
   };
 
-  var who = Alaxar.character;
+  var server;
+  function who(character) {
+    return Alaxar.character(character, server);
+  }
 
   function failure() {
     Alaxar.clear(root);
@@ -142,8 +145,10 @@
   function show() {
     tabs.forEach(function (tab) { tab.classList.toggle("active", tab.getAttribute("data-view") === state.view); });
     var own = ++request;
-    filter().then(function (form) {
+    Promise.all([filter(), Alaxar.currentServer()]).then(function (ready) {
       if (own !== request) return;
+      var form = ready[0];
+      server = ready[1];
       Alaxar.clear(root);
       if (form) root.appendChild(form);
       results = el("div");
