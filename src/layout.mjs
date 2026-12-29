@@ -28,6 +28,11 @@ function menu(active) {
     + `${item.label}</a></li>`).join("");
 }
 
+/** L'état des serveurs de jeu, rempli par static/js/servers.js. */
+export function serverStatus() {
+  return `<ul class="server-status" data-server-status aria-live="polite" hidden></ul>`;
+}
+
 function sidebar({ site, wiki, adminWiki = [] }) {
   const adminLinks = adminWiki.map((page) => `<li><a href="/wiki/admin/${page.slug}/">${escapeHtml(page.title)}</a></li>`)
     .join("");
@@ -39,6 +44,7 @@ function sidebar({ site, wiki, adminWiki = [] }) {
     <h2 class="box-title">Le serveur</h2>
     <div class="box-body">
       <p class="server-name">${escapeHtml(site.name)}</p>
+      ${serverStatus()}
       <ul class="facts">
         <li><span>Version</span> 1.29.1</li>
         <li><span>Client</span> web ou Uplauncher</li>
@@ -126,7 +132,7 @@ ${body}
     <p class="small">Dofus est une marque d'Ankama. Ce site n'est ni géré ni approuvé par Ankama.</p>
   </footer>
 </div>
-<script src="/js/site.js?v=${site.assetVersion}" defer></script>${scripts.map((src) => `\n<script src="${src}?v=${site.assetVersion}" defer></script>`).join("")}
+${["/js/site.js", "/js/common.js", "/js/servers.js", ...scripts].map((src) => `<script src="${src}?v=${site.assetVersion}" defer></script>`).join("\n")}
 </body>
 </html>
 `;

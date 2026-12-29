@@ -90,6 +90,12 @@ fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montr
 `static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les maîtres du jeu et les
 comptes bannis, et n'y donne jamais un nom de compte.
 
+## État des serveurs
+
+`static/js/servers.js`, chargé sur toutes les pages avec `common.js`, montre dans la colonne (et sur l'accueil d'un téléphone)
+si chaque serveur de jeu est en ligne et combien de joueurs y sont. Il le relit chaque minute, et dit « hors ligne »
+quand rien ne répond.
+
 ## Profils
 
 **`/characters/<serveur>/<nom>/`** : la page publique d'un personnage, ouverte depuis le ladder et remplie par

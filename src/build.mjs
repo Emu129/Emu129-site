@@ -13,7 +13,7 @@ import { accountPage, adminPage, desktopLoginPage } from "./account.mjs";
 import { SECTIONS, encyclopediaPage } from "./encyclopedia.mjs";
 import { sheetPage } from "./community.mjs";
 import { ladderPage } from "./ladder.mjs";
-import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
+import { escapeHtml, frenchDate, newsSummary, page, panel, serverStatus } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(root, "content");
@@ -41,6 +41,7 @@ function home({ news, changelog }) {
     body: `<p><strong>${escapeHtml(site.name)}</strong> fait revivre Dofus tel qu'il était en version 1.29.1 :
 les zaaps, les donjons, les métiers, les combats au tour par tour et l'interface d'origine.</p>
 <p>Pas besoin d'installer quoi que ce soit : le jeu se lance directement dans le navigateur.</p>
+<div class="phone-only">${serverStatus()}</div>
 <p class="cta-row"><a class="button" href="${site.playPath}">Jouer maintenant</a>
 <a class="button button-secondary" href="/download/">Télécharger le client</a>
 <a class="button button-secondary" href="/wiki/getting-started/">Premiers pas</a></p>`,
@@ -149,12 +150,12 @@ async function build() {
   await write("account/index.html", page({
     ...common, title: "Mon compte", active: "account",
     description: "Ton compte de jeu : personnages, mot de passe et question secrète.",
-    body: accountPage(), scripts: ["/js/common.js", "/js/account.js"],
+    body: accountPage(), scripts: ["/js/account.js"],
   }));
 
   await write("admin/index.html", page({
     ...common, title: "Administration", active: "account",
-    body: adminPage(), scripts: ["/js/common.js", "/js/account.js"],
+    body: adminPage(), scripts: ["/js/account.js"],
   }));
 
   await write("desktop-login/index.html", page({
@@ -171,20 +172,20 @@ async function build() {
   for (const section of SECTIONS) {
     await write(`encyclopedia/${section.key}/index.html`, page({
       ...common, title: section.title, active: "encyclopedia", description: section.description,
-      body: encyclopediaPage(section.key), scripts: ["/js/common.js", "/js/encyclopedia.js"],
+      body: encyclopediaPage(section.key), scripts: ["/js/encyclopedia.js"],
     }));
   }
 
   await write("ladder/index.html", page({
     ...common, title: "Ladder", active: "ladder",
     description: "Les classements du serveur : personnages, guildes, métiers et succès.",
-    body: ladderPage(), scripts: ["/js/common.js", "/js/ladder.js"],
+    body: ladderPage(), scripts: ["/js/ladder.js"],
   }));
 
   await write("characters/index.html", page({
     ...common, title: "Profil d'un personnage", active: "ladder",
     description: "Classe, guilde, équipement, métiers et succès d'un personnage du serveur.",
-    body: sheetPage("character"), scripts: ["/js/common.js", "/js/community.js"],
+    body: sheetPage("character"), scripts: ["/js/community.js"],
   }));
 
   await write("changelog/index.html", page({

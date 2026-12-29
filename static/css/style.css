@@ -474,3 +474,12 @@ select.level-input { width: auto; max-width: 150px; }
 .tiles-small { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 /* L'attribut hidden l'emporte sur l'affichage des boutons et des cadres. */
 [hidden] { display: none !important; }
+
+/* État des serveurs */
+.server-status { margin: 0 0 8px; padding: 0; list-style: none; }
+.server-status li { padding: 4px 0 4px 16px; position: relative; }
+.server-status li::before { content: ""; position: absolute; left: 0; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #a9a18c; }
+.server-status .online::before { background: var(--green); }
+.server-status span { display: block; font-size: 11px; color: var(--ink-soft); }
+.phone-only { display: none; }
+@media (max-width: 760px) { .phone-only { display: block; } }
