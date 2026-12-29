@@ -35,7 +35,9 @@ export function shopPage() {
 <h2 id="vip">Abonnement VIP</h2>
 <p>Un joueur VIP a :</p>
 <ul>
-  <li>le <strong class="shop-vip">canal VIP</strong> du tchat, en bleu (<code>/v</code>) ;</li>
+  <li>le <strong class="shop-vip">canal VIP</strong> du tchat, en bleu (<code>/v</code>) : tout le monde le lit, seuls les VIP y écrivent ;</li>
+  <li>sa <strong class="shop-vip">banque</strong> ouverte de n'importe où, par le bouton de l'inventaire ou <code>/banque</code>, au même prix qu'au guichet ;</li>
+  <li>la <strong class="shop-vip">liste des zaaps</strong> ouverte de n'importe où, par le bouton Zaaps du « + » ou <code>/zaap</code>, vers les zaaps déjà découverts et au prix normal ;</li>
   <li>le titre <strong class="shop-vip">VIP</strong> en couleur au-dessus de son personnage, à choisir dans la fenêtre Titres.</li>
 </ul>
 ${shelf(SUBSCRIPTIONS, "shop-subscriptions")}
