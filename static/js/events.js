@@ -15,6 +15,8 @@
       + "apparence à qui les bat. Porter un masque d'Halouine attire parfois un cadeau en fin de combat.",
     christmas: "Hector Nowel emmène les joueurs sur l'île de Nowel, et Félix Nowel leur confie des missions : reprendre "
       + "les caisses de cadeaux volées par des gardiens de donjon. Le Minotoboule rôde.",
+    grozilla: "Des Krokilles mènent des groupes de monstres sur la presqu'île des Dragoeufs. Quand la dernière est détruite, "
+      + "Grozilla et Grasmera s'éveillent ensemble, et le serveur annonce où.",
   };
 
   /** Le jour en France, comme pour le serveur : { year, month (1 à 12), day }. */
