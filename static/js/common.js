@@ -57,6 +57,8 @@
         .then(function (response) { return response.ok ? response.json() : []; })
         .then(function (found) { return Array.isArray(found) ? found : []; })
         .catch(function () { return []; });
+      // Pas de réponse : redemandé la prochaine fois, le serveur peut être revenu.
+      list.then(function (found) { if (!found.length) list = null; });
     }
     return list;
   }
