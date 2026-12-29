@@ -11,22 +11,28 @@ export function frenchDate(isoDate) {
   return `${day === 1 ? "1er" : day} ${MONTHS_FR[month - 1]} ${year}`;
 }
 
+// Les rubriques, et rien d'autre : les commandes sont dans le wiki, le changelog avec les news, et le téléchargement a
+// son bouton dans la colonne, sur l'accueil et en pied de page.
 const MENU = [
   { href: "/", label: "Accueil", key: "home" },
   { href: "/news/", label: "News", key: "news" },
   { href: "/wiki/", label: "Wiki", key: "wiki" },
-  { href: "/wiki/commands/", label: "Commandes", key: "commands" },
   { href: "/encyclopedia/", label: "Encyclopédie", key: "encyclopedia" },
   { href: "/ladder/", label: "Ladder", key: "ladder" },
   { href: "/shop/", label: "Boutique", key: "shop" },
-  { href: "/download/", label: "Télécharger", key: "download" },
-  { href: "/changelog/", label: "Changelog", key: "changelog" },
   { href: "/account/", label: "Mon compte", key: "account" },
 ];
 
 function menu(active) {
-  return MENU.map((item) => `<li><a href="${item.href}"${item.key === active ? ' class="active"' : ""}>`
-    + `${item.label}</a></li>`).join("");
+  return MENU.map((item) => `<li class="menu-${item.key}"><a href="${item.href}"`
+    + `${item.key === active ? ' class="active" aria-current="page"' : ""}>${item.label}</a></li>`).join("");
+}
+
+/** Les onglets communs aux news et au changelog. */
+export function newsTabs(active) {
+  return `<nav class="encyclopedia-tabs" aria-label="News et mises à jour">`
+    + [["news", "/news/", "News"], ["changelog", "/changelog/", "Changelog"]].map(([key, href, label]) =>
+      `<a href="${href}"${key === active ? ' class="active" aria-current="page"' : ""}>${label}</a>`).join("") + `</nav>`;
 }
 
 /** L'état des serveurs de jeu, rempli par static/js/servers.js. */
@@ -34,67 +40,31 @@ export function serverStatus() {
   return `<ul class="server-status" data-server-status aria-live="polite" hidden></ul>`;
 }
 
-function sidebar({ site, wiki, adminWiki = [] }) {
+/** La colonne : jouer, l'état des serveurs, et les pages du wiki quand on y est. Le reste est dans le menu. */
+function sidebar({ site, wiki, adminWiki = [], active }) {
   const adminLinks = adminWiki.map((page) => `<li><a href="/wiki/admin/${page.slug}/">${escapeHtml(page.title)}</a></li>`)
     .join("");
   const wikiLinks = wiki.map((page) => `<li><a href="/wiki/${page.slug}/">${escapeHtml(page.title)}</a></li>`).join("");
+  const wikiBox = `<section class="box">
+    <h2 class="box-title">Le wiki</h2>
+    <div class="box-body"><ul class="links">${wikiLinks}</ul></div>
+  </section>`;
   return `<aside class="sidebar">
   <a class="play-button" href="${site.playPath}"><span class="play-big">Jouer</span><span class="play-small">dans le navigateur, gratuit</span></a>
   <a class="download-button" href="/download/"><span class="download-button-title">Télécharger l'Uplauncher</span><span class="download-button-platforms">Windows · Mac · Linux</span></a>
+  ${active === "wiki" ? wikiBox : ""}
   <section class="box">
-    <h2 class="box-title">Le serveur</h2>
+    <h2 class="box-title">Les serveurs</h2>
     <div class="box-body">
-      <p class="server-name">${escapeHtml(site.name)}</p>
       ${serverStatus()}
-      <ul class="facts">
-        <li><span>Version</span> 1.29.1</li>
-        <li><span>Client</span> web ou Uplauncher</li>
-        <li><span>Prix</span> gratuit</li>
-      </ul>
-      <p class="small"><a href="/events/">Almanax et événements</a></p>
-      <p class="small">Un projet de passionnés, sans lien avec l'éditeur du jeu.</p>
+      <ul class="links"><li><a href="/events/">Almanax et événements</a></li></ul>
     </div>
-  </section>
-  <section class="box">
-    <h2 class="box-title">Mon compte</h2>
-    <div class="box-body"><ul class="links">
-      <li><a href="/account/">Mes personnages et mot de passe</a></li>
-    </ul></div>
   </section>
   <section class="box" data-game-master-only hidden>
     <h2 class="box-title">Maître du jeu</h2>
     <div class="box-body"><ul class="links">
       <li><a href="/admin/">Administration</a></li>
       ${adminLinks}
-    </ul></div>
-  </section>
-  <section class="box">
-    <h2 class="box-title">Ladder</h2>
-    <div class="box-body"><ul class="links">
-      <li><a href="/ladder/">Personnages</a></li>
-      <li><a href="/ladder/?view=guilds">Guildes</a></li>
-      <li><a href="/ladder/?view=jobs">Métiers</a></li>
-      <li><a href="/ladder/?view=achievements">Succès</a></li>
-    </ul></div>
-  </section>
-  <section class="box">
-    <h2 class="box-title">Encyclopédie</h2>
-    <div class="box-body"><ul class="links">
-      <li><a href="/encyclopedia/monsters/">Bestiaire</a></li>
-      <li><a href="/encyclopedia/items/">Objets</a></li>
-      <li><a href="/encyclopedia/sets/">Panoplies</a></li>
-      <li><a href="/encyclopedia/dungeons/">Donjons</a></li>
-    </ul></div>
-  </section>
-  <section class="box">
-    <h2 class="box-title">Le wiki</h2>
-    <div class="box-body"><ul class="links">${wikiLinks}</ul></div>
-  </section>
-  <section class="box">
-    <h2 class="box-title">Suivre</h2>
-    <div class="box-body"><ul class="links">
-      <li><a href="/news.xml">Flux RSS des news</a></li>
-      <li><a href="/changelog/">Dernières mises à jour</a></li>
     </ul></div>
   </section>
 </aside>`;
@@ -115,22 +85,31 @@ export function page({ site, wiki, adminWiki, title, active, description = "", b
 <link rel="stylesheet" href="/css/style.css?v=${site.assetVersion}">
 </head>
 <body>
+<a class="skip-link" href="#content">Aller au contenu</a>
 <div class="page">
   <header class="banner">
+    <button class="menu-button" type="button" popovertarget="menu">Menu</button>
     <a class="logo" href="/" aria-label="Accueil">
-      <img class="logo-emblem" src="/img/emblem.svg" alt="" width="84" height="84">
+      <img class="logo-emblem" src="/img/emblem.svg" alt="" width="60" height="60">
       <span class="logo-text">${escapeHtml(site.name)}<small>${escapeHtml(site.tagline)}</small></span>
     </a>
-    <a class="banner-play" href="${site.playPath}">Jouer maintenant</a>
+    <a class="banner-play" href="${site.playPath}">Jouer</a>
   </header>
-  <nav class="menu"><ul>${menu(active)}<li class="menu-play"><a href="${site.playPath}">Jouer</a></li></ul></nav>
+  <nav class="menu" id="menu" popover aria-label="Menu principal"><ul>${menu(active)}</ul></nav>
   <div class="columns">
-    ${sidebar({ site, wiki, adminWiki })}
-    <main class="content">
+    ${sidebar({ site, wiki, adminWiki, active })}
+    <main class="content" id="content" tabindex="-1">
 ${body}
     </main>
   </div>
   <footer class="footer">
+    <ul class="footer-links">
+      <li><a href="/download/">Télécharger</a></li>
+      <li><a href="/wiki/commands/">Commandes</a></li>
+      <li><a href="/changelog/">Changelog</a></li>
+      <li><a href="/events/">Événements</a></li>
+      <li><a href="/news.xml">Flux RSS</a></li>
+    </ul>
     <p>${escapeHtml(site.name)} · serveur Dofus 1.29.1 fait par des fans · ${new Date().getUTCFullYear()}</p>
     <p class="small">Dofus est une marque d'Ankama. Ce site n'est ni géré ni approuvé par Ankama.</p>
   </footer>

@@ -20,5 +20,5 @@ test("every offer has its own icon, and there is no transfer between servers", (
 
 test("the shop is in the menu of every page", () => {
   const html = page({ site: { name: "Alaxar", tagline: "", playPath: "/play" }, wiki: [], title: "Boutique", active: "shop", body: "" });
-  assert.match(html, /<a href="\/shop\/" class="active">Boutique<\/a>/);
+  assert.match(html, /<a href="\/shop\/" class="active" aria-current="page">Boutique<\/a>/);
 });

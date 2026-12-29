@@ -15,7 +15,7 @@ import { sheetPage } from "./community.mjs";
 import { eventsBox, eventsPage } from "./events.mjs";
 import { ladderPage } from "./ladder.mjs";
 import { shopPage } from "./shop.mjs";
-import { escapeHtml, frenchDate, newsSummary, page, panel, serverStatus } from "./layout.mjs";
+import { escapeHtml, frenchDate, newsSummary, newsTabs, page, panel, serverStatus } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(root, "content");
@@ -44,8 +44,7 @@ function home({ news, changelog }) {
 les zaaps, les donjons, les métiers, les combats au tour par tour et l'interface d'origine.</p>
 <p>Pas besoin d'installer quoi que ce soit : le jeu se lance directement dans le navigateur.</p>
 <div class="phone-only">${serverStatus()}</div>
-<p class="cta-row"><a class="button" href="${site.playPath}">Jouer maintenant</a>
-<a class="button button-secondary" href="/download/">Télécharger le client</a>
+<p class="cta-row"><a class="button phone-only" href="${site.playPath}">Jouer maintenant</a>
 <a class="button button-secondary" href="/wiki/getting-started/">Premiers pas</a></p>`,
   });
   const latestNews = panel({
@@ -60,7 +59,7 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
     body: changelog.latest.map((section) => `<h2><a href="/changelog/#${section.anchor}">`
       + `${escapeHtml(section.heading)}</a></h2>${section.html}`).join(""),
   });
-  return `${welcome}\n${eventsBox()}\n${latestNews}\n${updates}`;
+  return `<div class="home">${welcome}\n${eventsBox()}\n${latestNews}\n${updates}</div>`;
 }
 
 /** Empreinte de la feuille de style et des scripts : change à chaque modification, pour que le navigateur les recharge. */
@@ -91,7 +90,8 @@ async function build() {
 
   await write("news/index.html", page({
     ...common, title: "News", active: "news",
-    body: panel({ title: "Toutes les news", body: news.map(newsSummary).join("") || "<p>Aucune news.</p>" }),
+    body: panel({ title: "Toutes les news", body: newsTabs("news")
+      + (news.map(newsSummary).join("") || "<p>Aucune news.</p>") }),
   }));
   for (const item of news) {
     await write(`news/${item.slug}/index.html`, page({
@@ -113,7 +113,7 @@ async function build() {
   }));
   for (const entry of wiki) {
     await write(`wiki/${entry.slug}/index.html`, page({
-      ...common, title: entry.title, active: entry.slug === "commands" ? "commands" : "wiki",
+      ...common, title: entry.title, active: "wiki",
       description: entry.description,
       body: panel({
         title: escapeHtml(entry.title),
@@ -212,7 +212,7 @@ async function build() {
 
   await write("changelog/index.html", page({
     ...common, title: changelog.title, active: "changelog",
-    body: panel({ title: escapeHtml(changelog.title), className: "changelog", body: changelog.html }),
+    body: panel({ title: escapeHtml(changelog.title), className: "changelog", body: newsTabs("changelog") + changelog.html }),
   }));
 
   await write("404.html", page({

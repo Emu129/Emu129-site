@@ -38,6 +38,16 @@ Les deux dernières sections du changelog et les quatre dernières news apparais
 `content/wiki/commands.md` (commandes du tchat) et `content/wiki/admin/console.md` (console des maîtres du jeu) reprennent
 les tableaux du README d'Emu129 : les mettre à jour quand une commande change.
 
+## Mise en page
+
+L'apparence est celle d'un site de 2009, l'usage celui d'aujourd'hui (`src/layout.mjs`, `static/css/style.css`) :
+
+- **Menu** : seulement les rubriques. Une page qui a sa place dans une rubrique n'y est pas ajoutée : les commandes sont
+  dans le wiki, le changelog est un onglet des news. **Télécharger** est dans la colonne et en pied de page.
+- **Colonne** : Jouer, Télécharger, l'état des serveurs, et les pages du wiki quand on y est. Elle reste en vue.
+- **Sous 860 px** : une barre fixe (Menu, nom, Jouer) remplace le bandeau et la colonne passe sous le contenu. Le menu
+  s'ouvre avec l'attribut `popover`, sans script. Boutons et champs font au moins 44 px de haut, le ladder devient des fiches.
+
 ## Mon compte et administration
 
 Le **wiki des maîtres du jeu** (`/wiki/admin/` : console, panel admin) n'est servi qu'à un maître du jeu connecté sur
