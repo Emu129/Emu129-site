@@ -113,7 +113,7 @@ a:hover { color: var(--orange-dark); }
 
 .menu a {
   display: block;
-  padding: 10px 13px;
+  padding: 10px 9px;
   color: #f7e3b5;
   font-weight: bold;
   text-decoration: none;
@@ -329,6 +329,22 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .download-detail, .download-size { display: block; font-size: 11px; color: var(--ink-soft); }
 .download-size { margin-top: 4px; font-weight: bold; }
 .download-mine { border-color: var(--green-dark); background: linear-gradient(#f6fbe4, #dfeeb4); box-shadow: 0 0 0 2px #b5dd52; }
+
+/* Boutique */
+.shop-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 14px 0 6px; padding: 0; list-style: none; }
+.shop-offer {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 10px;
+  border: 2px solid var(--wood-light);
+  border-radius: 12px;
+  background: linear-gradient(#fffaf0, #f1e4c2);
+  text-align: center;
+}
+.shop-offer strong { font: bold 17px Georgia, serif; color: var(--wood); }
+.shop-detail { margin: 4px 0 12px; font-size: 11px; color: var(--ink-soft); }
+.shop-unavailable { align-self: center; margin-top: auto; padding: 3px 12px; border-radius: 10px; background: #d9cba6; color: var(--ink-soft); font-size: 11px; font-weight: bold; }
+.shop-vip { color: #1e3adb; }
 
 /* Mon compte et administration */
 .account-message { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font-weight: bold; }

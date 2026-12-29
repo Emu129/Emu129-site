@@ -18,6 +18,7 @@ const MENU = [
   { href: "/wiki/commands/", label: "Commandes", key: "commands" },
   { href: "/encyclopedia/", label: "Encyclopédie", key: "encyclopedia" },
   { href: "/ladder/", label: "Ladder", key: "ladder" },
+  { href: "/shop/", label: "Boutique", key: "shop" },
   { href: "/download/", label: "Télécharger", key: "download" },
   { href: "/changelog/", label: "Changelog", key: "changelog" },
   { href: "/account/", label: "Mon compte", key: "account" },
