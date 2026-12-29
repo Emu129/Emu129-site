@@ -12,7 +12,7 @@ export function frenchDate(isoDate) {
 }
 
 // Les rubriques, et rien d'autre : les commandes sont dans le wiki, le changelog avec les news, et le téléchargement a
-// son bouton dans la colonne, sur l'accueil et en pied de page.
+// son bouton dans la colonne, et un lien en pied de page.
 const MENU = [
   { href: "/", label: "Accueil", key: "home" },
   { href: "/news/", label: "News", key: "news" },

@@ -211,7 +211,7 @@ async function build() {
   }));
 
   await write("changelog/index.html", page({
-    ...common, title: changelog.title, active: "changelog",
+    ...common, title: changelog.title, active: "news",
     body: panel({ title: escapeHtml(changelog.title), className: "changelog", body: newsTabs("changelog") + changelog.html }),
   }));
 
