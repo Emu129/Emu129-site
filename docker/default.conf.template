@@ -91,6 +91,11 @@ server {
         try_files /encyclopedia/$1/index.html =404;
     }
 
+    # Page d'un personnage (/characters/4007/Nom/) : le script lit le serveur et le nom dans l'adresse.
+    location ~ ^/characters/[0-9]+/[^/]+/?$ {
+        try_files /characters/index.html =404;
+    }
+
     # Dessins du jeu (objets, monstres, blasons…) : dans l'image du client, jamais dans celle du site. Le client les donne
     # sans cache, le navigateur les garderait sinon à redemander à chaque ligne de l'encyclopédie.
     location /images/ {

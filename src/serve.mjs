@@ -16,8 +16,9 @@ const TYPES = {
   ".svg": "image/svg+xml", ".xml": "application/xml; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp",
 };
 
-/** Les fiches de l'encyclopédie (/encyclopedia/items/42/) n'existent pas en fichier : c'est la page de la rubrique. */
+/** Les fiches (/encyclopedia/items/42/, /characters/4007/Nom/) n'existent pas en fichier : c'est la page de la rubrique. */
 function rewrite(urlPath) {
+  if (/^\/characters\/\d+\/[^/]+\/?$/.test(urlPath)) return "/characters/";
   const sheet = urlPath.match(/^\/encyclopedia\/(monsters|items|sets)\/\d+\/?$/);
   return sheet ? `/encyclopedia/${sheet[1]}/` : urlPath;
 }

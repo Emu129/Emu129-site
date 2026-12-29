@@ -11,6 +11,7 @@ import { newsFeed } from "./feed.mjs";
 import { downloadPage } from "./download.mjs";
 import { accountPage, adminPage, desktopLoginPage } from "./account.mjs";
 import { SECTIONS, encyclopediaPage } from "./encyclopedia.mjs";
+import { sheetPage } from "./community.mjs";
 import { ladderPage } from "./ladder.mjs";
 import { escapeHtml, frenchDate, newsSummary, page, panel } from "./layout.mjs";
 
@@ -178,6 +179,12 @@ async function build() {
     ...common, title: "Ladder", active: "ladder",
     description: "Les classements du serveur : personnages, guildes, métiers et succès.",
     body: ladderPage(), scripts: ["/js/common.js", "/js/ladder.js"],
+  }));
+
+  await write("characters/index.html", page({
+    ...common, title: "Profil d'un personnage", active: "ladder",
+    description: "Classe, guilde, équipement, métiers et succès d'un personnage du serveur.",
+    body: sheetPage("character"), scripts: ["/js/common.js", "/js/community.js"],
   }));
 
   await write("changelog/index.html", page({

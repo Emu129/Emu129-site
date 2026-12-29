@@ -349,7 +349,7 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .account-form button { justify-self: start; cursor: pointer; }
 .account-facts { padding: 0; list-style: none; }
 .account-facts li { margin: 4px 0; }
-.account-facts span { display: inline-block; width: 70px; color: var(--ink-soft); }
+.account-facts li > span { display: inline-block; min-width: 80px; color: var(--ink-soft); }
 .button-small { padding: 3px 8px; font-size: 11px; cursor: pointer; }
 .level-input { width: 52px; padding: 3px 4px; margin-right: 4px; }
 .password-reset { display: inline-block; margin-left: 6px; }
@@ -458,3 +458,19 @@ select.level-input { width: auto; max-width: 150px; }
 .ladder-list td:first-child, .ladder-list th:first-child { width: 1%; }
 /* Une colonne de grille ne s'élargit pas à son contenu : un tableau trop large défile dans son cadre. */
 .content { min-width: 0; }
+
+/* Profils */
+.sheet-head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.sheet-head > div { flex: 1; min-width: 220px; }
+.sheet-artwork { width: 170px; height: 200px; object-fit: contain; }
+.swatches { display: inline-flex; gap: 5px; vertical-align: middle; }
+.swatch { width: 20px; height: 20px; border: 2px solid var(--wood); border-radius: 50%; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tiles li, .tiles a { display: flex; align-items: center; gap: 10px; }
+.tiles li { padding: 6px 10px; border: 1px solid var(--parchment-dark); border-radius: 8px; background: #fffaeb; }
+.tiles li span { display: flex; flex-direction: column; }
+.tiles small { color: var(--ink-soft); }
+.tiles .game-portrait { width: 52px; height: 52px; }
+.tiles-small { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+/* L'attribut hidden l'emporte sur l'affichage des boutons et des cadres. */
+[hidden] { display: none !important; }
