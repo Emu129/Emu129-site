@@ -50,6 +50,7 @@ function sidebar({ site, wiki, adminWiki = [] }) {
         <li><span>Client</span> web ou Uplauncher</li>
         <li><span>Prix</span> gratuit</li>
       </ul>
+      <p class="small"><a href="/events/">Almanax et événements</a></p>
       <p class="small">Un projet de passionnés, sans lien avec l'éditeur du jeu.</p>
     </div>
   </section>
