@@ -3,6 +3,14 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.2.3 - 29 décembre 2026
+
+- Les statues de classe ramènent à Incarnam à tout niveau : la limite du niveau 15 est retirée.
+- Le site s'élargit, son menu est plus simple et il se lit bien mieux sur téléphone.
+- Avant une maintenance, un compte à rebours annonce en jeu le redémarrage du serveur.
+- Pour les maîtres du jeu, le panel admin s'adapte à l'endroit où on l'ouvre, y compris depuis un message privé, les amis
+  ou la guilde. Il permet d'exclure, de bannir et de mettre en prison, et `/wa` écrit en rouge à un joueur.
+
 ## 1.2.2 - 29 décembre 2026
 
 - L'abonnement VIP arrive en jeu : son canal de discussion bleu (`/v`), son titre et le temps restant au choix du serveur
