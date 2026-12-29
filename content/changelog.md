@@ -20,3 +20,5 @@ Ouverture d'Alaxar.
 - Les succès, les titres et les objets d'apparence.
 - L'interface de Dofus Retro, l'affichage 16/9 et les 60 images par seconde.
 - Deux serveurs : Eratz et Lithiniel.
+- Le site : une encyclopédie en images, les fiches des donjons, le classement, les pages des personnages et des guildes,
+  l'almanax, le calendrier des événements et l'état des serveurs. Chacun peut masquer la page de ses personnages.
