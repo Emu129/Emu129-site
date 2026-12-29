@@ -90,6 +90,15 @@ server {
         try_files /encyclopedia/$1/index.html =404;
     }
 
+    # Dessins du jeu (objets, monstres, blasons…) : dans l'image du client, jamais dans celle du site. Le client les donne
+    # sans cache, le navigateur les garderait sinon à redemander à chaque ligne de l'encyclopédie.
+    location /images/ {
+        proxy_pass ${CLIENT_URL};
+        include /etc/nginx/client_proxy.conf;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=604800";
+    }
+
     # Wiki des maîtres du jeu : chaque page demande au serveur si le cookie de session est celui d'un maître du jeu.
     # Sinon (ou serveur injoignable), retour à la connexion, qui ramène ici une fois connecté.
     location /wiki/admin/ {

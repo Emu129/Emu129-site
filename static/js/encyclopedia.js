@@ -16,6 +16,16 @@
     return el("a", { href: "/encyclopedia/" + kind + "/" + id + "/", text: name });
   }
 
+  function pictured(image, node) {
+    return el("span", { className: "pictured" }, [Alaxar.picture(image), node]);
+  }
+
+  /** La fiche, avec son dessin à côté. */
+  function introduction(image, children) {
+    return el("div", { className: "encyclopedia-card encyclopedia-introduction" }, [
+      Alaxar.picture(image, "game-portrait"), el("div", {}, children)]);
+  }
+
   function api(path) {
     return Alaxar.gameApi("/encyclopedia" + path).then(function (address) {
       return fetch(address, { headers: { Accept: "application/json" } });
@@ -140,17 +150,19 @@
     if (section === "monsters") {
       table = el("table", { className: "encyclopedia-list" }, [header(["Monstre", "Famille", "Niveau"]),
         el("tbody", {}, page.results.map(function (monster) {
-          return row([link("monsters", monster.id, monster.name), monster.family, levels(monster.minLevel, monster.maxLevel)]);
+          return row([pictured(monster.image, link("monsters", monster.id, monster.name)), monster.family, levels(monster.minLevel, monster.maxLevel)]);
         }))]);
     } else if (section === "items") {
       table = el("table", { className: "encyclopedia-list" }, [header(["Objet", "Type", "Niveau"]),
         el("tbody", {}, page.results.map(function (item) {
-          return row([link("items", item.id, item.name), item.type, String(item.level)]);
+          return row([pictured(item.image, link("items", item.id, item.name)), item.type, String(item.level)]);
         }))]);
     } else {
       table = el("table", { className: "encyclopedia-list" }, [header(["Panoplie", "Objets", "Niveau"]),
         el("tbody", {}, page.results.map(function (set) {
-          return row([link("sets", set.id, set.name), String(set.itemCount), String(set.level)]);
+          return row([el("span", {}, [link("sets", set.id, set.name),
+            set.images ? el("span", { className: "set-pictures" }, set.images.map(function (image) { return Alaxar.picture(image); })) : null]),
+            String(set.itemCount), String(set.level)]);
         }))]);
     }
     results.appendChild(table);
@@ -233,12 +245,12 @@
 
   function monsterSheet(monster) {
     title(monster.name);
-    var nodes = [facts([
+    var nodes = [introduction(monster.image, [facts([
       ["Famille", monster.family],
       ["Niveau", levels(monster.grades.length ? monster.grades[0].level : 0,
         monster.grades.length ? monster.grades[monster.grades.length - 1].level : 0)],
       monster.maxKamas > 0 ? ["Kamas", levels(number(monster.minKamas), number(monster.maxKamas))] : null,
-    ])];
+    ])])];
     if (monster.grades.length) {
       var gradeRow = function (label, value, className) {
         return el("tr", { className: className }, [el("th", { text: label })].concat(monster.grades.map(function (grade) {
@@ -269,7 +281,7 @@
     }
     nodes = nodes.concat(block("Butin", monster.drops.length ? [el("table", { className: "encyclopedia-list" }, [
       header(["Objet", "Chance"]),
-      el("tbody", {}, monster.drops.map(function (drop) { return row([link("items", drop.itemId, drop.itemName), dropRate(drop)]); }))])]
+      el("tbody", {}, monster.drops.map(function (drop) { return row([pictured(drop.itemImage, link("items", drop.itemId, drop.itemName)), dropRate(drop)]); }))])]
       : [el("p", { className: "small", text: "Ce monstre ne laisse rien de particulier." })]));
     nodes = nodes.concat(block("Où le trouver", monster.areas.length ? [list("encyclopedia-areas", monster.areas)]
       : [el("p", { className: "small", text: "Il n'apparaît dans aucune zone connue (invocation, quête ou événement)." })]));
@@ -278,7 +290,7 @@
 
   function itemSheet(item) {
     title(item.name);
-    var nodes = [el("div", { className: "encyclopedia-card" }, [
+    var nodes = [introduction(item.image, [
       facts([["Type", item.type], ["Niveau", String(item.level)], ["Poids", item.weight + " pod" + (item.weight > 1 ? "s" : "")],
         item.price > 0 ? ["Prix de base", number(item.price) + " kamas"] : null,
         item.set ? ["Panoplie", link("sets", item.set.id, item.set.name)] : null]),
@@ -289,18 +301,18 @@
     if (item.recipe) {
       nodes = nodes.concat(block("Recette" + (item.recipe.job ? " (" + item.recipe.job + ")" : ""), [
         list("encyclopedia-recipe", item.recipe.ingredients.map(function (ingredient) {
-          return el("span", {}, [ingredient.quantity + " × ", link("items", ingredient.id, ingredient.name)]);
+          return pictured(ingredient.image, el("span", {}, [ingredient.quantity + " × ", link("items", ingredient.id, ingredient.name)]));
         }))]));
     }
     if (item.usedIn.length) {
       nodes = nodes.concat(block("Sert à fabriquer", [list("encyclopedia-used-in", item.usedIn.map(function (used) {
-        return link("items", used.id, used.name);
+        return pictured(used.image, link("items", used.id, used.name));
       }))]));
     }
     if (item.droppedBy.length) {
       nodes = nodes.concat(block("Laissé par", [el("table", { className: "encyclopedia-list" }, [
         header(["Monstre", "Chance"]),
-        el("tbody", {}, item.droppedBy.map(function (drop) { return row([link("monsters", drop.monsterId, drop.monsterName), dropRate(drop)]); }))])]));
+        el("tbody", {}, item.droppedBy.map(function (drop) { return row([pictured(drop.monsterImage, link("monsters", drop.monsterId, drop.monsterName)), dropRate(drop)]); }))])]));
     }
     return nodes;
   }
@@ -310,7 +322,7 @@
     var nodes = [facts([["Objets", String(set.items.length)], ["Niveau", String(set.level)]])];
     nodes = nodes.concat(block("Objets de la panoplie", [el("table", { className: "encyclopedia-list" }, [
       header(["Objet", "Type", "Niveau"]),
-      el("tbody", {}, set.items.map(function (item) { return row([link("items", item.id, item.name), item.type, String(item.level)]); }))])]));
+      el("tbody", {}, set.items.map(function (item) { return row([pictured(item.image, link("items", item.id, item.name)), item.type, String(item.level)]); }))])]));
     nodes = nodes.concat(block("Bonus", set.bonuses.length ? [el("div", { className: "encyclopedia-bonuses" },
       set.bonuses.map(function (bonus) {
         return el("div", { className: "encyclopedia-bonus" }, [el("h3", { text: bonus.itemCount + " objets" }),

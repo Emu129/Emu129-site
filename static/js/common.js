@@ -2,6 +2,7 @@
 // seul serveur (ou un serveur Emu129 qui n'annonce pas sa liste), aucun choix n'apparaît.
 (function () {
   var STORAGE_KEY = "alaxar.server";
+  var NO_PICTURE = "/img/no-picture.svg";
 
   // Petit constructeur d'éléments : el("a", { href: "/x", className: "y" }, ["texte", autreElement]).
   // Les données reçues ne passent jamais par innerHTML.
@@ -24,6 +25,20 @@
 
   function number(value) {
     return Number(value).toLocaleString("fr-FR");
+  }
+
+  /**
+   * Un dessin du jeu (« items/16/41 »), pris dans les fichiers du client que le site relaie. Sans dessin, ou s'il
+   * manque : une icône neutre. Rien si le serveur est trop ancien pour en parler (path absent).
+   */
+  function picture(path, className) {
+    if (path === undefined || path === null) return null;
+    var image = el("img", { className: className || "game-icon", alt: "", loading: "lazy", decoding: "async" });
+    image.addEventListener("error", function () {
+      if (image.getAttribute("src") !== NO_PICTURE) image.src = NO_PICTURE;
+    });
+    image.src = path ? "/images/" + path + ".webp" : NO_PICTURE;
+    return image;
   }
 
   function remembered() {
@@ -98,7 +113,7 @@
     });
   }
 
-  window.Alaxar = { el: el, number: number, servers: servers, currentServer: currentServer, choose: choose,
+  window.Alaxar = { el: el, number: number, picture: picture, servers: servers, currentServer: currentServer, choose: choose,
     gameApi: gameApi, serverPicker: serverPicker,
     BREEDS: ["", "Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Ecaflip", "Eniripsa", "Iop", "Crâ", "Sadida",
       "Sacrieur", "Pandawa"] };
