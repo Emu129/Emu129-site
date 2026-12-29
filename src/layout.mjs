@@ -134,7 +134,7 @@ ${body}
     <p class="small">Dofus est une marque d'Ankama. Ce site n'est ni géré ni approuvé par Ankama.</p>
   </footer>
 </div>
-${["/js/site.js", "/js/common.js", "/js/servers.js", ...scripts].map((src) => `<script src="${src}?v=${site.assetVersion}" defer></script>`).join("\n")}
+${["/js/session.js", "/js/site.js", "/js/common.js", "/js/servers.js", ...scripts].map((src) => `<script src="${src}?v=${site.assetVersion}" defer></script>`).join("\n")}
 </body>
 </html>
 `;

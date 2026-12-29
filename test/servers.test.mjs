@@ -49,7 +49,7 @@ test("the server of the address wins over the remembered one, and an unknown one
 test("the account page says where each character lives, only when there are several servers", async () => {
   const account = { account: { username: "test", nickname: "Test", gameMaster: false }, secretQuestion: "",
     characters: [{ server: 643, name: "Lointain", breed: 8, level: 12 }] };
-  const page = { url: "/account/", html: accountPage(), scripts: ["common.js", "account.js"] };
+  const page = { url: "/account/", html: accountPage(), scripts: ["session.js", "common.js", "account.js"] };
 
   const several = await open({ ...page, answers: { "/api/servers": SERVERS, "/api/account": account } });
   assert.match(several.document.querySelector("[data-characters] tbody").textContent, /Lointain.*Iop.*12.*Lithiniel/);
@@ -62,7 +62,7 @@ test("the account page says where each character lives, only when there are seve
 
 test("the administration changes the guilds and characters of the chosen server, and empties them when it is down", async () => {
   const character = { id: 7, name: "Lointain", username: "test", breed: 8, level: 12, alignment: 0, grade: 0 };
-  const { document, requests } = await open({ url: "/admin/", html: adminPage(), scripts: ["common.js", "account.js"],
+  const { document, requests } = await open({ url: "/admin/", html: adminPage(), scripts: ["session.js", "common.js", "account.js"],
     answers: {
       "/api/servers": SERVERS, "/api/session": { id: 1, gameMaster: true }, "/api/admin/accounts": [],
       "/api/servers/4007/admin/guilds": [], "/api/servers/4007/admin/characters": [character],
