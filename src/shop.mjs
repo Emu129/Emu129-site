@@ -1,25 +1,26 @@
 // Page « Boutique » : une vitrine de l'abonnement VIP et des services. Rien ne s'achète encore : tout y est « Non dispo ».
 import { panel } from "./layout.mjs";
+import { ICONS, crown } from "./shop-icons.mjs";
 
 export const SUBSCRIPTIONS = ["1 semaine", "1 mois", "3 mois", "6 mois", "1 an"]
-  .map((duration) => ({ title: duration, detail: "Abonnement VIP" }));
+  .map((duration, index) => ({ title: duration, detail: "Abonnement VIP", icon: crown(index + 1) }));
 
-/** Les services de la boutique de Dofus qui ont un sens en 1.29 : ni visage, ni alliance. */
+/** Les services de la boutique de Dofus qui ont un sens en 1.29 : ni visage, ni alliance, ni transfert (il n'y a qu'un serveur). */
 export const SERVICES = [
-  { title: "Changement de nom", detail: "Un nouveau nom pour ton personnage" },
-  { title: "Changement de sexe", detail: "Ton personnage passe d'un sexe à l'autre" },
-  { title: "Changement de couleurs", detail: "Les trois couleurs de ton personnage" },
-  { title: "Pack Nouvelle vie", detail: "Nom, sexe et couleurs d'un seul coup" },
-  { title: "Changement de classe", detail: "Le même personnage dans une autre classe" },
-  { title: "Changement de nom de guilde", detail: "Un nouveau nom pour ta guilde" },
-  { title: "Transfert de serveur", detail: "Ton personnage change de serveur" },
-  { title: "Transfert de compte", detail: "Ton personnage passe sur un autre compte" },
-  { title: "Emplacement de personnage", detail: "Un personnage de plus sur ton compte" },
-  { title: "Restauration de personnage", detail: "Retrouve un personnage supprimé" },
+  { title: "Changement de nom", detail: "Un nouveau nom pour ton personnage", icon: ICONS.name },
+  { title: "Changement de sexe", detail: "Ton personnage passe d'un sexe à l'autre", icon: ICONS.gender },
+  { title: "Changement de couleurs", detail: "Les trois couleurs de ton personnage", icon: ICONS.colors },
+  { title: "Pack Nouvelle vie", detail: "Nom, sexe et couleurs d'un seul coup", icon: ICONS.newLife },
+  { title: "Changement de classe", detail: "Le même personnage dans une autre classe", icon: ICONS.breed },
+  { title: "Changement de nom de guilde", detail: "Un nouveau nom pour ta guilde", icon: ICONS.guild },
+  { title: "Transfert de compte", detail: "Ton personnage passe sur un autre compte", icon: ICONS.account },
+  { title: "Emplacement de personnage", detail: "Un personnage de plus sur ton compte", icon: ICONS.slot },
+  { title: "Restauration de personnage", detail: "Retrouve un personnage supprimé", icon: ICONS.restore },
 ];
 
-function shelf(offers) {
-  return `<ul class="shop-shelf">${offers.map((offer) => `<li class="shop-offer">
+function shelf(offers, className) {
+  return `<ul class="shop-shelf ${className}">${offers.map((offer) => `<li class="shop-offer">
+  <span class="shop-medal">${offer.icon}</span>
   <strong>${offer.title}</strong>
   <span class="shop-detail">${offer.detail}</span>
   <span class="shop-unavailable">Non dispo</span>
@@ -37,8 +38,8 @@ export function shopPage() {
   <li>le <strong class="shop-vip">canal VIP</strong> du tchat, en bleu (<code>/v</code>) ;</li>
   <li>le titre <strong class="shop-vip">VIP</strong> en couleur au-dessus de son personnage, à choisir dans la fenêtre Titres.</li>
 </ul>
-${shelf(SUBSCRIPTIONS)}
+${shelf(SUBSCRIPTIONS, "shop-subscriptions")}
 <h2 id="services">Services</h2>
-${shelf(SERVICES)}`,
+${shelf(SERVICES, "shop-services")}`,
   });
 }

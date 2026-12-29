@@ -11,6 +11,13 @@ test("the shop shows every offer, none of them for sale", () => {
   assert.doesNotMatch(html, /<(a|button|form)\b/);
 });
 
+test("every offer has its own icon, and there is no transfer between servers", () => {
+  const icons = [...SUBSCRIPTIONS, ...SERVICES].map((offer) => offer.icon);
+  for (const icon of icons) assert.match(icon, /^<svg class="shop-icon"/);
+  assert.equal(new Set(icons).size, icons.length);
+  assert.doesNotMatch(shopPage(), /serveur/i);
+});
+
 test("the shop is in the menu of every page", () => {
   const html = page({ site: { name: "Alaxar", tagline: "", playPath: "/play" }, wiki: [], title: "Boutique", active: "shop", body: "" });
   assert.match(html, /<a href="\/shop\/" class="active">Boutique<\/a>/);
