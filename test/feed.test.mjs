@@ -26,10 +26,12 @@ test("dated changelog sections join the news in the feed, newest first", async (
   const entries = feedEntries(
     [{ slug: "a", title: "A", date: "2026-12-19", icon: "/img/news/news.png", excerpt: "" },
       { slug: "b", title: "B", date: "2026-12-01", icon: "/img/news/maj.png", excerpt: "" }],
-    [{ heading: "19 décembre 2026", anchor: "2026-12-19", date: "2026-12-19", excerpt: "Métiers." },
+    [{ heading: "1.2.0 - 20 décembre 2026", version: "1.2.0", anchor: "1-2-0", date: "2026-12-20", excerpt: "Ouverture." },
+      { heading: "19 décembre 2026", anchor: "2026-12-19", date: "2026-12-19", excerpt: "Métiers." },
       { heading: "18 décembre 2026", anchor: "2026-12-18", date: "2026-12-18", excerpt: "Banque." },
       { heading: "Version 0.1", anchor: "version-0-1", date: null, excerpt: "" }]);
   assert.deepEqual(entries.map((entry) => [entry.title, entry.path, entry.icon]), [
+    ["Alaxar 1.2.0", "/changelog/#1-2-0", "/img/news/changelog.png"],
     ["A", "/news/a/", "/img/news/news.png"],
     ["Changelog du 19 décembre 2026", "/changelog/#2026-12-19", "/img/news/changelog.png"],
     ["Changelog du 18 décembre 2026", "/changelog/#2026-12-18", "/img/news/changelog.png"],
