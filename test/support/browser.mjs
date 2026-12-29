@@ -1,0 +1,33 @@
+// Joue les scripts du site dans une page simulée, avec une fausse API : { "/api/servers": [...], ... }.
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+
+/**
+ * @param answers réponse JSON par adresse (avec ses paramètres) ; une adresse absente répond 404, null répond 503
+ * @returns la fenêtre, et les adresses demandées dans l'ordre
+ */
+export async function open({ url, html, scripts, answers, storage = {} }) {
+  const dom = new JSDOM(`<!DOCTYPE html><html><head><title>Page - Alaxar</title></head><body>${html}</body></html>`,
+    { url: `https://alaxar.test${url}`, runScripts: "outside-only", pretendToBeVisual: true });
+  const { window } = dom;
+  const requests = [];
+  window.fetch = async (address, options = {}) => {
+    requests.push(`${options.method && options.method !== "GET" ? `${options.method} ` : ""}${address}`);
+    const known = Object.hasOwn(answers, address);
+    const status = !known ? 404 : answers[address] === null ? 503 : 200;
+    return { ok: status === 200, status, json: async () => (status === 200 ? answers[address] : { error: "error" }) };
+  };
+  window.scrollTo = () => {};
+  window.Element.prototype.scrollIntoView = () => {};
+  Object.entries(storage).forEach(([key, value]) => window.localStorage.setItem(key, value));
+  for (const script of scripts) {
+    window.eval(await readFile(new URL(`../../static/js/${script}`, import.meta.url), "utf8"));
+  }
+  await settle();
+  return { window, document: window.document, requests };
+}
+
+/** Laisse finir les requêtes en cours (la fausse API répond tout de suite). */
+export function settle() {
+  return new Promise((resolve) => { setTimeout(resolve, 30); });
+}

@@ -40,7 +40,7 @@ ${NOSCRIPT}
 
   <h2>Mes personnages</h2>
   <table data-characters>
-    <thead><tr><th>Nom</th><th>Classe</th><th>Niveau</th></tr></thead>
+    <thead><tr><th>Nom</th><th>Classe</th><th>Niveau</th><th data-server-column hidden>Serveur</th></tr></thead>
     <tbody></tbody>
   </table>
   <p class="small" data-no-characters hidden>Aucun personnage pour l'instant : crée-le en jeu.</p>
@@ -101,6 +101,7 @@ ${NOSCRIPT}
     <tbody></tbody>
   </table>
 
+  <div data-world-server></div>
   <h2 id="guildes">Guildes</h2>
   <form class="account-form account-form-wide" data-form="guild">
     <label>Nom de la guilde <input name="name" required maxlength="30" autocomplete="off"></label>

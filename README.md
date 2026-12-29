@@ -79,6 +79,12 @@ Le site ne contient aucune donnée du jeu : `static/js/encyclopedia.js` lit l'AP
 n'existent pas en fichier : nginx sert la page de la rubrique, que le script remplit. Si le serveur de jeu est arrêté,
 l'encyclopédie le dit et revient avec lui.
 
+## Plusieurs serveurs de jeu
+
+Le serveur annonce ses serveurs de jeu sur `/api/servers`. S'il y en a plusieurs, l'encyclopédie et l'administration
+proposent de choisir (`static/js/common.js`) : le choix passe par `?server=<identifiant>` dans l'adresse, puis est retenu
+dans le navigateur, et les pages lisent `/api/servers/<identifiant>/…`. Avec un seul serveur, rien ne change à l'écran.
+
 ## Construire et prévisualiser
 
 Node 20 ou plus récent.
