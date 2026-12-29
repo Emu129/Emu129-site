@@ -57,7 +57,7 @@ test("the account page says where each character lives, only when there are seve
 
   const only = await open({ ...page, answers: { "/api/account": account } });
   assert.equal(only.document.querySelector("[data-server-column]").hidden, true);
-  assert.equal(only.document.querySelectorAll("[data-characters] tbody td").length, 3);
+  assert.equal(only.document.querySelectorAll("[data-characters] tbody td:not([hidden])").length, 3);
 });
 
 test("the administration changes the guilds and characters of the chosen server, and empties them when it is down", async () => {
