@@ -3,6 +3,14 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.2.1 - 29 décembre 2026
+
+- Dans le jeu installé, sur Windows et Mac, le tchat de l'affichage 16/9 devient le même que dans le navigateur, avec sa
+  recherche et un texte qui se sélectionne.
+- Les salles vides du donjon des Firefoux, de l'antre du Koulosse, du donjon du Skeunk, des cachots des Bworks et du
+  sous-sol des Scarafeuilles ont retrouvé leurs monstres.
+- À Astrub, le Disciple Mercenaire ne vend plus d'objets : ils se trouvent à la boutique.
+
 ## 1.2.0 - 29 décembre 2026
 
 Ouverture d'Alaxar.
