@@ -87,7 +87,7 @@ server {
     }
 
     # Fiches de l'encyclopédie (/encyclopedia/items/42/) : la page de la rubrique, que le script remplit.
-    location ~ ^/encyclopedia/(monsters|items|sets)/[0-9]+/?$ {
+    location ~ ^/encyclopedia/(monsters|items|sets|dungeons)/[0-9]+/?$ {
         try_files /encyclopedia/$1/index.html =404;
     }
 
