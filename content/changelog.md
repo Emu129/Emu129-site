@@ -3,6 +3,14 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.3.1 - 29 décembre 2026
+
+- Les VIP ouvrent leur banque (bouton dans l'inventaire ou `/banque`) et la liste des zaaps (menu « + » ou `/zaap`) depuis
+  n'importe où, au prix habituel, sauf en combat et en donjon.
+- Tout le monde peut lire le canal VIP, où seuls les VIP écrivent.
+- Pour les maîtres du jeu, une case rose affiche ou masque le canal des admins. En 16/9, ses messages arrivent avec les
+  autres.
+
 ## 1.2.3 - 29 décembre 2026
 
 - Les statues de classe ramènent à Incarnam à tout niveau : la limite du niveau 15 est retirée.
