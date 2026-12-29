@@ -436,3 +436,14 @@ select.level-input { width: auto; max-width: 150px; }
 }
 .server-picker button:hover { border-color: var(--orange); }
 .server-picker button[aria-pressed="true"] { border-color: var(--green-dark); background: linear-gradient(#93b53d, var(--green-dark)); color: #fff; cursor: default; }
+
+/* Dessins du jeu */
+.pictured { display: inline-flex; align-items: center; gap: 8px; }
+.game-icon { width: 36px; height: 36px; flex: none; object-fit: contain; }
+.set-pictures { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; }
+.set-pictures .game-icon { width: 28px; height: 28px; }
+.encyclopedia-introduction { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.encyclopedia-introduction > div { flex: 1 1 240px; }
+.game-portrait { width: 140px; height: 140px; flex: none; object-fit: contain; margin: 0 auto; }
+.encyclopedia-recipe, .encyclopedia-used-in { padding-left: 0; list-style: none; }
+.encyclopedia-list td { vertical-align: middle; }

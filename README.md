@@ -79,6 +79,11 @@ Le site ne contient aucune donnée du jeu : `static/js/encyclopedia.js` lit l'AP
 n'existent pas en fichier : nginx sert la page de la rubrique, que le script remplit. Si le serveur de jeu est arrêté,
 l'encyclopédie le dit et revient avec lui.
 
+Les **images** (objets, monstres, et plus tard blasons et classes) ne sont pas non plus dans ce dépôt : l'image Docker du
+client ([Emu129-client-ruffle](https://github.com/Emu129/Emu129-client-ruffle), `tools/ExportImages.java`) les tire des
+fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montrer ; s'il en manque une, c'est
+`static/img/no-picture.svg`. En local, `IMAGES_DIR=<dossier>` les donne à `npm run dev`.
+
 ## Plusieurs serveurs de jeu
 
 Le serveur annonce ses serveurs de jeu sur `/api/servers`. S'il y en a plusieurs, l'encyclopédie et l'administration
