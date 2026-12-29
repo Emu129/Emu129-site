@@ -20,6 +20,6 @@ export function ladderPage() {
 <noscript><p class="account-message account-error">Cette page a besoin de JavaScript.</p></noscript>
 <p class="encyclopedia-loading">Chargement…</p>
 </div>
-<p class="small">Mis à jour toutes les cinq minutes. Les maîtres du jeu n'y figurent pas.</p>`,
+<p class="small">Mis à jour toutes les cinq minutes.</p>`,
   });
 }

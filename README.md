@@ -102,8 +102,8 @@ fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montr
 ## Ladder
 
 **`/ladder/`** : classements des personnages (avec un choix de classe), des guildes, des métiers et des succès, lus par
-`static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les maîtres du jeu et les
-comptes bannis, et n'y donne jamais un nom de compte.
+`static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les
+comptes bannis (et les maîtres du jeu avec `emu.community.show-game-masters: false`), et n'y donne jamais un nom de compte.
 
 ## Boutique
 
