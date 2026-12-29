@@ -16,9 +16,7 @@
     return el("a", { href: "/encyclopedia/" + kind + "/" + id + "/", text: name });
   }
 
-  function pictured(image, node) {
-    return el("span", { className: "pictured" }, [Alaxar.picture(image), node]);
-  }
+  var pictured = Alaxar.pictured;
 
   /** La fiche, avec son dessin à côté. */
   function introduction(image, children) {
@@ -27,13 +25,7 @@
   }
 
   function api(path) {
-    return Alaxar.gameApi("/encyclopedia" + path).then(function (address) {
-      return fetch(address, { headers: { Accept: "application/json" } });
-    }).then(function (response) {
-      if (response.status === 404) return { notFound: true };
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json();
-    });
+    return Alaxar.read("/encyclopedia" + path);
   }
 
   function clear() {
@@ -170,28 +162,11 @@
   }
 
   function renderPager(page) {
-    while (pager.firstChild) pager.removeChild(pager.firstChild);
-    if (page.pageCount <= 1) return;
-    function go(target, label, current) {
-      var button = el("button", { type: "button", className: "button button-small" + (current ? " current" : ""),
-        text: label, disabled: current, "aria-current": current ? "page" : null });
-      button.addEventListener("click", function () {
-        state.page = target;
-        loadList();
-        root.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-      return button;
-    }
-    if (page.page > 1) pager.appendChild(go(page.page - 1, "« Précédente"));
-    var first = Math.max(1, page.page - 3);
-    var last = Math.min(page.pageCount, page.page + 3);
-    if (first > 1) { pager.appendChild(go(1, "1")); if (first > 2) pager.appendChild(el("span", { text: "…" })); }
-    for (var pageNumber = first; pageNumber <= last; pageNumber++) pager.appendChild(go(pageNumber, String(pageNumber), pageNumber === page.page));
-    if (last < page.pageCount) {
-      if (last < page.pageCount - 1) pager.appendChild(el("span", { text: "…" }));
-      pager.appendChild(go(page.pageCount, String(page.pageCount)));
-    }
-    if (page.page < page.pageCount) pager.appendChild(go(page.page + 1, "Suivante »"));
+    Alaxar.renderPager(pager, page, function (target) {
+      state.page = target;
+      loadList();
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function loadList() {

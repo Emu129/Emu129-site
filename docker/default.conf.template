@@ -73,8 +73,9 @@ server {
         client_max_body_size 16k;
     }
 
-    # Liste des serveurs et encyclopédie : publiques et en lecture seule, le serveur dit lui-même combien de temps la garder en cache.
-    location ~ ^/api/(encyclopedia/|servers$|servers/[0-9]+/encyclopedia/) {
+    # Liste des serveurs, encyclopédie et classements : publics et en lecture seule, le serveur dit lui-même combien de
+    # temps les garder en cache.
+    location ~ ^/api/(servers$|(servers/[0-9]+/)?(encyclopedia|ladder)/) {
         resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
         set $emu_server ${SERVER_URL};
         proxy_pass $emu_server;
