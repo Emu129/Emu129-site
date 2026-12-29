@@ -422,3 +422,17 @@ select.level-input { width: auto; max-width: 150px; }
 .element-fire th::before { color: #ff5a1f; }
 .element-water th::before { color: #4bb3ff; }
 .element-air th::before { color: #8fdc4a; }
+
+/* Choix du serveur de jeu */
+.server-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.server-picker button {
+  padding: 5px 14px;
+  border: 2px solid var(--wood-light);
+  border-radius: 14px;
+  background: linear-gradient(#fffaf0, #efe0b8);
+  color: var(--wood);
+  font: bold 13px Georgia, serif;
+  cursor: pointer;
+}
+.server-picker button:hover { border-color: var(--orange); }
+.server-picker button[aria-pressed="true"] { border-color: var(--green-dark); background: linear-gradient(#93b53d, var(--green-dark)); color: #fff; cursor: default; }

@@ -1,7 +1,7 @@
 // Construit le site statique dans dist/ : node src/build.mjs
 // Réglages : SITE_URL (adresse publique, pour les liens du flux RSS), SITE_NAME, PLAY_PATH (page du jeu).
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -58,10 +58,12 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
   return `${welcome}\n${latestNews}\n${updates}`;
 }
 
-/** Empreinte de la feuille de style et du script : change à chaque modification, pour que le navigateur les recharge. */
+/** Empreinte de la feuille de style et des scripts : change à chaque modification, pour que le navigateur les recharge. */
 async function assetVersion() {
   const hash = createHash("sha256");
-  for (const file of ["static/css/style.css", "static/js/site.js", "static/js/account.js", "static/js/desktop-login.js", "static/js/encyclopedia.js"]) hash.update(await readFile(path.join(root, file)));
+  hash.update(await readFile(path.join(root, "static/css/style.css")));
+  const scripts = path.join(root, "static/js");
+  for (const file of (await readdir(scripts)).sort()) hash.update(await readFile(path.join(scripts, file)));
   return hash.digest("hex").slice(0, 10);
 }
 
@@ -145,12 +147,12 @@ async function build() {
   await write("account/index.html", page({
     ...common, title: "Mon compte", active: "account",
     description: "Ton compte de jeu : personnages, mot de passe et question secrète.",
-    body: accountPage(), scripts: ["/js/account.js"],
+    body: accountPage(), scripts: ["/js/common.js", "/js/account.js"],
   }));
 
   await write("admin/index.html", page({
     ...common, title: "Administration", active: "account",
-    body: adminPage(), scripts: ["/js/account.js"],
+    body: adminPage(), scripts: ["/js/common.js", "/js/account.js"],
   }));
 
   await write("desktop-login/index.html", page({
@@ -167,7 +169,7 @@ async function build() {
   for (const section of SECTIONS) {
     await write(`encyclopedia/${section.key}/index.html`, page({
       ...common, title: section.title, active: "encyclopedia", description: section.description,
-      body: encyclopediaPage(section.key), scripts: ["/js/encyclopedia.js"],
+      body: encyclopediaPage(section.key), scripts: ["/js/common.js", "/js/encyclopedia.js"],
     }));
   }
 

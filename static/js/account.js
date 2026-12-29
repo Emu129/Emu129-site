@@ -6,8 +6,7 @@
   if (!accountRoot && !adminRoot) return;
   var root = accountRoot || adminRoot;
 
-  var BREEDS = ["", "Féca", "Osamodas", "Enutrof", "Sram", "Xélor", "Ecaflip", "Eniripsa", "Iop", "Crâ", "Sadida",
-    "Sacrieur", "Pandawa"];
+  var BREEDS = Alaxar.BREEDS;
   var ALIGNMENTS = [[0, "Neutre"], [1, "Bonta"], [2, "Brâkmar"], [3, "Mercenaire"]];
   // Numéro et nom des rangs, dans l'ordre du client (lang ranks).
   var GUILD_RANKS = [
@@ -49,6 +48,7 @@
     neutral: "Un personnage neutre n'a pas de grade : donne-lui d'abord un camp.",
     fighting: "Ce personnage est en combat : réessaie quand il aura fini.",
     password_mismatch: "Les deux nouveaux mots de passe ne sont pas identiques.",
+    game_server_offline: "Ce serveur de jeu est arrêté.",
     unreachable: "Le serveur de jeu ne répond pas. Réessaie dans un moment.",
   };
   // Retour de la connexion par Authelia (OpenID Connect) : /account/?oidc_error=<code>
@@ -80,6 +80,11 @@
     }, function () {
       return { ok: false, status: 0, data: { error: "unreachable" } };
     });
+  }
+
+  /** Comme api, mais sur le serveur de jeu choisi. */
+  function gameApi(method, path, body) {
+    return Alaxar.gameApi(path).then(function (address) { return api(method, address.replace(/^\/api/, ""), body); });
   }
 
   function errorText(result) {
@@ -141,7 +146,11 @@
 
   // ---------- Mon compte ----------
   function loadAccount() {
-    return api("GET", "/account").then(function (result) {
+    return Promise.all([api("GET", "/account"), Alaxar.servers()]).then(function (results) {
+      var result = results[0];
+      // Avec plusieurs serveurs de jeu, le tableau dit où vit chaque personnage.
+      var serverNames = results[1].length < 2 ? null : {};
+      if (serverNames) results[1].forEach(function (server) { serverNames[server.id] = server.name; });
       if (result.status === 401) {
         show("login");
         return;
@@ -166,8 +175,10 @@
         cell(row, character.name);
         cell(row, BREEDS[character.breed] || "?");
         cell(row, String(character.level));
+        if (serverNames) cell(row, serverNames[character.server] || "?");
         tbody.appendChild(row);
       });
+      root.querySelector("[data-server-column]").hidden = !serverNames;
       root.querySelector("[data-characters]").hidden = data.characters.length === 0;
       root.querySelector("[data-no-characters]").hidden = data.characters.length !== 0;
       show("account");
@@ -393,7 +404,7 @@
   var openGuilds = {};
 
   function changeWorld(method, path, body, success) {
-    return api(method, "/admin" + path, body).then(function (result) {
+    return gameApi(method, "/admin" + path, body).then(function (result) {
       if (!result.ok) {
         say(errorText(result), true);
         messageBox.scrollIntoView({ block: "nearest" });
@@ -535,9 +546,15 @@
   }
 
   function loadWorld() {
-    return Promise.all([api("GET", "/admin/guilds"), api("GET", "/admin/characters")]).then(function (results) {
+    return Promise.all([gameApi("GET", "/admin/guilds"), gameApi("GET", "/admin/characters")]).then(function (results) {
       var failed = results.filter(function (result) { return !result.ok; })[0];
       if (failed) {
+        // Rien de l'autre serveur ne reste affiché : un bouton agirait sur le mauvais.
+        guilds = [];
+        characters = [];
+        renderGuilds();
+        renderCharacters();
+        renderCharacterNames();
         say(errorText(failed), true);
         return;
       }
@@ -587,7 +604,9 @@
         show("denied");
         return;
       }
-      loadAccounts().then(loadWorld);
+      loadAccounts().then(function () {
+        return Alaxar.serverPicker(root.querySelector("[data-world-server]"), loadWorld);
+      }).then(loadWorld);
     });
   }
 

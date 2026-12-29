@@ -8,36 +8,18 @@
   var sheetId = match ? Number(match[1]) : null;
 
   var ELEMENTS = [["neutral", "Neutre"], ["earth", "Terre"], ["fire", "Feu"], ["water", "Eau"], ["air", "Air"]];
+  var el = Alaxar.el;
+  var number = Alaxar.number;
   var SINGULAR = { monsters: "monstre", items: "objet", sets: "panoplie" };
-
-  // Petit constructeur d'éléments : el("a", { href: "/x", className: "y" }, ["texte", autreElement]).
-  function el(tag, attributes, children) {
-    var node = document.createElement(tag);
-    Object.keys(attributes || {}).forEach(function (key) {
-      var value = attributes[key];
-      if (value === null || value === undefined || value === false) return;
-      if (key === "className") node.className = value;
-      else if (key === "text") node.textContent = value;
-      else node.setAttribute(key, value === true ? "" : value);
-    });
-    (children || []).forEach(function (child) {
-      if (child === null || child === undefined || child === false) return;
-      node.appendChild(typeof child === "string" || typeof child === "number"
-        ? document.createTextNode(String(child)) : child);
-    });
-    return node;
-  }
 
   function link(kind, id, name) {
     return el("a", { href: "/encyclopedia/" + kind + "/" + id + "/", text: name });
   }
 
-  function number(value) {
-    return Number(value).toLocaleString("fr-FR");
-  }
-
   function api(path) {
-    return fetch("/api/encyclopedia" + path, { headers: { Accept: "application/json" } }).then(function (response) {
+    return Alaxar.gameApi("/encyclopedia" + path).then(function (address) {
+      return fetch(address, { headers: { Accept: "application/json" } });
+    }).then(function (response) {
       if (response.status === 404) return { notFound: true };
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
@@ -202,10 +184,11 @@
 
   function loadList() {
     var search = query();
-    history.replaceState(null, "", location.pathname + (search ? "?" + search : ""));
+    var server = new URLSearchParams(location.search).get("server");
+    var shown = [server ? "server=" + encodeURIComponent(server) : "", search].filter(Boolean).join("&");
+    history.replaceState(null, "", location.pathname + (shown ? "?" + shown : ""));
     var request = ++listRequest;
-    var apiQuery = new URLSearchParams(search);
-    api("/" + section + (apiQuery.toString() ? "?" + apiQuery.toString() : "")).then(function (page) {
+    api("/" + section + (search ? "?" + search : "")).then(function (page) {
       if (request === listRequest) renderList(page);
     }, failure);
   }
@@ -350,6 +333,7 @@
     }, failure);
   }
 
-  if (sheetId === null) showList();
-  else showSheet();
+  // Le butin change d'un serveur à l'autre : le choix est au-dessus de chaque page.
+  var show = sheetId === null ? showList : showSheet;
+  Alaxar.serverPicker(root.parentNode, show).then(show);
 })();
