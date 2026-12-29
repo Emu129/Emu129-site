@@ -1,4 +1,4 @@
-// Page d'un personnage : l'adresse donne son serveur et son nom, l'API publique du serveur de jeu donne le reste.
+// Pages d'un personnage et d'une guilde : l'adresse donne le serveur, puis le nom ou le numéro ; l'API publique du serveur de jeu donne le reste.
 (function () {
   var root = document.querySelector("[data-sheet]");
   if (!root || !window.fetch) return;
@@ -31,7 +31,7 @@
     if (!chosen.length) return null;
     return ["Couleurs", el("span", { className: "swatches" }, chosen.map(function (color) {
       var swatch = el("span", { className: "swatch" });
-      swatch.style.backgroundColor = "#" + ("00000" + color.toString(16)).slice(-6);
+      swatch.style.backgroundColor = Alaxar.color(color);
       return swatch;
     }))];
   }
@@ -77,7 +77,7 @@
           ["Classe", breed],
           ["Niveau", String(who.level)],
           ["Expérience", number(profile.experience)],
-          who.guild ? ["Guilde", who.guild.name] : null,
+          who.guild ? ["Guilde", Alaxar.guildLink(server, who.guild)] : null,
           colors(profile.colors),
         ])])]),
       section("Équipement", equipment(profile.equipment)),
@@ -86,18 +86,53 @@
     ];
   }
 
+  function rank(id) {
+    var found = Alaxar.GUILD_RANKS.filter(function (known) { return known[0] === id; })[0];
+    return found ? found[1] : "";
+  }
+
+  function guild(sheet, server) {
+    var leader = sheet.members.filter(function (member) { return member.rank === 1; })[0];
+    return [
+      el("div", { className: "sheet-head" }, [
+        Alaxar.emblem(sheet.emblem, "emblem-large"),
+        el("div", {}, [el("h1", { text: sheet.name }), facts([
+          ["Serveur", server.name],
+          ["Niveau", String(sheet.level)],
+          ["Expérience", number(sheet.experience)],
+          ["Membres", String(sheet.members.length)],
+          leader ? ["Meneur", leader.character.name] : null,
+        ])])]),
+      section("Membres", el("div", { className: "table-scroll" }, [
+        Alaxar.table("encyclopedia-list", ["Personnage", "Rang", "Classe", "Niveau"], sheet.members.map(function (member) {
+          var who = member.character;
+          // Sa guilde est celle de la page : inutile de la répéter à chaque ligne.
+          return [Alaxar.character({ name: who.name, breed: who.breed, gender: who.gender, profile: who.profile }, server),
+            rank(member.rank), Alaxar.BREEDS[who.breed] || "", String(who.level)];
+        }))])),
+    ];
+  }
+
   var KINDS = {
     character: {
       path: function (key) { return "/characters/" + encodeURIComponent(key); },
       render: character,
       name: function (profile) { return profile.character.name; },
+      choose: "Choisis un personnage dans le ladder pour ouvrir son profil.",
       missing: "Aucun profil public à ce nom : le personnage n'existe pas, ou son joueur a masqué sa page.",
+    },
+    guild: {
+      path: function (key) { return "/guilds/" + encodeURIComponent(key); },
+      render: guild,
+      name: function (sheet) { return sheet.name; },
+      choose: "Choisis une guilde dans le ladder pour ouvrir sa page.",
+      missing: "Guilde introuvable : elle n'existe pas, ou elle a été dissoute.",
     },
   };
   var kind = KINDS[root.getAttribute("data-sheet")];
 
   if (!address) {
-    say("Choisis un personnage dans le ladder pour ouvrir son profil.");
+    say(kind.choose);
     return;
   }
   Alaxar.currentServer().then(function (server) {

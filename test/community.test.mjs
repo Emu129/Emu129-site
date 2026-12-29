@@ -44,7 +44,7 @@ test("the ladder links to the profiles that are not hidden", async () => {
     "/api/servers": SERVERS, "/api/servers/4007/ladder/characters?breed=0&page=1":
       { results: [entry(1, "Dame-Rose", true), entry(2, "Cachee", false)], page: 1, pageCount: 1, total: 2 } } });
   const links = [...document.querySelectorAll("tbody a")].map((link) => link.getAttribute("href"));
-  assert.deepEqual(links, ["/characters/4007/Dame-Rose/"]);
+  assert.deepEqual(links, ["/characters/4007/Dame-Rose/", "/guilds/4007/3/", "/guilds/4007/3/"]);
   assert.match(document.querySelector("tbody").textContent, /Cachee/);
 });
 
@@ -66,4 +66,31 @@ test("the account page hides and shows the profile of each character on its own 
 
   const older = await open({ ...page, answers: { "/api/servers": SERVERS, "/api/account": account } });
   assert.equal(older.document.querySelector("[data-profile-column]").hidden, true);
+});
+
+const member = (name, rank, profile = true) => ({ rank, character: { name, breed: 8, gender: 0, level: 90, guild: { id: 3, name: "Les Forts" }, profile } });
+const GUILD = {
+  id: 3, name: "Les Forts", emblem: { background: 3, backgroundColor: 0x112233, symbol: 4, symbolColor: 0xff }, level: 12,
+  experience: 4500, members: [member("Meneuse", 1), member("Discret", 0, false)],
+};
+const guildPage = async (answers) => {
+  const { document, window } = await open({ url: "/guilds/4007/3/", html: sheetPage("guild"), scripts: ["common.js", "community.js"],
+    answers: { "/api/servers": [{ id: 4007, name: "Eratz", type: "classic" }], ...answers } });
+  return { root: document.querySelector("[data-sheet]"), window };
+};
+
+test("a guild sheet shows the emblem and the members, with a link to those who show their page", async () => {
+  const { root } = await guildPage({ "/api/guilds/3": GUILD });
+  assert.match(root.textContent, /Les Forts.*Niveau 12.*Membres 2.*Meneur Meneuse/s);
+  const rows = [...root.querySelectorAll("tbody tr")].map((row) => [...row.cells].map((cell) => cell.textContent));
+  assert.deepEqual(rows, [["Meneuse", "Meneur", "Iop", "90"], ["Discret", "À l'essai", "Iop", "90"]]);
+  assert.deepEqual([...root.querySelectorAll("tbody a")].map((link) => link.getAttribute("href")), ["/characters/4007/Meneuse/"]);
+  const back = root.querySelector(".emblem-back");
+  assert.equal(back.style.backgroundColor, "rgb(17, 34, 51)");
+  assert.match(back.style.getPropertyValue("--shape"), /\/images\/emblems\/back\/3\.webp/);
+});
+
+test("a guild that is gone is said to be missing", async () => {
+  const { root } = await guildPage({});
+  assert.match(root.textContent, /Guilde introuvable/);
 });

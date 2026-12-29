@@ -29,7 +29,7 @@ test("the ladder ranks characters and filters them by class", async () => {
 
 test("each tab has its ranking, and jobs open on the most practised one", async () => {
   const { document, window } = await open({ ...page, url: "/ladder/?view=guilds", answers: {
-    "/api/ladder/guilds?page=1": list([{ rank: 1, id: 3, name: "Les Forts", level: 12, experience: 9, members: 4 }]),
+    "/api/ladder/guilds?page=1": list([{ rank: 1, id: 3, name: "Les Forts", emblem: { background: 1, backgroundColor: 255, symbol: 2, symbolColor: 0 }, level: 12, experience: 9, members: 4 }]),
     "/api/ladder/jobs": [{ id: 2, name: "Bûcheron", practitioners: 1 }, { id: 24, name: "Mineur", practitioners: 6 }],
     "/api/ladder/jobs/24?page=1": list([{ rank: 1, character: who("Piocheuse"), level: 100, experience: 581687 }]),
     "/api/ladder/achievements?page=1": list([]),

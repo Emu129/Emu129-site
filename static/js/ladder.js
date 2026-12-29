@@ -25,6 +25,11 @@
     return Alaxar.BREEDS[who.breed] || "";
   }
 
+  function guild(entry) {
+    return el("span", { className: "pictured" }, [Alaxar.emblem(entry.emblem, "emblem-small"),
+      Alaxar.guildLink(server, entry, el("strong", { text: entry.name }))]);
+  }
+
   var VIEWS = {
     characters: {
       path: function () { return "/ladder/characters?breed=" + state.breed + "&page=" + state.page; },
@@ -38,7 +43,7 @@
       path: function () { return "/ladder/guilds?page=" + state.page; },
       columns: ["Rang", "Guilde", "Niveau", "Expérience", "Membres"],
       row: function (entry) {
-        return [rank(entry), el("strong", { text: entry.name }), String(entry.level), number(entry.experience),
+        return [rank(entry), guild(entry), String(entry.level), number(entry.experience),
           String(entry.members)];
       },
     },
