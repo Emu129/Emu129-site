@@ -14,6 +14,7 @@ import { SECTIONS, encyclopediaPage } from "./encyclopedia.mjs";
 import { sheetPage } from "./community.mjs";
 import { eventsBox, eventsPage } from "./events.mjs";
 import { ladderPage } from "./ladder.mjs";
+import { shopPage } from "./shop.mjs";
 import { escapeHtml, frenchDate, newsSummary, page, panel, serverStatus } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -182,6 +183,13 @@ async function build() {
     ...common, title: "Ladder", active: "ladder",
     description: "Les classements du serveur : personnages, guildes, métiers et succès.",
     body: ladderPage(), scripts: ["/js/ladder.js"],
+  }));
+
+  // Adresse ouverte par « Abonne-toi » dans le jeu (PAY_LINK des textes d'Emu129).
+  await write("shop/index.html", page({
+    ...common, title: "Boutique", active: "shop",
+    description: "L'abonnement VIP et les services pour ton personnage.",
+    body: shopPage(),
   }));
 
   await write("characters/index.html", page({

@@ -95,6 +95,11 @@ fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montr
 `static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les maîtres du jeu et les
 comptes bannis, et n'y donne jamais un nom de compte.
 
+## Boutique
+
+**`/shop/`** (`src/shop.mjs`) : les durées de l'abonnement VIP et les services, tous « Non dispo » tant qu'il n'y a pas de
+monnaie pour les acheter. « Abonne-toi », au choix du serveur ou du personnage dans le jeu, ouvre cette page.
+
 ## État des serveurs
 
 `static/js/servers.js`, chargé sur toutes les pages avec `common.js`, montre dans la colonne (et sur l'accueil d'un téléphone)
