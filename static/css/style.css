@@ -331,19 +331,40 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .download-mine { border-color: var(--green-dark); background: linear-gradient(#f6fbe4, #dfeeb4); box-shadow: 0 0 0 2px #b5dd52; }
 
 /* Boutique */
-.shop-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 14px 0 6px; padding: 0; list-style: none; }
+.shop-shelf { display: grid; gap: 14px; margin: 14px 0 8px; padding: 0; list-style: none; }
+.shop-subscriptions { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.shop-services { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
 .shop-offer {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 10px;
+  display: grid;
+  min-width: 0;
+  padding: 14px 12px;
   border: 2px solid var(--wood-light);
   border-radius: 12px;
   background: linear-gradient(#fffaf0, #f1e4c2);
-  text-align: center;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(46, 28, 12, 0.25);
+  overflow-wrap: break-word;
 }
-.shop-offer strong { font: bold 17px Georgia, serif; color: var(--wood); }
-.shop-detail { margin: 4px 0 12px; font-size: 11px; color: var(--ink-soft); }
-.shop-unavailable { align-self: center; margin-top: auto; padding: 3px 12px; border-radius: 10px; background: #d9cba6; color: var(--ink-soft); font-size: 11px; font-weight: bold; }
+.shop-medal {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--wood);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fffbe9, #e6cf94);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+.shop-icon { width: 42px; height: 42px; }
+.shop-offer strong { min-width: 0; font: bold 15px/1.25 Georgia, serif; color: var(--wood); }
+.shop-detail { min-width: 0; margin: 4px 0 10px; font-size: 11px; color: var(--ink-soft); }
+.shop-unavailable { align-self: end; justify-self: start; padding: 3px 12px; border-radius: 10px; background: #d9cba6; color: var(--ink-soft); font-size: 11px; font-weight: bold; }
+.shop-subscriptions .shop-offer { justify-items: center; background: linear-gradient(#f4f7ff, #cfdaf8); border-color: #4a62b8; text-align: center; }
+.shop-subscriptions .shop-medal { width: 72px; height: 72px; margin-bottom: 8px; border-color: #1f3172; background: radial-gradient(circle at 50% 30%, #7f9bff, #1e3adb); }
+.shop-subscriptions .shop-icon { width: 50px; height: 50px; }
+.shop-subscriptions strong { font-size: 18px; color: #1f3172; }
+.shop-subscriptions .shop-unavailable { justify-self: center; background: #b9c5ea; color: #33437c; }
+.shop-services .shop-offer { grid-template: auto auto 1fr / 60px minmax(0, 1fr); column-gap: 12px; }
+.shop-services .shop-medal { grid-row: 1 / -1; }
 .shop-vip { color: #1e3adb; }
 
 /* Mon compte et administration */
