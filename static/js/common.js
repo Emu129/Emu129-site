@@ -144,12 +144,17 @@
     if (page.page < page.pageCount) pager.appendChild(button(page.page + 1, "Suivante »"));
   }
 
-  /** Un tableau : titres des colonnes, puis cellules (texte ou élément) de chaque ligne. */
+  /**
+   * Un tableau : titres des colonnes, puis cellules (texte ou élément) de chaque ligne. Chaque cellule porte le titre de
+   * sa colonne, que style.css affiche sur un téléphone, où le ladder n'a plus de colonnes.
+   */
   function table(className, columns, rows) {
     return el("table", { className: className }, [
       el("thead", {}, [el("tr", {}, columns.map(function (column) { return el("th", { text: column }); }))]),
       el("tbody", {}, rows.map(function (cells) {
-        return el("tr", {}, cells.map(function (cell) { return el("td", {}, [cell]); }));
+        return el("tr", {}, cells.map(function (cell, index) {
+          return el("td", { "data-label": columns[index] }, [cell]);
+        }));
       }))]);
   }
 

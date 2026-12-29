@@ -73,3 +73,11 @@
     hidden.forEach(function (element) { element.hidden = false; });
   });
 })();
+
+// Menu du téléphone : le navigateur l'ouvre et le ferme seul (attribut popover). Ouvert, il se ferme si l'écran devient
+// assez large pour le menu en ligne (tablette que l'on tourne).
+(function () {
+  var menu = document.getElementById("menu");
+  if (!menu || !menu.hidePopover || !window.matchMedia) return;
+  window.matchMedia("(max-width: 860px)").addEventListener("change", function () { menu.hidePopover(); });
+})();
