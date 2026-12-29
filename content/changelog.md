@@ -1,53 +1,24 @@
 ---
 title: Changelog
 ---
-Toutes les nouveautés et corrections du serveur, les plus récentes en premier.
+Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
-## 19 décembre 2026
+## 1.2.0 - 29 décembre 2026
 
-- Métiers : apprentissage auprès des maîtres de métier, livre des métiers, récolte, ateliers et recettes.
-- Forgemagie des objets.
-- Objets vivants (Obvijevans).
-- Objets d'apparence : affichés en violet, ils s'appliquent à l'équipement porté.
-- Zone Duty Free, avec un vendeur pour chaque objet équipable.
-- Intelligence des monstres entièrement revue.
-- Les effets de sorts ne touchent plus que les cibles prévues.
-- La monture reste avec son cavalier en combat.
-- Titres de personnage, dont les titres du staff (Admin, Dev, Testeur), et renommage par un maître du jeu.
-- Tous les consommables ont leurs effets, émotes et refus de la 1.29.
-- Console : commandes `DDLEVEL`, `RESTAT` et `SPELLRESTAT`.
-- Correction : les métiers de base n'étaient plus acceptés comme spécialisations.
+Ouverture d'Alaxar.
 
-## 18 décembre 2026
-
-- Banque : un coffre payant par compte, ouvert par les banquiers.
-- Donjons : les gardiens font entrer, chaque victoire mène à la salle suivante.
-- Dragodindes et enclos publics.
-- Étoiles des groupes de monstres et défis de combat.
-- Interactions avec les objets du décor : puits, sources, portes des maisons, statues.
-- Le personnage s'arrête devant les objets interactifs au lieu de marcher dessus.
-- Départ à Incarnam, statues de classe qui y ramènent.
-- Expérience des monstres et formule d'expérience de combat officielles.
-- Bonus de panoplies.
-- Effets de sorts durables complets, comme en 1.29.
-- La vie ne se régénère plus pendant les combats.
-- Commandes du tchat : `!help` et `!admin`.
-- Panel admin (Maj + clic), avec sélecteur de panoplies.
-- News et encarts de l'écran de connexion.
-
-## 16 décembre 2026
-
-- Un compte qui se connecte ailleurs déconnecte la session précédente.
-- Mise à jour automatique du serveur hébergé.
-
-## 14 décembre 2026
-
-- Combat contre les monstres : engagement, placement, tours, fin de combat, IA, gains et réapparition.
-- Sorts, dégâts, soins, coups critiques et tacle ; effets qui durent, poussées, téléportations, invocations, pièges et
-  glyphes ; effets rares (invisibilité, double, porter et jeter, renvoi de sort).
-- Défis et agressions entre joueurs, défaite, point de sauvegarde et reconnexion en plein combat.
-- Groupes : inviter, quitter, chef et canal de groupe ; combats de groupe avec butin partagé.
-- Inventaire, kamas et équipement, conditions des objets et surcharge.
-- Niveaux, caractéristiques et sorts.
-- PNJ marchands et échanges entre joueurs.
-- 3 255 cartes du client ajoutées au monde.
+- Le monde de Dofus 1.29 : ses zones, ses quêtes, ses donjons, ses avis de recherche et ses archimonstres.
+- Les douze classes et leurs sorts, les défis de combat et le mode spectateur.
+- Tous les métiers, la forgemagie et les Obvijevans.
+- Les dragodindes : capture, élevage, capacités et reproduction.
+- Les guildes, leurs percepteurs, leurs maisons et leurs enclos.
+- Les alignements, les ordres de Bonta et de Brâkmar, les traques et la conquête de territoire.
+- Les maisons, le mariage, la foire du Trool et les familiers.
+- Des contenus de Dofus Retro : les donjons d'Ilyzaelle et de Qu'Tan, le Sanctuaire de Pandala, la réunion des six Dofus
+  primordiaux, la Source et la chasse à Ganos.
+- Des événements de saison, dont Halouine et Nowel.
+- Les succès, les titres et les objets d'apparence.
+- L'interface de Dofus Retro, l'affichage 16/9 et les 60 images par seconde.
+- Deux serveurs : Eratz et Lithiniel.
+- Le site : une encyclopédie en images, les fiches des donjons, le classement, les pages des personnages et des guildes,
+  l'almanax, le calendrier des événements et l'état des serveurs. Chacun peut masquer la page de ses personnages.
