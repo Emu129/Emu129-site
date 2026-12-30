@@ -3,6 +3,17 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.5.0 - 31 décembre 2026
+
+- Pour les maîtres du jeu, des bots peuvent peupler chaque serveur : ils se promènent, combattent, pratiquent un métier,
+  commercent et discutent. Ils sont éteints au départ et se règlent dans l'administration du site.
+- Le Coffre animé de l'Enutrof reçoit son butin et apparaît parmi les gagnants en fin de combat.
+- Le Double du Sram ne bloque plus le combat.
+- Dans le jeu installé, on peut changer de serveur sans relancer le jeu.
+- L'entrée sur Lithiniel est plus rapide.
+- Sur Lithiniel, `!shop` mène à une salle du Duty Free qui ne vend que des cosmétiques.
+- Dans la Tour des Défis, le concasseur du hall s'ouvre et tous les leviers répondent.
+
 ## 1.4.1 - 30 décembre 2026
 
 - À la fin d'un combat, la bulle des objets en trop les montre tous au survol.
