@@ -11,9 +11,10 @@ function overview({ enabled = true, bots = [], ...settings } = {}) {
     settings: { enabled, mode: "FIXED", count: 20, percent: 200, cap: 40, hours: Array(24).fill(100),
       zones: { ASTRUB: 50 }, activities: { STROLL: 100 }, minLevel: 1, maxLevel: 60, breeds: [1, 8],
       countedOnline: false, helpPercent: 50, selling: true, buying: true, dailyPurchases: 200,
-      messagesPerHour: 60, phrases: { MAP: ["Salut !", "Yop"] }, ...settings },
+      stalls: "SHOWCASE", messagesPerHour: 60, phrases: { MAP: ["Salut !", "Yop"] }, ...settings },
     options: { zones: [{ id: "INCARNAM", label: "Incarnam" }, { id: "ASTRUB", label: "Astrub" }],
-      activities: [{ id: "STROLL", label: "Flâner" }], topics: [{ id: "MAP", label: "Sur la carte" }], maxBots: 300, maxPercent: 2000 },
+      activities: [{ id: "STROLL", label: "Flâner" }], topics: [{ id: "MAP", label: "Sur la carte" }],
+      stalls: [{ id: "OFF", label: "Aucun étal" }, { id: "SHOWCASE", label: "Vitrine" }], maxBots: 300, maxPercent: 2000 },
     status: { online: bots.length, target: 20, realPlayers: 3, zones: [{ id: "ASTRUB", label: "Astrub", bots: bots.length }],
       activities: [{ id: "STROLL", label: "Flâner", bots: bots.length }], bots },
   };
@@ -67,6 +68,8 @@ test("the settings are sent whole, and keep the bots on or off", async () => {
   form.elements.buying.checked = false;
   form.elements.dailyPurchases.value = "60";
   form.elements.messagesPerHour.value = "15";
+  assert.equal(form.elements.stalls.value, "SHOWCASE");
+  form.elements.stalls.value = "OFF";
   assert.equal(form.elements["phrases.MAP"].value, "Salut !\nYop");
   form.elements["phrases.MAP"].value = "Bonjour\nÀ plus";
   bots.querySelectorAll("[name=breed]")[1].checked = true;
@@ -75,7 +78,7 @@ test("the settings are sent whole, and keep the bots on or off", async () => {
   await settle();
   assert.deepEqual(sent, [["/api/admin/bots", { ...overview().settings, enabled: false, mode: "RATIO",
     zones: { INCARNAM: 30, ASTRUB: 50 }, maxLevel: 80, helpPercent: 20, buying: false, dailyPurchases: 60,
-    messagesPerHour: 15, phrases: { MAP: ["Bonjour", "À plus"] }, breeds: [1, 2, 8],
+    stalls: "OFF", messagesPerHour: 15, phrases: { MAP: ["Bonjour", "À plus"] }, breeds: [1, 2, 8],
     hours: Array.from({ length: 24 }, (_, hour) => (hour >= 18 ? 100 : 0)) }]]);
   assert.match(message(), /enregistrés/);
 });
