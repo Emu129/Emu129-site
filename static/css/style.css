@@ -439,6 +439,7 @@ select.level-input { width: auto; max-width: 150px; }
 .bots-phrases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 12px; }
 .bots-phrases textarea { box-sizing: border-box; resize: vertical; }
 .bots-talk input[type="number"] { max-width: 150px; }
+.bots-stalls select { max-width: 280px; }
 .bots-hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
 .bots-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .bots-form .bots-check { display: inline-flex; gap: 6px; align-items: center; }

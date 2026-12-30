@@ -18,6 +18,14 @@
       required: true })]);
   }
 
+  function stallsField(modes, chosen) {
+    var select = el("select", { name: "stalls" }, modes.map(function (mode) {
+      return el("option", { value: mode.id, text: mode.label });
+    }));
+    select.value = chosen;
+    return select;
+  }
+
   /** Une phrase par ligne. */
   function phrasesField(topic, phrases) {
     var area = el("textarea", { name: "phrases." + topic.id, rows: "5" });
@@ -166,6 +174,10 @@
           + "ont gagnés. Le nombre d'achats vaut pour tous les bots, par jour.", [
           checkbox("Vendre", "selling", "1", settings.selling), checkbox("Acheter", "buying", "1", settings.buying),
           numberField("Achats par jour", "dailyPurchases", 0, 5000, settings.dailyPurchases)]),
+        // Un serveur plus ancien n'a pas de bots marchands.
+        options.stalls ? group("Étals des marchands", "Les bots d'activité Marchand s'installent près des zaaps d'Astrub, de Bonta "
+          + "et de Brâkmar, deux au plus par carte. Ils laissent la place aux vrais marchands.",
+          [el("label", {}, ["Leurs étals", stallsField(options.stalls, settings.stalls)])], "bots-stalls") : null,
         // Un serveur plus ancien ne les fait pas parler.
         options.topics ? group("Ce qu'ils disent", "Seulement si un vrai joueur peut les lire. 0 message : ils se taisent. Une phrase "
           + "par ligne, sans lien. {item} et {price} sont remplacés par un lot qu'ils ont vraiment en vente, {level} par leur "
@@ -215,6 +227,7 @@
         }),
         countedOnline: form.elements.countedOnline.checked,
       };
+      if (state.options.stalls) chosen.stalls = form.elements.stalls.value;
       if (state.options.topics) {
         chosen.messagesPerHour = read("messagesPerHour");
         chosen.phrases = {};
