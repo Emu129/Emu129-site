@@ -151,6 +151,9 @@
           weights("zone.", options.zones, settings.zones)),
         group("Ce qu'ils font", "Même principe : un poids par activité.",
           weights("activity.", options.activities, settings.activities)),
+        group("Se battre avec les joueurs", "Les chances qu'un bot au repos sur la carte vienne aider un joueur de son niveau "
+          + "contre des monstres, en %. 0 : jamais. Deux bots au plus, et jamais si le combat est fermé ou réservé à son groupe.",
+          [numberField("Venir aider", "helpPercent", 0, 100, settings.helpPercent)]),
         group("Qui ils sont", null, [numberField("Niveau le plus bas", "minLevel", 1, 200, settings.minLevel),
           numberField("Niveau le plus haut", "maxLevel", 1, 200, settings.maxLevel)]),
         group("Classes", null, Alaxar.BREEDS.map(function (name, id) {
@@ -184,7 +187,7 @@
         hours: state.settings.hours.map(function (share, hour) { return read("hour" + hour); }),
         zones: readWeights("zone.", state.options.zones),
         activities: readWeights("activity.", state.options.activities),
-        minLevel: read("minLevel"), maxLevel: read("maxLevel"),
+        minLevel: read("minLevel"), maxLevel: read("maxLevel"), helpPercent: read("helpPercent"),
         breeds: Array.prototype.map.call(form.querySelectorAll("[name=breed]:checked"), function (input) {
           return Number(input.value);
         }),
