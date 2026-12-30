@@ -17,7 +17,7 @@ Derrière chaque porte, l'épreuve change : combats, collectes à mener ensemble
 ## Des sorts à découvrir
 
 Ici, les sorts ne s'achètent pas avec des points. Les monstres laissent des **pages de parchomancie**, que **Mord** sait
-identifier. Plus de 80 sorts s'apprennent ainsi, quelle que soit votre classe. Rangez-les dans votre **grimoire** et composez
+identifier. Ainsi, 80 sorts s'apprennent, quelle que soit votre classe. Rangez-les dans votre **grimoire** et composez
 votre deck avant le combat.
 
 ## Une saison plus rapide

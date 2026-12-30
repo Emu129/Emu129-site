@@ -8,7 +8,7 @@ Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente 
 - La saison Temporis Parchomancie s'ouvre sur Lithiniel, où tout le monde repart de zéro. Eratz ne change pas.
 - La Tour des Défis a 42 étages : combats, collectes, traversées à pièges et énigmes, avec leurs récompenses.
 - La clé de chaque étage se cache derrière une énigme. Remise à Kirdor, elle ouvre l'étage à tout le serveur.
-- Plus de 80 sorts s'apprennent grâce aux pages laissées par les monstres, et se rangent dans un grimoire.
+- 80 sorts s'apprennent grâce aux pages laissées par les monstres, et se rangent dans un grimoire.
 - La tour a sa banque, ses ateliers et son concasseur.
 - Sur Lithiniel, l'expérience des combats et des métiers, le butin et les runes du concasseur sont multipliés par trois.
 
