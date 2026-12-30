@@ -176,8 +176,9 @@ Mise en place sur Dokploy, une fois :
 
 1. Créer une application à partir de l'image `ghcr.io/emu129/emu129-site:latest`, port **8080**, avec `CLIENT_URL`
    pointant vers le conteneur du client (même réseau Docker).
-2. Déplacer le domaine public (`dofus.rawz06.fr`) du client vers cette application. Le client n'a plus besoin de
-   domaine à lui.
+2. Déplacer le domaine public (`dofus.rawz06.fr`) du client vers cette application. Sur le client, garder ce même domaine
+   avec le chemin `/ws` seulement (port **8000**, sans retirer le chemin, HTTPS) : les parties vont alors droit au client.
+   Sinon elles passent par nginx, et chaque mise en ligne du site déconnecte tous les joueurs (EMU129-420).
 3. Copier l'URL du webhook de déploiement dans le secret `DOKPLOY_DEPLOY_URL` de ce dépôt.
 4. Pour **Mon compte**, **Administration** et **Encyclopédie** : mettre le conteneur du serveur Emu129 sur le même réseau Docker et régler
    `SERVER_URL` sur son nom (par exemple `http://emu129:8080`).
