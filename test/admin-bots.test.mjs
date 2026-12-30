@@ -10,7 +10,7 @@ function overview({ enabled = true, bots = [], ...settings } = {}) {
   return {
     settings: { enabled, mode: "FIXED", count: 20, percent: 200, cap: 40, hours: Array(24).fill(100),
       zones: { ASTRUB: 50 }, activities: { STROLL: 100 }, minLevel: 1, maxLevel: 60, breeds: [1, 8],
-      countedOnline: false, ...settings },
+      countedOnline: false, helpPercent: 50, ...settings },
     options: { zones: [{ id: "INCARNAM", label: "Incarnam" }, { id: "ASTRUB", label: "Astrub" }],
       activities: [{ id: "STROLL", label: "Flâner" }], maxBots: 300, maxPercent: 2000 },
     status: { online: bots.length, target: 20, realPlayers: 3, zones: [{ id: "ASTRUB", label: "Astrub", bots: bots.length }],
@@ -62,12 +62,13 @@ test("the settings are sent whole, and keep the bots on or off", async () => {
   assert.equal(form.elements.percent.closest("label").hidden, false);
   form.elements["zone.INCARNAM"].value = "30";
   form.elements.maxLevel.value = "80";
+  form.elements.helpPercent.value = "20";
   bots.querySelectorAll("[name=breed]")[1].checked = true;
   [...bots.querySelectorAll("button")].find((button) => button.textContent === "Le soir seulement").click();
   form.dispatchEvent(new window.Event("submit", { cancelable: true }));
   await settle();
   assert.deepEqual(sent, [["/api/admin/bots", { ...overview().settings, enabled: false, mode: "RATIO",
-    zones: { INCARNAM: 30, ASTRUB: 50 }, maxLevel: 80, breeds: [1, 2, 8],
+    zones: { INCARNAM: 30, ASTRUB: 50 }, maxLevel: 80, helpPercent: 20, breeds: [1, 2, 8],
     hours: Array.from({ length: 24 }, (_, hour) => (hour >= 18 ? 100 : 0)) }]]);
   assert.match(message(), /enregistrés/);
 });

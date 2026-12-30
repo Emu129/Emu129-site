@@ -41,6 +41,7 @@
     bots_invalid_population: "Le nombre de bots, la proportion ou la limite sort de ce que le serveur accepte.",
     bots_invalid_hours: "Chaque heure demande une part de 0 à 100 %.",
     bots_invalid_weight: "Un poids va de 0 à 100.",
+    bots_invalid_help: "Les chances de venir aider vont de 0 à 100 %.",
     bots_invalid_levels: "Les niveaux vont de 1 à 200, le plus bas d'abord.",
     bots_no_zone: "Donne un poids à au moins une zone.",
     bots_no_activity: "Donne un poids à au moins une activité.",
