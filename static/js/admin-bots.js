@@ -98,7 +98,8 @@
             + (status.realPlayers > 1 ? "s" : "") + "."
             // Un serveur plus ancien ne garde pas de population.
             + (status.population ? " Ils se relaient parmi " + Alaxar.number(status.population) + " habitué"
-              + (status.population > 1 ? "s" : "") + "." : "")]),
+              + (status.population > 1 ? "s" : "") + ", qui possèdent " + Alaxar.number(status.kamas) + " kamas à eux tous. "
+              + "Achats du jour : " + Alaxar.number(status.purchasesToday) + "." : "")]),
         el("div", { className: "bots-days" }, [switchButton(), status.population ? renewButton() : null])]));
       if (!status.bots.length) return;
       statusBox.appendChild(el("div", { className: "bots-shares" },
@@ -154,6 +155,10 @@
         group("Se battre avec les joueurs", "Les chances qu'un bot au repos sur la carte vienne aider un joueur de son niveau "
           + "contre des monstres, en %. 0 : jamais. Deux bots au plus, et jamais si le combat est fermé ou réservé à son groupe.",
           [numberField("Venir aider", "helpPercent", 0, 100, settings.helpPercent)]),
+        group("Hôtel de vente", "Les bots vendent leur butin et achètent de quoi s'équiper et manger, avec les kamas qu'ils "
+          + "ont gagnés. Le nombre d'achats vaut pour tous les bots, par jour.", [
+          checkbox("Vendre", "selling", "1", settings.selling), checkbox("Acheter", "buying", "1", settings.buying),
+          numberField("Achats par jour", "dailyPurchases", 0, 5000, settings.dailyPurchases)]),
         group("Qui ils sont", null, [numberField("Niveau le plus bas", "minLevel", 1, 200, settings.minLevel),
           numberField("Niveau le plus haut", "maxLevel", 1, 200, settings.maxLevel)]),
         group("Classes", null, Alaxar.BREEDS.map(function (name, id) {
@@ -188,6 +193,8 @@
         zones: readWeights("zone.", state.options.zones),
         activities: readWeights("activity.", state.options.activities),
         minLevel: read("minLevel"), maxLevel: read("maxLevel"), helpPercent: read("helpPercent"),
+        selling: form.elements.selling.checked, buying: form.elements.buying.checked,
+        dailyPurchases: read("dailyPurchases"),
         breeds: Array.prototype.map.call(form.querySelectorAll("[name=breed]:checked"), function (input) {
           return Number(input.value);
         }),
