@@ -3,6 +3,15 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.4.0 - 30 décembre 2026
+
+- La saison Temporis Parchomancie s'ouvre sur Lithiniel, où tout le monde repart de zéro. Eratz ne change pas.
+- La Tour des Défis a 42 étages : combats, collectes, traversées à pièges et énigmes, avec leurs récompenses.
+- La clé de chaque étage se cache derrière une énigme. Remise à Kirdor, elle ouvre l'étage à tout le serveur.
+- Plus de 80 sorts s'apprennent grâce aux pages laissées par les monstres, et se rangent dans un grimoire.
+- La tour a sa banque, ses ateliers et son concasseur.
+- Sur Lithiniel, l'expérience des combats et des métiers, le butin et les runes du concasseur sont multipliés par trois.
+
 ## 1.3.1 - 29 décembre 2026
 
 - Les VIP ouvrent leur banque (bouton dans l'inventaire ou `/banque`) et la liste des zaaps (menu « + » ou `/zaap`) depuis
