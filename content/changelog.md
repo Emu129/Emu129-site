@@ -3,6 +3,20 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.4.1 - 30 décembre 2026
+
+- À la fin d'un combat, la bulle des objets en trop les montre tous au survol.
+- Les challenges tirés au combat sont faisables et jamais gagnés d'avance : ils tiennent compte des sorts et de l'arme de
+  l'équipe. Focus compte aussi les monstres blessés par un sort de zone.
+- Un seul joueur suffit pour ouvrir la porte du donjon d'Incarnam, sur n'importe laquelle de ses trois dalles.
+- Sur Lithiniel, la potion de la tour marche aussi à Incarnam. Les zaaps de la tour mènent à Incarnam (jaune), Astrub
+  (vert), Bonta (bleu) et Brâkmar (rouge), et un soleil marque chaque passage.
+- Le Duty Free est fermé sur Lithiniel : `!shop` n'y mène plus, et les personnages qui s'y trouvaient reviennent à leur
+  point de sauvegarde.
+- Sur Lithiniel, le tchat annonce les cartes que pioche et joue l'Écaflip.
+- Sur Lithiniel, le Crystal énergétique renforce les alliés proches et se déplace quand on relance le sort. Le Moulin à
+  pieds volants du Pandawa est ajusté.
+
 ## 1.4.0 - 30 décembre 2026
 
 - La saison Temporis Parchomancie s'ouvre sur Lithiniel, où tout le monde repart de zéro. Eratz ne change pas.
