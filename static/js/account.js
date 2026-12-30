@@ -655,7 +655,8 @@
       });
     });
 
-    var bots = AlaxarBots.setUp(root.querySelector("[data-bots]"), { gameApi: gameApi, say: say, errorText: errorText });
+    var bots = AlaxarBots.setUp(root.querySelector("[data-bots]"), { gameApi: gameApi, say: say, errorText: errorText,
+      confirmButton: confirmButton });
     function loadServer() {
       return Promise.all([loadWorld(), bots.load()]);
     }
