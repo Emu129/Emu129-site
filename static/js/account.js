@@ -38,6 +38,13 @@
     neutral: "Un personnage neutre n'a pas de grade : donne-lui d'abord un camp.",
     fighting: "Ce personnage est en combat : réessaie quand il aura fini.",
     password_mismatch: "Les deux nouveaux mots de passe ne sont pas identiques.",
+    bots_invalid_population: "Le nombre de bots, la proportion ou la limite sort de ce que le serveur accepte.",
+    bots_invalid_hours: "Chaque heure demande une part de 0 à 100 %.",
+    bots_invalid_weight: "Un poids va de 0 à 100.",
+    bots_invalid_levels: "Les niveaux vont de 1 à 200, le plus bas d'abord.",
+    bots_no_zone: "Donne un poids à au moins une zone.",
+    bots_no_activity: "Donne un poids à au moins une activité.",
+    bots_no_breed: "Choisis au moins une classe.",
     game_server_offline: "Ce serveur de jeu est arrêté.",
     unreachable: "Le serveur de jeu ne répond pas. Réessaie dans un moment.",
   };
@@ -648,6 +655,11 @@
       });
     });
 
+    var bots = AlaxarBots.setUp(root.querySelector("[data-bots]"), { gameApi: gameApi, say: say, errorText: errorText });
+    function loadServer() {
+      return Promise.all([loadWorld(), bots.load()]);
+    }
+
     window.AlaxarSession.ready.then(function () { return api("GET", "/session"); }).then(function (result) {
       if (!result.ok) {
         if (result.status !== 401) say(errorText(result), true);
@@ -660,8 +672,8 @@
         return;
       }
       loadAccounts().then(function () {
-        return Alaxar.serverPicker(root.querySelector("[data-world-server]"), loadWorld);
-      }).then(loadWorld);
+        return Alaxar.serverPicker(root.querySelector("[data-world-server]"), loadServer);
+      }).then(loadServer);
     });
   }
 

@@ -413,6 +413,33 @@ select.level-input { width: auto; max-width: 150px; }
 .admin-guild-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
 .admin-guild-actions input:not(.level-input) { width: 130px; padding: 3px 6px; }
 
+/* Administration : les bots */
+.bots-summary { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; }
+.bots-summary .button { cursor: pointer; }
+.bots-shares { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 20px; }
+.bots-list { width: 100%; }
+.bots-form { display: grid; gap: 10px; margin: 10px 0 14px; }
+.bots-form > .button { justify-self: start; cursor: pointer; }
+.bots-group { min-width: 0; margin: 0; padding: 6px 12px 12px; border: 1px solid #c8b17e; border-radius: 10px; background: #fbf5e3; }
+.bots-group legend { padding: 0 6px; font-weight: bold; color: var(--wood); }
+.bots-group p { margin: 0 0 8px; }
+.bots-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; align-items: end; }
+.bots-form label { display: grid; gap: 3px; font-size: 14px; font-weight: bold; color: var(--ink-soft); }
+.bots-form label[hidden] { display: none; }
+.bots-form input[type="number"], .bots-form select {
+  width: 100%;
+  padding: 5px 8px;
+  border: 2px solid var(--wood-light);
+  border-radius: 6px;
+  background: #fffaf0;
+  font: 15px Verdana, sans-serif;
+  color: var(--ink);
+}
+.bots-days { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.bots-hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.bots-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.bots-form .bots-check { display: inline-flex; gap: 6px; align-items: center; }
+
 /* Encyclopédie */
 .encyclopedia-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 12px; border-bottom: 2px solid var(--wood); }
 .encyclopedia-tabs a {
@@ -618,7 +645,7 @@ select.level-input { width: auto; max-width: 150px; }
   .server-picker button { padding: 5px 18px; }
   input, select, textarea { min-height: 44px; }
   .encyclopedia-search input, .encyclopedia-search select, .account-form input, .command-filter,
-  .level-input, .password-reset input, .admin-guild-actions input { font-size: 16px; }
+  .level-input, .password-reset input, .admin-guild-actions input, .bots-form input, .bots-form select { font-size: 16px; }
 
   /* Onglets : tous sur une ligne, à parts égales */
   .encyclopedia-tabs { flex-wrap: nowrap; gap: 3px; margin-top: 0; }

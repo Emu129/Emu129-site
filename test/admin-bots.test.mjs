@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { adminPage } from "../src/account.mjs";
+import { open, settle } from "./support/browser.mjs";
+
+const scripts = ["common.js", "session.js", "admin-bots.js", "account.js"];
+
+function overview({ enabled = true, bots = [], ...settings } = {}) {
+  return {
+    settings: { enabled, mode: "FIXED", count: 20, percent: 200, cap: 40, hours: Array(24).fill(100),
+      zones: { ASTRUB: 50 }, activities: { STROLL: 100 }, minLevel: 1, maxLevel: 60, breeds: [1, 8],
+      countedOnline: false, ...settings },
+    options: { zones: [{ id: "INCARNAM", label: "Incarnam" }, { id: "ASTRUB", label: "Astrub" }],
+      activities: [{ id: "STROLL", label: "Flâner" }], maxBots: 300, maxPercent: 2000 },
+    status: { online: bots.length, target: 20, realPlayers: 3, zones: [{ id: "ASTRUB", label: "Astrub", bots: bots.length }],
+      activities: [{ id: "STROLL", label: "Flâner", bots: bots.length }], bots },
+  };
+}
+
+async function visit(answers) {
+  const page = await open({ url: "/admin/", html: adminPage(), scripts, answers: {
+    "/api/session": { id: 1, username: "admin", gameMaster: true }, "/api/oidc": { enabled: false },
+    "/api/admin/accounts": [], "/api/admin/guilds": [], "/api/admin/characters": [], ...answers,
+  } });
+  await settle();
+  // La fausse API ne garde pas les corps envoyés : on les relève ici.
+  const sent = [];
+  const send = page.window.fetch;
+  page.window.fetch = (address, options = {}) => {
+    if (options.body) sent.push([address, JSON.parse(options.body)]);
+    return send(address, options);
+  };
+  return { ...page, sent, bots: page.document.querySelector("[data-bots]"),
+    message: () => page.document.querySelector("[data-message]").textContent };
+}
+
+test("the page tells how many bots play, where and what they do", async () => {
+  const { bots } = await visit({ "/api/admin/bots": overview({
+    bots: [{ name: "Grelune", breed: 8, level: 12, zone: "Astrub", activity: "Flâner", x: 4, y: -19, fighting: false }] }) });
+  assert.match(bots.textContent, /Allumés : 1 bot en jeu sur 20 voulus à cette heure, pour 3 vrais joueurs\./);
+  assert.match(bots.querySelector("tbody").textContent, /Grelune.*Iop.*12.*Astrub.*4,-19.*Flâner/);
+  assert.equal(bots.querySelector("[data-bots-switch]").textContent, "Tout couper");
+});
+
+test("one button cuts them all", async () => {
+  const answers = { "/api/admin/bots": overview(), "/api/admin/bots/switch": {} };
+  const { bots, sent, message } = await visit(answers);
+  answers["/api/admin/bots"] = overview({ enabled: false });
+  bots.querySelector("[data-bots-switch]").click();
+  await settle();
+  assert.deepEqual(sent, [["/api/admin/bots/switch", { enabled: false }]]);
+  assert.match(message(), /coupés/);
+});
+
+test("the settings are sent whole, and keep the bots on or off", async () => {
+  const { bots, window, sent, message } = await visit({ "/api/admin/bots": overview({ enabled: false }) });
+  const form = bots.querySelector("form");
+  form.elements.mode.value = "RATIO";
+  form.elements.mode.dispatchEvent(new window.Event("change"));
+  assert.equal(form.elements.count.closest("label").hidden, true);
+  assert.equal(form.elements.percent.closest("label").hidden, false);
+  form.elements["zone.INCARNAM"].value = "30";
+  form.elements.maxLevel.value = "80";
+  bots.querySelectorAll("[name=breed]")[1].checked = true;
+  [...bots.querySelectorAll("button")].find((button) => button.textContent === "Le soir seulement").click();
+  form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await settle();
+  assert.deepEqual(sent, [["/api/admin/bots", { ...overview().settings, enabled: false, mode: "RATIO",
+    zones: { INCARNAM: 30, ASTRUB: 50 }, maxLevel: 80, breeds: [1, 2, 8],
+    hours: Array.from({ length: 24 }, (_, hour) => (hour >= 18 ? 100 : 0)) }]]);
+  assert.match(message(), /enregistrés/);
+});
+
+test("a game server without bots says so, without an error on the page", async () => {
+  const { bots, message } = await visit({});
+  assert.match(bots.textContent, /ne connaît pas encore les bots/);
+  assert.equal(message(), "");
+  assert.equal(bots.querySelector("form"), null);
+});

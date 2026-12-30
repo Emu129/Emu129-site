@@ -1,6 +1,11 @@
 // Joue les scripts du site dans une page simulée, avec une fausse API : { "/api/servers": [...], ... }.
 import { readFile } from "node:fs/promises";
+import { after } from "node:test";
 import { JSDOM } from "jsdom";
+
+// Une page qui se relit toute seule garderait les tests en vie : toutes se ferment à la fin.
+const windows = [];
+after(() => windows.forEach((window) => window.close()));
 
 /**
  * @param answers réponse JSON par adresse (avec ses paramètres) ; une adresse absente répond 404, null répond 503
@@ -10,6 +15,7 @@ export async function open({ url, html, scripts, answers, storage = {} }) {
   const dom = new JSDOM(`<!DOCTYPE html><html><head><title>Page - Alaxar</title></head><body>${html}</body></html>`,
     { url: `https://alaxar.test${url}`, runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom;
+  windows.push(window);
   const requests = [];
   window.fetch = async (address, options = {}) => {
     requests.push(`${options.method && options.method !== "GET" ? `${options.method} ` : ""}${address}`);
