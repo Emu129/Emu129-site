@@ -18,6 +18,13 @@
       required: true })]);
   }
 
+  /** Une phrase par ligne. */
+  function phrasesField(topic, phrases) {
+    var area = el("textarea", { name: "phrases." + topic.id, rows: "5" });
+    area.value = (phrases || []).join("\n");
+    return el("label", {}, [topic.label, area]);
+  }
+
   function checkbox(label, name, value, checked) {
     var input = el("input", { type: "checkbox", name: name, value: value });
     input.checked = checked;
@@ -159,6 +166,14 @@
           + "ont gagnés. Le nombre d'achats vaut pour tous les bots, par jour.", [
           checkbox("Vendre", "selling", "1", settings.selling), checkbox("Acheter", "buying", "1", settings.buying),
           numberField("Achats par jour", "dailyPurchases", 0, 5000, settings.dailyPurchases)]),
+        // Un serveur plus ancien ne les fait pas parler.
+        options.topics ? group("Ce qu'ils disent", "Seulement si un vrai joueur peut les lire. 0 message : ils se taisent. Une phrase "
+          + "par ligne, sans lien. {item} et {price} sont remplacés par un lot qu'ils ont vraiment en vente, {level} par leur "
+          + "niveau et {zone} par leur zone.",
+          [numberField("Messages par heure, au plus", "messagesPerHour", 0, 600, settings.messagesPerHour),
+            el("div", { className: "bots-phrases" }, options.topics.map(function (topic) {
+              return phrasesField(topic, settings.phrases[topic.id]);
+            }))], "bots-talk") : null,
         group("Qui ils sont", null, [numberField("Niveau le plus bas", "minLevel", 1, 200, settings.minLevel),
           numberField("Niveau le plus haut", "maxLevel", 1, 200, settings.maxLevel)]),
         group("Classes", null, Alaxar.BREEDS.map(function (name, id) {
@@ -181,11 +196,11 @@
     function values(form) {
       function read(name) { return Number(form.elements[name].value); }
       function readWeights(prefix, choices) {
-        var chosen = {};
-        choices.forEach(function (choice) { chosen[choice.id] = read(prefix + choice.id); });
-        return chosen;
+        var picked = {};
+        choices.forEach(function (choice) { picked[choice.id] = read(prefix + choice.id); });
+        return picked;
       }
-      return {
+      var chosen = {
         // L'interrupteur se change avec son bouton ; enregistrer les réglages le laisse comme il est.
         enabled: state.settings.enabled,
         mode: form.elements.mode.value, count: read("count"), percent: read("percent"), cap: read("cap"),
@@ -200,6 +215,14 @@
         }),
         countedOnline: form.elements.countedOnline.checked,
       };
+      if (state.options.topics) {
+        chosen.messagesPerHour = read("messagesPerHour");
+        chosen.phrases = {};
+        state.options.topics.forEach(function (topic) {
+          chosen.phrases[topic.id] = form.elements["phrases." + topic.id].value.split("\n");
+        });
+      }
+      return chosen;
     }
 
     /** Relit où en sont les bots, sans toucher aux réglages en cours de saisie. */
