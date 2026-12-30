@@ -83,6 +83,8 @@ Entre `<chevrons>` : valeur obligatoire. Entre `[crochets]` : valeur facultative
 | `ACHIEVEMENTS [personnage]` | ses succès : nombre, points et récompenses à réclamer |
 | `ACHIEVEMENT <numéro> [personnage]` / `ACHIEVEMENT <mots du nom>` | lui donner un succès (la récompense reste à réclamer) / chercher un succès, ex. `ACHIEVEMENT niveau 100` |
 | `UNACHIEVEMENT <numéro> [personnage]` | lui retirer un succès, qu'il peut refaire |
+| `BOTS STATUS` | combien de bots sont en jeu, où et à quoi ils s'occupent |
+| `BOTS ON` / `BOTS OFF` | allumer les bots, ou tous les retirer du jeu ; leurs réglages sont sur la page [Administration](/admin/#bots) |
 | `UNMERCHANT <personnage>` | fermer l'étal d'un personnage en mode marchand ; ses objets et ses gains l'attendent |
 | `RENAME [personnage] <nouveau nom>` | renommer un personnage (toi par défaut), en jeu ou non, pas pendant un combat. Le nom est libre, ex. `RENAME [Admin]Bou-Tal` : 2 à 20 caractères, sans espace ni `; \| , * < > " ' & ~ % # : ^ \` ; un nom qui suit les règles du jeu est mis en forme comme à la création. En jeu, le client du joueur recharge aussitôt son personnage (comme à la sélection) : le nouveau nom s'affiche partout |
 

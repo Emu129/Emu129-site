@@ -62,7 +62,7 @@ test("the account page says where each character lives, only when there are seve
 
 test("the administration changes the guilds and characters of the chosen server, and empties them when it is down", async () => {
   const character = { id: 7, name: "Lointain", username: "test", breed: 8, level: 12, alignment: 0, grade: 0 };
-  const { document, requests } = await open({ url: "/admin/", html: adminPage(), scripts: ["session.js", "common.js", "account.js"],
+  const { document, requests } = await open({ url: "/admin/", html: adminPage(), scripts: ["session.js", "common.js", "admin-bots.js", "account.js"],
     answers: {
       "/api/servers": SERVERS, "/api/session": { id: 1, gameMaster: true }, "/api/admin/accounts": [],
       "/api/servers/4007/admin/guilds": [], "/api/servers/4007/admin/characters": [character],

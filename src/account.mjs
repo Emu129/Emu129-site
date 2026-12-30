@@ -104,6 +104,10 @@ ${NOSCRIPT}
   </table>
 
   <div data-world-server></div>
+  <h2 id="bots">Bots</h2>
+  <p class="small">Des personnages joués par le serveur, pour animer les cartes. Chaque serveur de jeu a ses réglages.</p>
+  <div data-bots></div>
+
   <h2 id="guildes">Guildes</h2>
   <form class="account-form account-form-wide" data-form="guild">
     <label>Nom de la guilde <input name="name" required maxlength="30" autocomplete="off"></label>
