@@ -39,7 +39,8 @@
 
   /**
    * @param root  l'élément à remplir
-   * @param tools gameApi(method, path, body), say(text, isError) et errorText(result) de la page
+   * @param tools gameApi(method, path, body), say(text, isError), errorText(result) et confirmButton(label, question,
+   *              onConfirm) de la page
    * @returns { load } : relit tout, sur le serveur choisi
    */
   function setUp(root, tools) {
@@ -70,6 +71,12 @@
       return element;
     }
 
+    function renewButton() {
+      return tools.confirmButton("Repartir de zéro", "Oublier tous les bots ?", function () {
+        send("/renew", undefined, "Les anciens bots sont oubliés, avec ce qu'ils possédaient : de nouveaux arrivent.");
+      });
+    }
+
     function shares(title, list) {
       return el("div", {}, [el("h3", { text: title }), el("ul", { className: "account-facts" },
         list.map(function (share) {
@@ -88,8 +95,11 @@
           Alaxar.number(status.online) + " bot" + (status.online > 1 ? "s" : "") + " en jeu sur "
             + Alaxar.number(status.target) + " voulu" + (status.target > 1 ? "s" : "") + " à cette heure, pour "
             + Alaxar.number(status.realPlayers) + " vrai" + (status.realPlayers > 1 ? "s" : "") + " joueur"
-            + (status.realPlayers > 1 ? "s" : "") + "."]),
-        switchButton()]));
+            + (status.realPlayers > 1 ? "s" : "") + "."
+            // Un serveur plus ancien ne garde pas de population.
+            + (status.population ? " Ils se relaient parmi " + Alaxar.number(status.population) + " habitué"
+              + (status.population > 1 ? "s" : "") + "." : "")]),
+        el("div", { className: "bots-days" }, [switchButton(), status.population ? renewButton() : null])]));
       if (!status.bots.length) return;
       statusBox.appendChild(el("div", { className: "bots-shares" },
         [shares("Par zone", status.zones), shares("Par activité", status.activities)]));

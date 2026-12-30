@@ -78,3 +78,17 @@ test("a game server without bots says so, without an error on the page", async (
   assert.equal(message(), "");
   assert.equal(bots.querySelector("form"), null);
 });
+
+test("starting over with new bots asks first", async () => {
+  const known = overview();
+  known.status.population = 40;
+  const { bots, requests, message } = await visit({ "/api/admin/bots": known, "/api/admin/bots/renew": {} });
+  assert.match(bots.textContent, /parmi 40 habitués/);
+  const button = [...bots.querySelectorAll("button")].find((candidate) => candidate.textContent === "Repartir de zéro");
+  button.click();
+  assert.ok(!requests.includes("POST /api/admin/bots/renew"));
+  button.click();
+  await settle();
+  assert.ok(requests.includes("POST /api/admin/bots/renew"));
+  assert.match(message(), /oubliés/);
+});
