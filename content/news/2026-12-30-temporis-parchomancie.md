@@ -26,6 +26,6 @@ L'expérience des combats et des métiers, le butin et les runes du concasseur s
 
 ## Comment commencer
 
-Créez un personnage sur **Lithiniel**, puis parlez à **Lazarus**, à Incarnam.
+Créez un personnage sur **Lithiniel**, puis parlez à **Lazarus**, à la sortie du donjon d'Incarnam.
 
 Sur **Eratz**, rien ne change : vos personnages et vos aventures vous y attendent.
