@@ -34,6 +34,11 @@ Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente 
 - Pour les maîtres du jeu, une case rose affiche ou masque le canal des admins. En 16/9, ses messages arrivent avec les
   autres.
 
+## 1.3.0 - 29 décembre 2026
+
+- Première ouverture de Temporis Parchomancie sur Lithiniel. Ce premier essai n'était pas à la hauteur : la saison a été
+  refaite et a rouvert avec la 1.4.0.
+
 ## 1.2.3 - 29 décembre 2026
 
 - Les statues de classe ramènent à Incarnam à tout niveau : la limite du niveau 15 est retirée.
