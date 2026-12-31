@@ -15,7 +15,7 @@ export const SERVICES = [
   { id: "service/new-life", title: "Pack Nouvelle vie", detail: "Nom, sexe et couleurs d'un seul coup", icon: ICONS.newLife },
   { id: "service/breed", title: "Changement de classe", detail: "Le même personnage dans une autre classe", icon: ICONS.breed },
   { id: "service/guild", title: "Changement de nom de guilde", detail: "Un nouveau nom pour ta guilde", icon: ICONS.guild },
-  { title: "Transfert de compte", detail: "Ton personnage passe sur un autre compte", icon: ICONS.account },
+  { id: "service/transfer", title: "Transfert de compte", detail: "Ton personnage passe sur un autre compte", icon: ICONS.account },
   { id: "service/slot", title: "Emplacement de personnage", detail: "Un personnage de plus sur ton compte", icon: ICONS.slot },
   { id: "service/restore", title: "Restauration de personnage", detail: "Retrouve un personnage supprimé", icon: ICONS.restore },
 ];
@@ -52,6 +52,7 @@ export function shopPage() {
 </ul>
 ${shelf(SUBSCRIPTIONS, "shop-subscriptions")}
 <h2 id="services">Services</h2>
+<section class="service-panel" data-transfers hidden></section>
 <section class="service-panel" data-service-form hidden></section>
 ${shelf(SERVICES, "shop-services")}
 </div>`,

@@ -398,6 +398,8 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .service-color input[type="color"] { width: 56px; height: 34px; padding: 2px; cursor: pointer; }
 .service-form .service-default { font-weight: normal; }
 .service-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.transfers { display: grid; gap: 12px; padding: 0; list-style: none; }
+.transfers .service-buttons { margin-top: 6px; }
 .service-buttons .ogrines { vertical-align: middle; }
 
 /* ---------- Roue ---------- */

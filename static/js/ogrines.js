@@ -18,6 +18,10 @@
     name_taken: "Ce nom est déjà pris. Rien n'a été débité.",
     invalid_breed: "Choisis une autre classe que la sienne.",
     account_full: "Tu n'as plus d'emplacement de personnage libre sur ce serveur.",
+    bound_items: "Ce personnage porte un objet lié au compte. Range-le d'abord à la banque.",
+    receiver_not_found: "Aucun autre compte ne porte ce pseudo.",
+    transfer_not_found: "Cette proposition n'existe plus.",
+    sender_cannot_pay: "Celui qui donne ce personnage n'a plus assez d'ogrines.",
     not_guild_leader: "Ce personnage ne mène plus la guilde.",
     no_more_slots: "Tu as déjà acheté tous les emplacements en vente sur ce serveur.",
     already_spun: "Tu as déjà joué ton tour du jour.",
@@ -120,8 +124,8 @@
   }
 
   /** Après un achat : le message, et le nouveau solde. */
-  window.AlaxarOgrines.shopMessage = function (text) {
-    say(text, false);
+  window.AlaxarOgrines.shopMessage = function (text, refused) {
+    say(text, !!refused);
     refreshWallet();
     if (messageBox.scrollIntoView) messageBox.scrollIntoView({ block: "center" });
   };

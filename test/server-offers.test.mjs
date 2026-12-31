@@ -91,3 +91,47 @@ test("a deleted character comes back, under a new name if its own is taken", asy
   assert.deepEqual(bodies, [{ id: 12, newName: "Carole" }, { id: 9, newName: "" }]);
   assert.match(message(document), /Zoe est de retour/);
 });
+
+test("a character is offered to another account", async () => {
+  const offer = { price: 1500, characters: ["Bob", "Zoe"], received: [],
+    sent: [{ id: 7, name: "Zoe", breed: 7, level: 12, other: "Ami" }] };
+  const { window, document, requests, bodies } = await open(shop({ [`${ERATZ}/characters/transfers`]: offer,
+    [`POST ${ERATZ}/characters/transfers/7/give-up`]: { balance: 2000 } }));
+  const pending = document.querySelector("[data-transfers]");
+  assert.match(pending.textContent, /Tu proposes Zoe, Eniripsa niveau 12 sur Eratz, à Ami/);
+  card(document, "transfer").querySelector("button").click();
+  assert.deepEqual([...panel(document).querySelectorAll("option")].map((option) => option.textContent), ["Bob (Eratz)"]);
+  panel(document).querySelector("[name=receiver]").value = "Cousin";
+  await submit(window, document);
+  assert.deepEqual(bodies, [{ character: "Bob", receiver: "Cousin" }]);
+  assert.match(message(document), /Cousin doit maintenant l'accepter/);
+
+  pending.querySelector("button").click();
+  await settle();
+  assert.ok(requests.includes(`POST ${ERATZ}/characters/transfers/7/give-up`));
+  assert.match(message(document), /Proposition annulée/);
+});
+
+test("a received character is accepted, or the reason is given", async () => {
+  const path = `${ERATZ}/characters/transfers`;
+  const offer = { price: 1500, characters: [], sent: [], received: [{ id: 7, name: "Bob", breed: 8, level: 80, other: "Ami" }] };
+  const page = shop({ [path]: offer, [`POST ${path}/7/accept`]: { error: "account_full" } });
+  const { document } = await open(page);
+  const pending = document.querySelector("[data-transfers]");
+  assert.match(pending.textContent, /Ami te donne Bob, Iop niveau 80 sur Eratz/);
+  pending.querySelector("button").click();
+  await settle();
+  assert.match(message(document), /plus d'emplacement/);
+
+  page.answers[`POST ${path}/7/accept`] = { balance: 0 };
+  page.answers[path] = { ...offer, received: [] };
+  pending.querySelector("button").click();
+  await settle();
+  assert.match(message(document), /Bob est maintenant sur ton compte/);
+});
+
+test("without any proposal, the pending box stays hidden", async () => {
+  const { document } = await open(shop({
+    [`${ERATZ}/characters/transfers`]: { price: 1500, characters: ["Bob"], sent: [], received: [] } }));
+  assert.equal(document.querySelector("[data-transfers]").hidden, true);
+});

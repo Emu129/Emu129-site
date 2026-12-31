@@ -16,6 +16,7 @@
    * fields  : ce que le joueur remplit en plus, s'il y a lieu
    * order   : [adresse, contenu] de l'achat
    * done    : la phrase après l'achat
+   * loaded  : ce qu'il faut montrer d'autre d'après les réponses, [{ server, path, answer }]
    */
   var OFFERS = {
     slot: {
@@ -66,7 +67,61 @@
       order: function (choice, form) { return ["", { id: choice.deleted.id, newName: form.elements.newName.value.trim() }]; },
       done: function (choice, body) { return "C'est fait ! " + (body.newName || choice.deleted.name) + " est de retour."; },
     },
+    transfer: {
+      title: "Transfert de compte", path: "/account/characters/transfers", choose: "Personnage",
+      empty: "Tu n'as aucun personnage à donner.",
+      choices: function (offer, server) {
+        var sent = offer.sent.map(function (proposal) { return proposal.name; });
+        return offer.characters.filter(function (name) { return sent.indexOf(name) < 0; }).map(function (name) {
+          return { label: name + " (" + server.name + ")", character: name };
+        });
+      },
+      about: function () {
+        return "L'autre compte doit accepter ici même, sur la page Boutique. Tu ne paies qu'à ce moment-là, et ça ne s'annule plus. "
+          + "Le personnage doit être hors du jeu. Il part avec ses objets et ses kamas, sauf ceux liés à ton compte : range-les "
+          + "d'abord à la banque.";
+      },
+      fields: function () { return [textField("Pseudo de l'autre compte", "receiver", 32)]; },
+      order: function (choice, form) {
+        return ["", { character: choice.character, receiver: form.elements.receiver.value.trim() }];
+      },
+      done: function (choice, body) { return "Proposition envoyée : " + body.receiver + " doit maintenant l'accepter."; },
+      loaded: showTransfers,
+    },
   };
+
+  /** Les personnages qu'on me donne et ceux que je propose, tant que personne n'a répondu. */
+  function showTransfers(sellers) {
+    var box = shop.querySelector("[data-transfers]");
+    var rows = [];
+    function row(seller, proposal, text, replies) {
+      rows.push(el("li", {}, [text(proposal.name + ", " + Alaxar.BREEDS[proposal.breed] + " niveau " + proposal.level + " sur "
+        + seller.server.name), el("div", { className: "service-buttons" }, replies.map(function (reply) {
+        var button = el("button", { type: "button", className: "button button-small " + (reply.style || ""), text: reply.label });
+        button.addEventListener("click", function () {
+          button.disabled = true;
+          ogrines.api("POST", seller.path + "/" + proposal.id + reply.address).then(function (receipt) {
+            ogrines.shopMessage(receipt.error ? ogrines.errorText(receipt) : reply.done, !!receipt.error);
+            return showCard("transfer");
+          });
+        });
+        return button;
+      }))]));
+    }
+    sellers.forEach(function (seller) {
+      seller.answer.received.forEach(function (proposal) {
+        row(seller, proposal, function (who) { return proposal.other + " te donne " + who + "."; }, [
+          { label: "Accepter", address: "/accept", done: proposal.name + " est maintenant sur ton compte." },
+          { label: "Refuser", address: "/give-up", style: "button-secondary", done: "Proposition refusée." }]);
+      });
+      seller.answer.sent.forEach(function (proposal) {
+        row(seller, proposal, function (who) { return "Tu proposes " + who + ", à " + proposal.other + "."; }, [
+          { label: "Annuler", address: "/give-up", style: "button-secondary", done: "Proposition annulée." }]);
+      });
+    });
+    box.hidden = !rows.length;
+    ogrines.fill(box, [el("h3", { text: "Transferts en attente" }), el("ul", { className: "transfers" }, rows)]);
+  }
 
   function textField(label, name, maxLength, optional) {
     return el("label", {}, [label + " ", el("input", { name: name, required: !optional, maxLength: maxLength,
@@ -83,7 +138,7 @@
           var choices = offer.choices(answer, server).map(function (choice) {
             return Object.assign({ path: path, price: answer.price }, choice);
           });
-          return { price: answer.price, choices: choices };
+          return { server: server, path: path, answer: answer, price: answer.price, choices: choices };
         });
       }));
     }).then(function (found) { return found.filter(Boolean); });
@@ -95,6 +150,7 @@
     if (!card) return Promise.resolve();
     return load(offer).then(function (sellers) {
       if (!sellers.length) return;
+      if (offer.loaded) offer.loaded(sellers);
       var choose = el("button", { type: "button", className: "button button-small", text: "Choisir" });
       choose.addEventListener("click", function () {
         openForm(key, [].concat.apply([], sellers.map(function (seller) { return seller.choices; })));
