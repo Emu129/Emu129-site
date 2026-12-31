@@ -114,6 +114,7 @@ confirmation sur la carte. « Abonne-toi », au choix du serveur ou du personnag
 
 **Services** (`static/js/services.js`) : nom, sexe, couleurs et pack Nouvelle vie. Chaque serveur de jeu donne ses prix et les
 personnages du compte (`/api/servers/{id}/account/characters/services`) ; un formulaire choisit le personnage et paie.
+Les autres services sont dans `static/js/server-offers.js` : chacun a sa propre adresse et dit ce qu'il propose sur chaque serveur.
 
 **Ogrines** : la monnaie du compte, commune à tous les serveurs de jeu. « Mon compte » montre le solde, la fin de l'abonnement
 et l'historique (`/api/account/ogrines`). `static/img/ogrine.svg` est un dessin original.

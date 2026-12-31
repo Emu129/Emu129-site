@@ -8,7 +8,7 @@ const windows = [];
 after(() => windows.forEach((window) => window.close()));
 
 /**
- * @param answers réponse JSON par adresse (avec ses paramètres) ; une adresse absente répond 404, null répond 503
+ * @param answers réponse JSON par adresse (avec ses paramètres), ou par « POST adresse » pour un envoi ; une adresse absente répond 404, null répond 503
  * @returns la fenêtre, les adresses demandées dans l'ordre et les corps envoyés
  */
 export async function open({ url, html, scripts, answers, storage = {} }) {
@@ -21,9 +21,10 @@ export async function open({ url, html, scripts, answers, storage = {} }) {
   window.fetch = async (address, options = {}) => {
     requests.push(`${options.method && options.method !== "GET" ? `${options.method} ` : ""}${address}`);
     if (options.body) bodies.push(JSON.parse(options.body));
-    const known = Object.hasOwn(answers, address);
-    const status = !known ? 404 : answers[address] === null ? 503 : 200;
-    return { ok: status === 200, status, json: async () => (status === 200 ? answers[address] : { error: "error" }) };
+    const sent = `${options.method} ${address}`;
+    const key = Object.hasOwn(answers, sent) ? sent : address;
+    const status = !Object.hasOwn(answers, key) ? 404 : answers[key] === null ? 503 : 200;
+    return { ok: status === 200, status, json: async () => (status === 200 ? answers[key] : { error: "error" }) };
   };
   window.scrollTo = () => {};
   window.Element.prototype.scrollIntoView = () => {};

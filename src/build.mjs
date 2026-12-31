@@ -189,7 +189,7 @@ async function build() {
   await write("shop/index.html", page({
     ...common, title: "Boutique", active: "shop",
     description: "L'abonnement VIP et les services pour ton personnage.",
-    body: shopPage(), scripts: ["/js/ogrines.js", "/js/services.js"],
+    body: shopPage(), scripts: ["/js/ogrines.js", "/js/services.js", "/js/server-offers.js"],
   }));
 
   await write("wheel/index.html", page({
