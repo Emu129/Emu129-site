@@ -196,7 +196,8 @@
           [numberField("Jouer en bande", "groupPercent", 0, 100, settings.groupPercent)]),
         settings.followers === undefined ? null : group("Suivre un joueur", "Un joueur les appelle dans le tchat : « venez », "
           + "« suivez-moi » ou « venez 2 ». Ceux de son niveau arrivent sur sa carte, le suivent en plein air et se battent avec lui "
-          + "pendant une demi-heure, ou jusqu'à « partez ». À 0, ils n'écoutent personne.",
+          + "pendant une demi-heure, ou jusqu'à « partez ». Invités dans son groupe, ils le suivent aussi en donjon. "
+          + "À 0, ils n'écoutent personne.",
           [numberField("Bots par joueur", "followers", 0, options.maxFollowers, settings.followers)]),
         group("Hôtel de vente", "Les bots vendent leur butin et achètent de quoi s'équiper et manger, avec les kamas qu'ils "
           + "ont gagnés. Le nombre d'achats vaut pour tous les bots, par jour.", [
@@ -209,7 +210,7 @@
         // Un serveur plus ancien ne les fait pas parler.
         options.topics ? group("Ce qu'ils disent", "Seulement si un vrai joueur peut les lire. 0 message : ils se taisent. Une phrase "
           + "par ligne, sans lien. {item} et {price} sont remplacés par un lot qu'ils ont vraiment en vente, {level} par leur "
-          + "niveau et {zone} par leur zone.",
+          + "niveau, {zone} par leur zone et {role} par leur rôle.",
           [numberField("Messages par heure, au plus", "messagesPerHour", 0, 600, settings.messagesPerHour),
             el("div", { className: "bots-phrases" }, options.topics.map(function (topic) {
               return phrasesField(topic, settings.phrases[topic.id]);
