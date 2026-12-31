@@ -394,9 +394,9 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .service-form select { padding: 7px 8px; border: 2px solid var(--wood-light); border-radius: 6px; background: #fffaf0; color: var(--ink); font: inherit; }
 .service-colors { display: grid; gap: 8px; }
 .service-color { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; }
-.service-color label { display: flex; align-items: center; gap: 8px; }
+.service-form .service-color label { display: flex; width: auto; align-items: center; gap: 8px; }
 .service-color input[type="color"] { width: 56px; height: 34px; padding: 2px; cursor: pointer; }
-.service-default { font-weight: normal; }
+.service-form .service-default { font-weight: normal; }
 .service-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .service-buttons .ogrines { vertical-align: middle; }
 
