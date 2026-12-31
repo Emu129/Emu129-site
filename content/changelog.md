@@ -3,6 +3,15 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.6.3 - 31 décembre 2026
+
+- Les nouveaux bots débutent au niveau 1 et progressent, chacun à son rythme.
+- Ils se battent en petits groupes, et accourent quand un combat demande de l'aide.
+- Écrivez « venez » dans le tchat : des bots vous rejoignent, vous suivent et entrent dans vos combats. « partez » les
+  renvoie.
+- On peut inviter des bots dans son groupe pour un donjon. Chacun tient un rôle, et « cherche un tank et un soin » fait
+  venir les bons.
+
 ## 1.6.2 - 31 décembre 2026
 
 - Les coiffes, capes et boucliers polykromes prennent les couleurs du personnage qui les porte.
