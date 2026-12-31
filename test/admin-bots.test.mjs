@@ -193,3 +193,13 @@ test("bots can be asked to fight in bands", async () => {
   await settle();
   assert.equal(sent[0][1].groupPercent, 10);
 });
+
+test("the number of bots a player may call is adjustable", async () => {
+  const { bots, window, sent } = await visit({ "/api/admin/bots": overview({ followers: 3 }) });
+  const form = bots.querySelector("form");
+  assert.match(bots.textContent, /Suivre un joueur/);
+  form.elements.followers.value = "5";
+  form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await settle();
+  assert.equal(sent[0][1].followers, 5);
+});

@@ -194,6 +194,10 @@
           + "autre bot de son niveau et rejoigne ses combats, en %. À trois au plus, contre des monstres plus forts ; il reste "
           + "toujours une place pour un joueur. 0 : chacun pour soi.",
           [numberField("Jouer en bande", "groupPercent", 0, 100, settings.groupPercent)]),
+        settings.followers === undefined ? null : group("Suivre un joueur", "Un joueur les appelle dans le tchat : « venez », "
+          + "« suivez-moi » ou « venez 2 ». Ceux de son niveau arrivent sur sa carte, le suivent en plein air et se battent avec lui "
+          + "pendant une demi-heure, ou jusqu'à « partez ». À 0, ils n'écoutent personne.",
+          [numberField("Bots par joueur", "followers", 0, options.maxFollowers, settings.followers)]),
         group("Hôtel de vente", "Les bots vendent leur butin et achètent de quoi s'équiper et manger, avec les kamas qu'ils "
           + "ont gagnés. Le nombre d'achats vaut pour tous les bots, par jour.", [
           checkbox("Vendre", "selling", "1", settings.selling), checkbox("Acheter", "buying", "1", settings.buying),
@@ -278,6 +282,7 @@
         chosen.experiencePercent = read("experiencePercent");
       }
       if (form.elements.groupPercent) chosen.groupPercent = read("groupPercent");
+      if (form.elements.followers) chosen.followers = read("followers");
       if (state.options.stalls) chosen.stalls = form.elements.stalls.value;
       if (state.options.topics) {
         chosen.messagesPerHour = read("messagesPerHour");
