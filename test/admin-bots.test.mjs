@@ -158,3 +158,38 @@ test("watching and reporting are saved with the other settings", async () => {
   assert.deepEqual({ watching, journalSize, reporting, dailyReports },
     { watching: true, journalSize: 300, reporting: true, dailyReports: 2 });
 });
+
+test("where new bots start and how fast they learn can be chosen", async () => {
+  const known = overview({ fromStart: true, experiencePercent: 100,
+    bots: [{ name: "Grelune", breed: 8, level: 12, zone: "Astrub", activity: "Flâner", x: 4, y: -19, fighting: false,
+      pace: "Acharné" }] });
+  Object.assign(known.options, { minExperience: 1, maxExperience: 1000 });
+  known.status.levels = [{ from: 1, bots: 30 }, { from: 11, bots: 10 }];
+  const { bots, window, sent } = await visit({ "/api/admin/bots": known });
+  assert.match(bots.textContent, /Niveaux 1 à 10 30.*Niveaux 11 à 20 10/s);
+  assert.match(bots.querySelector("tbody").textContent, /Flâner.*Acharné/);
+  const form = bots.querySelector("form");
+  assert.equal(form.elements.fromStart.checked, true);
+  form.elements.fromStart.checked = false;
+  form.elements.experiencePercent.value = "40";
+  form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await settle();
+  const { fromStart, experiencePercent } = sent[0][1];
+  assert.deepEqual({ fromStart, experiencePercent }, { fromStart: false, experiencePercent: 40 });
+});
+
+test("an older game server shows nothing about their progress", async () => {
+  const { bots } = await visit({ "/api/admin/bots": overview() });
+  assert.equal(bots.querySelector("form").elements.fromStart, undefined);
+  assert.doesNotMatch(bots.textContent, /Rythme|Par niveau/);
+});
+
+test("bots can be asked to fight in bands", async () => {
+  const { bots, window, sent } = await visit({ "/api/admin/bots": overview({ groupPercent: 60 }) });
+  const form = bots.querySelector("form");
+  assert.match(bots.textContent, /Si le joueur demande de l'aide/);
+  form.elements.groupPercent.value = "10";
+  form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await settle();
+  assert.equal(sent[0][1].groupPercent, 10);
+});
