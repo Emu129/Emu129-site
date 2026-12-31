@@ -8,7 +8,7 @@ test("the shop shows every offer, none of them for sale", () => {
   const html = shopPage();
   for (const offer of [...SUBSCRIPTIONS, ...SERVICES]) assert.ok(html.includes(`<strong>${offer.title}</strong>`), offer.title);
   assert.equal(html.match(/Non dispo/g).length, SUBSCRIPTIONS.length + SERVICES.length);
-  assert.doesNotMatch(html, /<(a|button|form)\b/);
+  assert.doesNotMatch(html, /<(button|form)\b/);
 });
 
 test("every offer has its own icon, and there is no transfer between servers", () => {

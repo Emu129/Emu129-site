@@ -181,6 +181,7 @@
         tbody.appendChild(row);
       });
       loadProfiles(tbody, data.characters);
+      window.AlaxarOgrines.showAccount(root.querySelector("[data-ogrines]"));
       root.querySelector("[data-server-column]").hidden = !serverNames;
       root.querySelector("[data-characters]").hidden = data.characters.length === 0;
       root.querySelector("[data-no-characters]").hidden = data.characters.length !== 0;
@@ -366,6 +367,11 @@
             account.username + (account.banned ? " est débanni." : " est banni et déconnecté du jeu."));
         }, !account.banned));
       }
+      actions.appendChild(button("Ogrines", function () {
+        window.AlaxarAdminOgrines.open(account, say).then(function (panel) {
+          if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: "nearest" });
+        });
+      }));
       var reset = document.createElement("details");
       reset.className = "password-reset";
       var summary = document.createElement("summary");

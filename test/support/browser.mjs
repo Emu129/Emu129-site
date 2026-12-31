@@ -8,8 +8,8 @@ const windows = [];
 after(() => windows.forEach((window) => window.close()));
 
 /**
- * @param answers réponse JSON par adresse (avec ses paramètres) ; une adresse absente répond 404, null répond 503
- * @returns la fenêtre, et les adresses demandées dans l'ordre
+ * @param answers réponse JSON par adresse (avec ses paramètres), ou par « POST adresse » pour un envoi ; une adresse absente répond 404, null répond 503
+ * @returns la fenêtre, les adresses demandées dans l'ordre et les corps envoyés
  */
 export async function open({ url, html, scripts, answers, storage = {} }) {
   const dom = new JSDOM(`<!DOCTYPE html><html><head><title>Page - Alaxar</title></head><body>${html}</body></html>`,
@@ -17,11 +17,14 @@ export async function open({ url, html, scripts, answers, storage = {} }) {
   const { window } = dom;
   windows.push(window);
   const requests = [];
+  const bodies = [];
   window.fetch = async (address, options = {}) => {
     requests.push(`${options.method && options.method !== "GET" ? `${options.method} ` : ""}${address}`);
-    const known = Object.hasOwn(answers, address);
-    const status = !known ? 404 : answers[address] === null ? 503 : 200;
-    return { ok: status === 200, status, json: async () => (status === 200 ? answers[address] : { error: "error" }) };
+    if (options.body) bodies.push(JSON.parse(options.body));
+    const sent = `${options.method} ${address}`;
+    const key = Object.hasOwn(answers, sent) ? sent : address;
+    const status = !Object.hasOwn(answers, key) ? 404 : answers[key] === null ? 503 : 200;
+    return { ok: status === 200, status, json: async () => (status === 200 ? answers[key] : { error: "error" }) };
   };
   window.scrollTo = () => {};
   window.Element.prototype.scrollIntoView = () => {};
@@ -30,7 +33,7 @@ export async function open({ url, html, scripts, answers, storage = {} }) {
     window.eval(await readFile(new URL(`../../static/js/${script}`, import.meta.url), "utf8"));
   }
   await settle();
-  return { window, document: window.document, requests };
+  return { window, document: window.document, requests, bodies };
 }
 
 /** Laisse finir les requêtes en cours (la fausse API répond tout de suite). */

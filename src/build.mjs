@@ -15,6 +15,7 @@ import { sheetPage } from "./community.mjs";
 import { eventsBox, eventsPage } from "./events.mjs";
 import { ladderPage } from "./ladder.mjs";
 import { shopPage } from "./shop.mjs";
+import { wheelPage } from "./wheel.mjs";
 import { escapeHtml, frenchDate, newsSummary, newsTabs, page, panel, serverStatus } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -152,12 +153,12 @@ async function build() {
   await write("account/index.html", page({
     ...common, title: "Mon compte", active: "account",
     description: "Ton compte de jeu : personnages, mot de passe et question secrète.",
-    body: accountPage(), scripts: ["/js/account.js"],
+    body: accountPage(), scripts: ["/js/ogrines.js", "/js/account.js"],
   }));
 
   await write("admin/index.html", page({
     ...common, title: "Administration", active: "account",
-    body: adminPage(), scripts: ["/js/admin-bots.js", "/js/account.js"],
+    body: adminPage(), scripts: ["/js/ogrines.js", "/js/admin-ogrines.js", "/js/admin-bots.js", "/js/account.js"],
   }));
 
   await write("desktop-login/index.html", page({
@@ -188,7 +189,13 @@ async function build() {
   await write("shop/index.html", page({
     ...common, title: "Boutique", active: "shop",
     description: "L'abonnement VIP et les services pour ton personnage.",
-    body: shopPage(),
+    body: shopPage(), scripts: ["/js/ogrines.js", "/js/services.js", "/js/server-offers.js"],
+  }));
+
+  await write("wheel/index.html", page({
+    ...common, title: "Roue des ogrines", active: "shop",
+    description: "Un tour gratuit par jour pour gagner des ogrines.",
+    body: wheelPage(), scripts: ["/js/ogrines.js", "/js/wheel.js"],
   }));
 
   await write("characters/index.html", page({
