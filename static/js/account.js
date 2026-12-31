@@ -181,6 +181,7 @@
         tbody.appendChild(row);
       });
       loadProfiles(tbody, data.characters);
+      window.AlaxarOgrines.showAccount(root.querySelector("[data-ogrines]"));
       root.querySelector("[data-server-column]").hidden = !serverNames;
       root.querySelector("[data-characters]").hidden = data.characters.length === 0;
       root.querySelector("[data-no-characters]").hidden = data.characters.length !== 0;

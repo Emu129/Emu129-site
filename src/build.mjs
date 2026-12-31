@@ -152,7 +152,7 @@ async function build() {
   await write("account/index.html", page({
     ...common, title: "Mon compte", active: "account",
     description: "Ton compte de jeu : personnages, mot de passe et question secrète.",
-    body: accountPage(), scripts: ["/js/account.js"],
+    body: accountPage(), scripts: ["/js/ogrines.js", "/js/account.js"],
   }));
 
   await write("admin/index.html", page({
@@ -188,7 +188,7 @@ async function build() {
   await write("shop/index.html", page({
     ...common, title: "Boutique", active: "shop",
     description: "L'abonnement VIP et les services pour ton personnage.",
-    body: shopPage(),
+    body: shopPage(), scripts: ["/js/ogrines.js"],
   }));
 
   await write("characters/index.html", page({

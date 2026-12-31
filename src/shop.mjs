@@ -1,9 +1,11 @@
-// Page « Boutique » : une vitrine de l'abonnement VIP et des services. Rien ne s'achète encore : tout y est « Non dispo ».
+// Page « Boutique » : l'abonnement VIP et les services. Tout y est « Non dispo » jusqu'à ce que static/js/ogrines.js lise les
+// prix sur le serveur (/api/shop) : une offre que le serveur ne vend pas le reste.
 import { panel } from "./layout.mjs";
 import { ICONS, crown } from "./shop-icons.mjs";
 
-export const SUBSCRIPTIONS = ["1 semaine", "1 mois", "3 mois", "6 mois", "1 an"]
-  .map((duration, index) => ({ title: duration, detail: "Abonnement VIP", icon: crown(index + 1) }));
+export const SUBSCRIPTIONS = [["week", "1 semaine"], ["month", "1 mois"], ["quarter", "3 mois"],
+  ["half-year", "6 mois"], ["year", "1 an"]]
+  .map(([id, duration], index) => ({ id: `vip/${id}`, title: duration, detail: "Abonnement VIP", icon: crown(index + 1) }));
 
 /** Les services de la boutique de Dofus qui ont un sens en 1.29 : ni visage, ni alliance, ni transfert (il n'y a qu'un serveur). */
 export const SERVICES = [
@@ -19,7 +21,7 @@ export const SERVICES = [
 ];
 
 function shelf(offers, className) {
-  return `<ul class="shop-shelf ${className}">${offers.map((offer) => `<li class="shop-offer">
+  return `<ul class="shop-shelf ${className}">${offers.map((offer) => `<li class="shop-offer"${offer.id ? ` data-offer="${offer.id}"` : ""}>
   <span class="shop-medal">${offer.icon}</span>
   <strong>${offer.title}</strong>
   <span class="shop-detail">${offer.detail}</span>
@@ -31,7 +33,14 @@ export function shopPage() {
   return panel({
     title: "Boutique",
     className: "shop",
-    body: `<p>La boutique ouvrira plus tard. En attendant, voici ce qu'elle proposera. Rien ne s'y paiera en argent réel.</p>
+    body: `<div data-shop>
+<p data-shop-closed>La boutique ouvrira plus tard. En attendant, voici ce qu'elle proposera. Rien ne s'y paiera en argent réel.</p>
+<div data-shop-open hidden>
+  <p>Tout se paie en <strong>ogrines</strong>, jamais en argent réel. Elles appartiennent à ton compte : tous tes personnages
+  partagent le même solde. Elles ne s'échangent pas entre joueurs et ne se changent pas en kamas.</p>
+  <p class="ogrine-wallet" data-wallet></p>
+</div>
+<p class="account-message" data-message role="status" hidden></p>
 <h2 id="vip">Abonnement VIP</h2>
 <p>Un joueur VIP a :</p>
 <ul>
@@ -42,6 +51,7 @@ export function shopPage() {
 </ul>
 ${shelf(SUBSCRIPTIONS, "shop-subscriptions")}
 <h2 id="services">Services</h2>
-${shelf(SERVICES, "shop-services")}`,
+${shelf(SERVICES, "shop-services")}
+</div>`,
   });
 }

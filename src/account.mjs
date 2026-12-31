@@ -47,6 +47,13 @@ ${NOSCRIPT}
   Masqué, il disparaît tout de suite ; le personnage garde sa place au ladder.</p>
   <p class="small" data-no-characters hidden>Aucun personnage pour l'instant : crée-le en jeu.</p>
 
+  <section data-ogrines hidden>
+    <h2 id="ogrines">Mes ogrines</h2>
+    <p class="ogrine-wallet" data-wallet></p>
+    <p data-vip></p>
+    <div class="table-scroll" data-movements></div>
+  </section>
+
   <h2>Changer de mot de passe</h2>
   <form class="account-form" data-form="password">
     <label>Mot de passe actuel <input name="currentPassword" type="password" autocomplete="current-password" required></label>
