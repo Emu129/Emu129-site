@@ -3,6 +3,11 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.6.1 - 31 décembre 2026
+
+- L'inventaire montre les ogrines du compte, au-dessus des kamas.
+- L'ogrine a une nouvelle icône, en jeu et sur le site.
+
 ## 1.6.0 - 31 décembre 2026
 
 - Les ogrines arrivent : une monnaie liée au compte, la même sur tous les serveurs. Elles se gagnent à la roue du site, un
