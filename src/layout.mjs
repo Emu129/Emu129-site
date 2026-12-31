@@ -28,11 +28,19 @@ function menu(active) {
     + `${item.key === active ? ' class="active" aria-current="page"' : ""}>${item.label}</a></li>`).join("");
 }
 
+function tabs(label, active, pages) {
+  return `<nav class="encyclopedia-tabs" aria-label="${label}">` + pages.map(([key, href, title]) =>
+    `<a href="${href}"${key === active ? ' class="active" aria-current="page"' : ""}>${title}</a>`).join("") + `</nav>`;
+}
+
+/** Les onglets communs à la boutique et à la roue. */
+export function shopTabs(active) {
+  return tabs("Boutique et roue", active, [["shop", "/shop/", "Boutique"], ["wheel", "/wheel/", "Roue des ogrines"]]);
+}
+
 /** Les onglets communs aux news et au changelog. */
 export function newsTabs(active) {
-  return `<nav class="encyclopedia-tabs" aria-label="News et mises à jour">`
-    + [["news", "/news/", "News"], ["changelog", "/changelog/", "Changelog"]].map(([key, href, label]) =>
-      `<a href="${href}"${key === active ? ' class="active" aria-current="page"' : ""}>${label}</a>`).join("") + `</nav>`;
+  return tabs("News et mises à jour", active, [["news", "/news/", "News"], ["changelog", "/changelog/", "Changelog"]]);
 }
 
 /** L'état des serveurs de jeu, rempli par static/js/servers.js. */

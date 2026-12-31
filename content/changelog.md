@@ -3,6 +3,20 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.6.0 - 31 décembre 2026
+
+- Les ogrines arrivent : une monnaie liée au compte, la même sur tous les serveurs. Elles se gagnent à la roue du site, un
+  tour gratuit par jour, et jamais contre de l'argent.
+- La boutique du site prend les ogrines : VIP, changement de nom, de sexe, de couleurs ou de classe, nom de guilde,
+  emplacement de personnage, restauration d'un personnage supprimé et transfert vers un autre compte.
+- Seuls les personnages supprimés depuis cette version peuvent être restaurés, pendant 30 jours.
+- Au Duty Free, les cosmétiques s'achètent en ogrines et sont liés au compte.
+- Le Sain Ballotin se fête du 14 au 21 février, avec ses Bouftous roses et ses friandises.
+- Le tchat ne fige plus le jeu quand beaucoup de messages arrivent.
+- Le vendeur d'Obvijevans montre toute sa liste.
+- Le monstre d'un événement ne disparaît plus quand sa carte se repeuple.
+- Pour les maîtres du jeu, un événement se lance pour une durée choisie, et les bots notent ce qui cloche.
+
 ## 1.5.1 - 31 décembre 2026
 
 - En combat, joueurs et monstres ne se tiennent plus sur les cases de décor ou d'eau que le jeu montre comme des obstacles.

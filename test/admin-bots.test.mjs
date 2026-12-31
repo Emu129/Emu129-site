@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { adminPage } from "../src/account.mjs";
 import { open, settle } from "./support/browser.mjs";
 
-const scripts = ["common.js", "session.js", "admin-bots.js", "account.js"];
+const scripts = ["common.js", "session.js", "admin-bot-watch.js", "admin-bots.js", "account.js"];
 
 function overview({ enabled = true, bots = [], ...settings } = {}) {
   return {
@@ -104,4 +104,57 @@ test("starting over with new bots asks first", async () => {
   await settle();
   assert.ok(requests.includes("POST /api/admin/bots/renew"));
   assert.match(message(), /oubliés/);
+});
+
+function watched(settings = {}, canReport = false) {
+  const known = overview({ watching: true, journalSize: 100, reporting: false, dailyReports: 5, ...settings,
+    bots: [{ name: "Grelune", breed: 8, level: 12, zone: "Astrub", activity: "Flâner", x: 4, y: -19, fighting: false }] });
+  Object.assign(known.options, { minJournal: 20, maxJournal: 1000, maxDailyReports: 50, canReport });
+  return known;
+}
+
+const stuck = { kind: "Bot bloqué", summary: "Aucune sortie <b>ici</b>", journal: "ligne 1\nligne 2", occurrences: 3,
+  firstSeen: "2026-12-31T10:00:00Z", lastSeen: "2026-12-31T11:00:00Z", ticket: "" };
+
+test("what the bots noticed is listed, and forgotten after a question", async () => {
+  const { bots, requests } = await visit({ "/api/admin/bots": watched(), "/api/admin/bots/anomalies": [stuck],
+    "/api/admin/bots/anomalies/forget": {} });
+  const list = bots.querySelector("[data-bots-anomalies]");
+  assert.match(list.textContent, /Bot bloqué : Aucune sortie <b>ici<\/b>.*Vu 3 fois.*Pas de ticket/s);
+  assert.equal(list.querySelector("pre").textContent, "ligne 1\nligne 2");
+  assert.match(bots.textContent, /pas encore de jeton Jira/);
+  const button = [...list.querySelectorAll("button")].find((candidate) => candidate.textContent === "Vider la liste");
+  button.click();
+  assert.ok(!requests.includes("POST /api/admin/bots/anomalies/forget"));
+  button.click();
+  await settle();
+  assert.ok(requests.includes("POST /api/admin/bots/anomalies/forget"));
+  assert.equal(requests.filter((request) => request === "/api/admin/bots/anomalies").length, 2, "read again");
+});
+
+test("the journal of a bot opens from the list of bots", async () => {
+  const { bots } = await visit({ "/api/admin/bots": watched({}, true), "/api/admin/bots/anomalies": [],
+    "/api/admin/bots/journal?name=Grelune": [
+      { at: "2026-12-31T10:00:00Z", map: 7411, cell: 100, kind: "Arrivée", target: "", result: "Flâner" },
+      { at: "2026-12-31T10:00:05Z", map: 7411, cell: 100, kind: "Marche", target: "vers la cellule 7", result: "en route" }] });
+  assert.doesNotMatch(bots.textContent, /pas encore de jeton Jira/);
+  [...bots.querySelectorAll("tbody button")].find((button) => button.textContent === "Voir").click();
+  await settle();
+  assert.match(bots.querySelector("[data-bots-journal]").textContent,
+    /Journal de Grelune.*Marche vers la cellule 7 : en route.*Arrivée : Flâner/s);
+});
+
+test("watching and reporting are saved with the other settings", async () => {
+  const { bots, window, sent } = await visit({ "/api/admin/bots": watched({ watching: false }), "/api/admin/bots/anomalies": [] });
+  const form = bots.querySelector("form");
+  assert.equal(bots.querySelector("tbody button"), null);
+  form.elements.watching.checked = true;
+  form.elements.journalSize.value = "300";
+  form.elements.reporting.checked = true;
+  form.elements.dailyReports.value = "2";
+  form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await settle();
+  const { watching, journalSize, reporting, dailyReports } = sent[0][1];
+  assert.deepEqual({ watching, journalSize, reporting, dailyReports },
+    { watching: true, journalSize: 300, reporting: true, dailyReports: 2 });
 });

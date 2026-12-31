@@ -51,7 +51,7 @@ test("the ladder links to the profiles that are not hidden", async () => {
 test("the account page hides and shows the profile of each character on its own server", async () => {
   const account = { account: { username: "test", nickname: "Test", gameMaster: false }, secretQuestion: "",
     characters: [{ server: 4007, name: "Dame-Rose", breed: 8, level: 120 }, { server: 643, name: "Autre", breed: 1, level: 5 }] };
-  const page = { url: "/account/", html: accountPage(), scripts: ["session.js", "common.js", "account.js"] };
+  const page = { url: "/account/", html: accountPage(), scripts: ["session.js", "common.js", "ogrines.js", "account.js"] };
   const path = "/api/servers/4007/account/characters";
   const { document, requests } = await open({ ...page, answers: { "/api/servers": SERVERS, "/api/account": account,
     [path]: [{ name: "Dame-Rose", hidden: false }], "/api/servers/643/account/characters": null, [`${path}/Dame-Rose`]: {} } });

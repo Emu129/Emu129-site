@@ -107,8 +107,21 @@ comptes bannis (et les maîtres du jeu avec `emu.community.show-game-masters: fa
 
 ## Boutique
 
-**`/shop/`** (`src/shop.mjs`) : les durées de l'abonnement VIP et les services, tous « Non dispo » tant qu'il n'y a pas de
-monnaie pour les acheter. « Abonne-toi », au choix du serveur ou du personnage dans le jeu, ouvre cette page.
+**`/shop/`** (`src/shop.mjs`) : les durées de l'abonnement VIP et les services. Tout y est « Non dispo » dans la page
+construite ; `static/js/ogrines.js` lit ensuite les offres et leurs prix sur le serveur (`/api/shop`) et pose les boutons.
+Un serveur sans ogrines laisse donc la boutique fermée, et une offre qu'il ne vend pas reste « Non dispo ». Un achat demande une
+confirmation sur la carte. « Abonne-toi », au choix du serveur ou du personnage dans le jeu, ouvre cette page.
+
+**Services** (`static/js/services.js`) : nom, sexe, couleurs et pack Nouvelle vie. Chaque serveur de jeu donne ses prix et les
+personnages du compte (`/api/servers/{id}/account/characters/services`) ; un formulaire choisit le personnage et paie.
+Les autres services sont dans `static/js/server-offers.js` : chacun a sa propre adresse et dit ce qu'il propose sur chaque serveur.
+
+**Ogrines** : la monnaie du compte, commune à tous les serveurs de jeu. « Mon compte » montre le solde, la fin de l'abonnement
+et l'historique (`/api/account/ogrines`). `static/img/ogrine.svg` est un dessin original.
+
+**`/wheel/`** (`src/wheel.mjs`, `static/js/wheel.js`) : un tour de roue par jour. Les lots et leurs chances viennent du serveur
+(`/api/wheel`), qui tire le lot et le crédite (`POST /api/account/wheel`) ; la page ne fait que tourner jusqu'à lui. Les parts sont
+égales pour rester lisibles, les vraies chances sont écrites à côté.
 
 ## État des serveurs
 

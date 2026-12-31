@@ -35,6 +35,8 @@ Entre `<chevrons>` : valeur obligatoire. Entre `[crochets]` : valeur facultative
 | `GUILD FREE [personnage]`, `GUILD STRICT [personnage]` | dispenser la guilde du minimum de membres, ou plus |
 | `GUILD RENAME <nom> [personnage]` / `GUILD DISBAND [personnage]` | renommer sa guilde / la dissoudre |
 | `KAMAS <montant> [personnage]` | donner des kamas (à toi par défaut) |
+| `OGRINES <montant> <personnage> [motif]` | donner des ogrines au compte du personnage, en jeu ou non, ou en retirer avec un montant négatif (jamais sous zéro) ; le motif et ton compte restent dans l'historique, ex. `OGRINES 500 Bou-Tal Gagnant du concours` |
+| `OGRINES <personnage>` | voir le solde de son compte |
 | `LEVEL <niveau> [personnage]` | passer un personnage (toi par défaut, sinon par son nom, en jeu ou non) à un niveau. En montant, il gagne les points des niveaux passés et apprend ses sorts ; en baissant, tout son équipement retourne dans le sac, ses caractéristiques et ses sorts repartent de zéro avec tous les points de son nouveau niveau |
 | `LIFE <points\|MAX> [personnage]` | fixer la vie actuelle d'un personnage (toi par défaut), pour essayer la régénération ou le pain, ex. `LIFE 10` |
 | `ENERGY <points\|MAX> [personnage]` | fixer l'énergie d'un personnage (toi par défaut), ex. `ENERGY MAX` |
