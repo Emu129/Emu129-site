@@ -3,6 +3,13 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.6.2 - 31 décembre 2026
+
+- Les coiffes, capes et boucliers polykromes prennent les couleurs du personnage qui les porte.
+- Le concasseur propose toujours ses deux actions, même au clic droit, et « Briser un objet » montre les équipements.
+- L'expérience d'un combat contre des monstres est arrondie à l'entier supérieur. La fenêtre de fin de combat affiche 0
+  quand un vainqueur n'en gagne pas.
+
 ## 1.6.1 - 31 décembre 2026
 
 - L'inventaire montre les ogrines du compte, au-dessus des kamas.
