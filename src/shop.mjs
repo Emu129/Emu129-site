@@ -13,7 +13,7 @@ export const SERVICES = [
   { id: "service/gender", title: "Changement de sexe", detail: "Ton personnage passe d'un sexe à l'autre", icon: ICONS.gender },
   { id: "service/colors", title: "Changement de couleurs", detail: "Les trois couleurs de ton personnage", icon: ICONS.colors },
   { id: "service/new-life", title: "Pack Nouvelle vie", detail: "Nom, sexe et couleurs d'un seul coup", icon: ICONS.newLife },
-  { title: "Changement de classe", detail: "Le même personnage dans une autre classe", icon: ICONS.breed },
+  { id: "service/breed", title: "Changement de classe", detail: "Le même personnage dans une autre classe", icon: ICONS.breed },
   { id: "service/guild", title: "Changement de nom de guilde", detail: "Un nouveau nom pour ta guilde", icon: ICONS.guild },
   { title: "Transfert de compte", detail: "Ton personnage passe sur un autre compte", icon: ICONS.account },
   { id: "service/slot", title: "Emplacement de personnage", detail: "Un personnage de plus sur ton compte", icon: ICONS.slot },

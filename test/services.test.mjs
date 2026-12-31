@@ -7,7 +7,7 @@ import { open, settle } from "./support/browser.mjs";
 const PLAYER = { id: 1, username: "joueur", gameMaster: false };
 const ERATZ = "/api/servers/4007/account/characters";
 const LITHINIEL = "/api/servers/643/account/characters";
-const PRICES = { name: 500, colors: 300, "new-life": 1000 };
+const PRICES = { name: 500, colors: 300, "new-life": 1000, breed: 2000 };
 
 function shop() {
   return { url: "/shop/", html: shopPage(), scripts: ["common.js", "session.js", "ogrines.js", "services.js"], answers: {
@@ -59,4 +59,18 @@ test("the colours of the character are kept unless they are changed", async () =
   assert.deepEqual(bodies.at(-1), { newName: null, colors: [-1, 255, -1] });
   assert.match(form(document).querySelector(".account-error").textContent, /./);
   assert.equal(form(document).hidden, false);
+});
+
+test("another class is chosen among the eleven others", async () => {
+  const page = shop();
+  page.answers[`${ERATZ}/Bob/services/breed`] = { name: "Bob", balance: 0 };
+  const { window, document, bodies } = await open(page);
+  card(document, "breed").querySelector("button").click();
+  const breed = form(document).querySelector('[name="breed"]');
+  assert.equal(breed.options.length, 11);
+  assert.ok(![...breed.options].some((option) => option.textContent === "Iop"));
+  breed.value = "9";
+  await submit(window, document);
+  assert.deepEqual(bodies.at(-1), { newName: null, colors: null, breed: 9 });
+  assert.match(document.querySelector("[data-message]").textContent, /Bob est prêt/);
 });

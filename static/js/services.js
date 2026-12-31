@@ -1,4 +1,4 @@
-// Les services de la boutique sur un personnage : nom, sexe, couleurs, ou les trois d'un coup. Chaque serveur de jeu vend les
+// Les services de la boutique sur un personnage : nom, sexe, couleurs, les trois d'un coup, ou classe. Chaque serveur de jeu vend les
 // siens, pour ses personnages.
 (function () {
   var shop = document.querySelector("[data-shop]");
@@ -10,6 +10,7 @@
     gender: { title: "Changement de sexe", switchesGender: true },
     colors: { title: "Changement de couleurs", recolors: true },
     "new-life": { title: "Pack Nouvelle vie", renames: true, switchesGender: true, recolors: true },
+    breed: { title: "Changement de classe", changesBreed: true },
   };
   var COLOR_LABELS = ["Première couleur", "Deuxième couleur", "Troisième couleur"];
   var panel = shop.querySelector("[data-service-form]");
@@ -80,11 +81,15 @@
     var gender = offer.switchesGender && el("p", { className: "small" });
     var colorBox = offer.recolors && el("div", { className: "service-colors" });
     var colors = [];
+    var breed = offer.changesBreed && el("select", { name: "breed" });
     var pay = el("button", { type: "submit", className: "button" });
     var cancel = el("button", { type: "button", className: "button button-secondary", text: "Annuler" });
     var answer = el("p", { className: "account-message", role: "status", hidden: true });
     var form = el("form", { className: "account-form service-form" }, [el("label", {}, ["Personnage ", select]),
       name && el("label", {}, ["Nouveau nom ", name]), gender, colorBox,
+      breed && el("label", {}, ["Nouvelle classe ", breed]),
+      breed && el("p", { className: "small", text: "Il garde son niveau, ses objets, ses métiers, ses quêtes et ses parchemins. Il "
+        + "retrouve tous ses points à répartir et son équipement retourne dans son sac." }),
       el("p", { className: "small", text: "Le personnage doit être hors du jeu. Un changement ne s'annule pas." }), answer,
       el("div", { className: "service-buttons" }, [pay, cancel])]);
 
@@ -93,6 +98,11 @@
       var choice = selected();
       ogrines.fill(pay, ["Payer ", ogrines.amount(choice.price)]);
       if (gender) gender.textContent = choice.character.gender ? "Elle deviendra un homme." : "Il deviendra une femme.";
+      if (breed) {
+        ogrines.fill(breed, Alaxar.BREEDS.map(function (label, id) {
+          return id && id !== choice.character.breed ? el("option", { value: String(id), text: label }) : null;
+        }).filter(Boolean));
+      }
       if (colorBox) {
         colors = COLOR_LABELS.map(function (label, index) { return colorField(label, choice.character.colors[index]); });
         ogrines.fill(colorBox, colors.map(function (color) { return color.node; }));
@@ -110,9 +120,9 @@
       var choice = selected();
       pay.disabled = true;
       answer.hidden = true;
-      ogrines.api("POST", choice.path + "/" + encodeURIComponent(choice.character.name) + "/services/" + service, {
+      ogrines.api("POST", choice.path + "/" + encodeURIComponent(choice.character.name) + "/services/" + service, Object.assign({
         newName: name ? name.value : null, colors: offer.recolors ? colors.map(function (color) { return color.value(); }) : null,
-      }).then(function (receipt) {
+      }, breed ? { breed: Number(breed.value) } : {})).then(function (receipt) {
         pay.disabled = false;
         if (receipt.error) {
           refuse(ogrines.errorText(receipt));
