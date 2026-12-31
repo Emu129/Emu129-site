@@ -1,6 +1,6 @@
 // Page « Boutique » : l'abonnement VIP et les services. Tout y est « Non dispo » jusqu'à ce que static/js/ogrines.js lise les
 // prix sur le serveur (/api/shop) : une offre que le serveur ne vend pas le reste.
-import { panel } from "./layout.mjs";
+import { panel, shopTabs } from "./layout.mjs";
 import { ICONS, crown } from "./shop-icons.mjs";
 
 export const SUBSCRIPTIONS = [["week", "1 semaine"], ["month", "1 mois"], ["quarter", "3 mois"],
@@ -33,11 +33,12 @@ export function shopPage() {
   return panel({
     title: "Boutique",
     className: "shop",
-    body: `<div data-shop>
+    body: `${shopTabs("shop")}
+<div data-shop>
 <p data-shop-closed>La boutique ouvrira plus tard. En attendant, voici ce qu'elle proposera. Rien ne s'y paiera en argent réel.</p>
 <div data-shop-open hidden>
   <p>Tout se paie en <strong>ogrines</strong>, jamais en argent réel. Elles appartiennent à ton compte : tous tes personnages
-  partagent le même solde. Elles ne s'échangent pas entre joueurs et ne se changent pas en kamas.</p>
+  partagent le même solde. Elles se gagnent à la <a href="/wheel/">roue</a>, une fois par jour. Elles ne s'échangent pas entre joueurs et ne se changent pas en kamas.</p>
   <p class="ogrine-wallet" data-wallet></p>
 </div>
 <p class="account-message" data-message role="status" hidden></p>

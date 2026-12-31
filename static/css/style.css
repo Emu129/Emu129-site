@@ -389,6 +389,20 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .ogrine-gain { color: var(--green-dark); }
 .ogrine-spent { color: #8a1d0e; }
 
+/* ---------- Roue ---------- */
+.wheel-game { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+.wheel-frame { position: relative; flex: 1 1 280px; max-width: 420px; margin: 14px auto 0; }
+.wheel-disc { border: 8px solid var(--wood); border-radius: 50%; background: var(--wood); box-shadow: 0 4px 12px rgba(46, 28, 12, .45); }
+.wheel-disc svg { display: block; width: 100%; }
+.wheel-pointer {
+  position: absolute; z-index: 1; top: -12px; left: 50%; margin-left: -16px;
+  border: 16px solid transparent; border-top: 30px solid #b3361c; border-bottom: 0;
+  filter: drop-shadow(0 2px 1px rgba(46, 28, 12, .6));
+}
+.wheel-side { flex: 1 1 240px; min-width: 0; }
+.wheel-play { font-size: 18px; }
+.wheel-result { min-height: 1.6em; font-size: 18px; font-weight: bold; }
+
 /* Mon compte et administration */
 .account-message { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font-weight: bold; }
 .account-oidc { margin: 4px 0 14px; }

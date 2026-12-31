@@ -15,6 +15,7 @@ import { sheetPage } from "./community.mjs";
 import { eventsBox, eventsPage } from "./events.mjs";
 import { ladderPage } from "./ladder.mjs";
 import { shopPage } from "./shop.mjs";
+import { wheelPage } from "./wheel.mjs";
 import { escapeHtml, frenchDate, newsSummary, newsTabs, page, panel, serverStatus } from "./layout.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -189,6 +190,12 @@ async function build() {
     ...common, title: "Boutique", active: "shop",
     description: "L'abonnement VIP et les services pour ton personnage.",
     body: shopPage(), scripts: ["/js/ogrines.js"],
+  }));
+
+  await write("wheel/index.html", page({
+    ...common, title: "Roue des ogrines", active: "shop",
+    description: "Un tour gratuit par jour pour gagner des ogrines.",
+    body: wheelPage(), scripts: ["/js/ogrines.js", "/js/wheel.js"],
   }));
 
   await write("characters/index.html", page({

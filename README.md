@@ -115,6 +115,10 @@ confirmation sur la carte. « Abonne-toi », au choix du serveur ou du personnag
 **Ogrines** : la monnaie du compte, commune à tous les serveurs de jeu. « Mon compte » montre le solde, la fin de l'abonnement
 et l'historique (`/api/account/ogrines`). `static/img/ogrine.svg` est un dessin original.
 
+**`/wheel/`** (`src/wheel.mjs`, `static/js/wheel.js`) : un tour de roue par jour. Les lots et leurs chances viennent du serveur
+(`/api/wheel`), qui tire le lot et le crédite (`POST /api/account/wheel`) ; la page ne fait que tourner jusqu'à lui. Les parts sont
+égales pour rester lisibles, les vraies chances sont écrites à côté.
+
 ## État des serveurs
 
 `static/js/servers.js`, chargé sur toutes les pages avec `common.js`, montre dans la colonne (et sur l'accueil d'un téléphone)

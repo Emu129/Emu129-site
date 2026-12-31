@@ -2,7 +2,7 @@
 // connaît pas ces adresses : la boutique reste alors fermée et le reste caché.
 (function () {
   var el = Alaxar.el;
-  var REASONS = { VIP: "Abonnement VIP", ADMINISTRATION: "Administration" };
+  var REASONS = { VIP: "Abonnement VIP", ADMINISTRATION: "Administration", WHEEL: "Roue" };
   var ERRORS = {
     not_enough_ogrines: "Il te manque des ogrines pour cet achat. Rien n'a été débité.",
     not_for_sale: "Cette offre n'est plus en vente.",
@@ -12,6 +12,7 @@
     invalid_motive: "Donne un motif, de 100 caractères au plus.",
     account_not_found: "Ce compte n'existe plus.",
     forbidden: "Cette action est réservée aux maîtres du jeu.",
+    already_spun: "Tu as déjà joué ton tour du jour.",
     not_logged_in: "Ta session a expiré : reconnecte-toi dans « Mon compte ».",
   };
 
@@ -78,7 +79,7 @@
       if (account.error) return;
       fill(section.querySelector("[data-wallet]"), ["Solde : ", amount(account.balance)]);
       fill(section.querySelector("[data-vip]"), [vipText(account.vip) + " ",
-        el("a", { href: "/shop/", text: "Aller à la boutique" })]);
+        el("a", { href: "/shop/", text: "Aller à la boutique" }), " ou ", el("a", { href: "/wheel/", text: "lancer la roue" })]);
       fill(section.querySelector("[data-movements]"), [movements(account.movements, false)]);
     });
   }
