@@ -9,7 +9,7 @@ after(() => windows.forEach((window) => window.close()));
 
 /**
  * @param answers réponse JSON par adresse (avec ses paramètres) ; une adresse absente répond 404, null répond 503
- * @returns la fenêtre, et les adresses demandées dans l'ordre
+ * @returns la fenêtre, les adresses demandées dans l'ordre et les corps envoyés
  */
 export async function open({ url, html, scripts, answers, storage = {} }) {
   const dom = new JSDOM(`<!DOCTYPE html><html><head><title>Page - Alaxar</title></head><body>${html}</body></html>`,
@@ -17,8 +17,10 @@ export async function open({ url, html, scripts, answers, storage = {} }) {
   const { window } = dom;
   windows.push(window);
   const requests = [];
+  const bodies = [];
   window.fetch = async (address, options = {}) => {
     requests.push(`${options.method && options.method !== "GET" ? `${options.method} ` : ""}${address}`);
+    if (options.body) bodies.push(JSON.parse(options.body));
     const known = Object.hasOwn(answers, address);
     const status = !known ? 404 : answers[address] === null ? 503 : 200;
     return { ok: status === 200, status, json: async () => (status === 200 ? answers[address] : { error: "error" }) };
@@ -30,7 +32,7 @@ export async function open({ url, html, scripts, answers, storage = {} }) {
     window.eval(await readFile(new URL(`../../static/js/${script}`, import.meta.url), "utf8"));
   }
   await settle();
-  return { window, document: window.document, requests };
+  return { window, document: window.document, requests, bodies };
 }
 
 /** Laisse finir les requêtes en cours (la fausse API répond tout de suite). */

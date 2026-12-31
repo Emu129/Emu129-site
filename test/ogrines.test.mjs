@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { accountPage } from "../src/account.mjs";
+import { accountPage, adminPage } from "../src/account.mjs";
 import { shopPage } from "../src/shop.mjs";
 import { open, settle } from "./support/browser.mjs";
 
@@ -79,4 +79,30 @@ test("the account page hides the ogrines when the server knows none", async () =
     answers: { "/api/session": PLAYER, "/api/account": account } });
   assert.equal(document.querySelector("[data-ogrines]").hidden, true);
   assert.equal(document.querySelector('[data-view="account"]').hidden, false);
+});
+
+test("a game master gives and withdraws ogrines, and sees who did it", async () => {
+  const path = "/api/admin/accounts/7/ogrines";
+  const master = { id: 1, username: "admin", gameMaster: true };
+  const answers = { "/api/session": master, "/api/account": { account: master, characters: [] },
+    "/api/admin/accounts": [{ id: 7, username: "bob", nickname: "Bob", characterCount: 1, gameMasterLevel: 0 }],
+    [path]: { balance: 500, movements: [
+      { at: "2026-12-31T10:00:00Z", amount: 800, reason: "ADMINISTRATION", detail: "Concours", author: "admin" },
+      { at: "2026-12-30T10:00:00Z", amount: -300, reason: "VIP", detail: "1 semaine", author: "" }] } };
+  const { document, bodies } = await open({ url: "/admin/", html: adminPage(), answers,
+    scripts: ["common.js", "session.js", "ogrines.js", "admin-ogrines.js", "admin-bots.js", "account.js"] });
+  press(document.querySelector("[data-accounts]"), "Ogrines");
+  await settle();
+  const panel = document.querySelector("[data-account-ogrines]");
+  assert.equal(panel.hidden, false);
+  assert.match(panel.textContent, /Ogrines de bob.*Solde : 500.*Administration : Concours.*admin.*Le joueur/s);
+
+  for (const [label, amount] of [["Retirer", -200], ["Donner", 200]]) {
+    panel.querySelector('[name="amount"]').value = "200";
+    panel.querySelector('[name="motive"]').value = "Erreur";
+    press(panel, label);
+    await settle();
+    assert.deepEqual(bodies.at(-1), { amount, motive: "Erreur" });
+  }
+  assert.match(document.querySelector("[data-message]").textContent, /200 ogrines données à bob/);
 });

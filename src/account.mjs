@@ -109,6 +109,7 @@ ${NOSCRIPT}
     <thead><tr><th>#</th><th>Compte</th><th>Pseudo</th><th>Persos</th><th>MJ</th><th>État</th><th>Actions</th></tr></thead>
     <tbody></tbody>
   </table>
+  <section data-account-ogrines hidden></section>
 
   <div data-world-server></div>
   <h2 id="bots">Bots</h2>

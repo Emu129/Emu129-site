@@ -2,17 +2,27 @@
 // connaît pas ces adresses : la boutique reste alors fermée et le reste caché.
 (function () {
   var el = Alaxar.el;
-  var REASONS = { VIP: "Abonnement VIP" };
+  var REASONS = { VIP: "Abonnement VIP", ADMINISTRATION: "Administration" };
   var ERRORS = {
     not_enough_ogrines: "Il te manque des ogrines pour cet achat. Rien n'a été débité.",
     not_for_sale: "Cette offre n'est plus en vente.",
     already_unlimited: "Un maître du jeu est déjà VIP sans limite de temps.",
+    balance_too_low: "Ce compte n'a pas autant d'ogrines : rien n'est retiré.",
+    invalid_ogrine_amount: "Le montant va de 1 à 1 000 000.",
+    invalid_motive: "Donne un motif, de 100 caractères au plus.",
+    account_not_found: "Ce compte n'existe plus.",
+    forbidden: "Cette action est réservée aux maîtres du jeu.",
     not_logged_in: "Ta session a expiré : reconnecte-toi dans « Mon compte ».",
   };
 
   /** La réponse JSON, ou { error } : jamais d'exception. */
-  function api(method, path) {
-    return fetch("/api" + path, { method: method, credentials: "same-origin", headers: { Accept: "application/json" } })
+  function api(method, path, body) {
+    var options = { method: method, credentials: "same-origin", headers: { Accept: "application/json" } };
+    if (body) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+    return fetch("/api" + path, options)
       .then(function (response) {
         return response.json().then(function (data) {
           return response.ok ? data : { error: data.error || "unknown" };
@@ -47,6 +57,20 @@
       : "Tu n'es pas VIP en ce moment.";
   }
 
+  /** L'historique ; seule l'administration montre qui a donné ou retiré. */
+  function movements(rows, withAuthor) {
+    if (!rows.length) return el("p", { className: "small", text: "Aucun mouvement pour l'instant." });
+    return Alaxar.table("ogrine-movements", ["Date", "Raison", "Ogrines"].concat(withAuthor ? ["Auteur"] : []),
+      rows.map(function (movement) {
+        var reason = REASONS[movement.reason] || movement.reason;
+        return [new Date(movement.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }),
+          reason + (movement.detail ? " : " + movement.detail : ""),
+          el("strong", { className: movement.amount > 0 ? "ogrine-gain" : "ogrine-spent",
+            text: (movement.amount > 0 ? "+" : "−") + Alaxar.number(Math.abs(movement.amount)) })]
+          .concat(withAuthor ? [movement.author || "Le joueur"] : []);
+      }));
+  }
+
   // ---------- Mon compte ----------
   function showAccount(section) {
     return api("GET", "/account/ogrines").then(function (account) {
@@ -55,18 +79,12 @@
       fill(section.querySelector("[data-wallet]"), ["Solde : ", amount(account.balance)]);
       fill(section.querySelector("[data-vip]"), [vipText(account.vip) + " ",
         el("a", { href: "/shop/", text: "Aller à la boutique" })]);
-      fill(section.querySelector("[data-movements]"), account.movements.length ? [Alaxar.table("ogrine-movements",
-        ["Date", "Raison", "Ogrines"], account.movements.map(function (movement) {
-          var reason = REASONS[movement.reason] || movement.reason;
-          return [new Date(movement.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }),
-            reason + (movement.detail ? " : " + movement.detail : ""),
-            el("strong", { className: movement.amount > 0 ? "ogrine-gain" : "ogrine-spent",
-              text: (movement.amount > 0 ? "+" : "−") + Alaxar.number(Math.abs(movement.amount)) })];
-        }))] : [el("p", { className: "small", text: "Aucun mouvement pour l'instant." })]);
+      fill(section.querySelector("[data-movements]"), [movements(account.movements, false)]);
     });
   }
 
-  window.AlaxarOgrines = { api: api, amount: amount, fill: fill, errorText: errorText, showAccount: showAccount };
+  window.AlaxarOgrines = { api: api, amount: amount, fill: fill, errorText: errorText, movements: movements,
+    showAccount: showAccount };
 
   // ---------- Boutique ----------
   var shop = document.querySelector("[data-shop]");

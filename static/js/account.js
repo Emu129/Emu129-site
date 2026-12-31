@@ -367,6 +367,11 @@
             account.username + (account.banned ? " est débanni." : " est banni et déconnecté du jeu."));
         }, !account.banned));
       }
+      actions.appendChild(button("Ogrines", function () {
+        window.AlaxarAdminOgrines.open(account, say).then(function (panel) {
+          if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: "nearest" });
+        });
+      }));
       var reset = document.createElement("details");
       reset.className = "password-reset";
       var summary = document.createElement("summary");

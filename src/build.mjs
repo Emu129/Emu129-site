@@ -157,7 +157,7 @@ async function build() {
 
   await write("admin/index.html", page({
     ...common, title: "Administration", active: "account",
-    body: adminPage(), scripts: ["/js/admin-bots.js", "/js/account.js"],
+    body: adminPage(), scripts: ["/js/ogrines.js", "/js/admin-ogrines.js", "/js/admin-bots.js", "/js/account.js"],
   }));
 
   await write("desktop-login/index.html", page({
