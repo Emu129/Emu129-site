@@ -17,6 +17,8 @@
       + "les caisses de cadeaux volées par des gardiens de donjon. Le Minotoboule rôde.",
     grozilla: "Des Krokilles mènent des groupes de monstres sur la presqu'île des Dragoeufs. Quand la dernière est détruite, "
       + "Grozilla et Grasmera s'éveillent ensemble, et le serveur annonce où.",
+    valentine: "Ballotin le Bouftou prend la place des Bouftous. Qui le bat attrape la rosissure : du rose de la tête aux "
+      + "pieds pendant quelques combats, et de la prospection en plus.",
   };
 
   /** Le jour en France, comme pour le serveur : { year, month (1 à 12), day }. */
