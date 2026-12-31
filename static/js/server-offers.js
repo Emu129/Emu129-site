@@ -13,6 +13,7 @@
    * choose  : le nom de ce choix dans le formulaire
    * empty   : la phrase quand il n'y a rien à choisir
    * about   : la phrase sous le choix
+   * fields  : ce que le joueur remplit en plus, s'il y a lieu
    * order   : [adresse, contenu] de l'achat
    * done    : la phrase après l'achat
    */
@@ -28,7 +29,29 @@
       order: function () { return ["", null]; },
       done: function (choice) { return "C'est fait ! Tu as un emplacement de plus sur " + choice.server + "."; },
     },
+    guild: {
+      title: "Changement de nom de guilde", path: "/account/characters/guilds", choose: "Guilde",
+      empty: "Aucun de tes personnages ne mène une guilde.",
+      choices: function (offer, server) {
+        return offer.guilds.map(function (led) {
+          return { label: led.guild + " (" + led.leader + ", " + server.name + ")", guild: led.guild, leader: led.leader };
+        });
+      },
+      about: function () {
+        return "3 à 30 lettres sans accent, avec des espaces ou des tirets, une majuscule au début. Les membres en jeu voient le "
+          + "nouveau nom aussitôt.";
+      },
+      fields: function () { return [textField("Nouveau nom", "newName", 30)]; },
+      order: function (choice, form) {
+        return ["", { leader: choice.leader, newName: form.elements.newName.value.trim() }];
+      },
+      done: function (choice, body) { return "C'est fait ! La guilde " + choice.guild + " s'appelle " + body.newName + "."; },
+    },
   };
+
+  function textField(label, name, maxLength) {
+    return el("label", {}, [label + " ", el("input", { name: name, required: true, maxLength: maxLength, autocomplete: "off" })]);
+  }
 
   /** @returns ce que vend chaque serveur : [{ path, price, choices }] */
   function load(offer) {
@@ -75,8 +98,8 @@
     var pay = el("button", { type: "submit", className: "button" });
     var cancel = el("button", { type: "button", className: "button button-secondary", text: "Annuler" });
     var answer = el("p", { className: "account-message account-error", role: "status", hidden: true });
-    var form = el("form", { className: "account-form service-form" }, [el("label", {}, [offer.choose + " ", select]), about, answer,
-      el("div", { className: "service-buttons" }, [pay, cancel])]);
+    var form = el("form", { className: "account-form service-form" }, [el("label", {}, [offer.choose + " ", select])].concat(
+      offer.fields ? offer.fields() : [], [about, answer, el("div", { className: "service-buttons" }, [pay, cancel])]));
 
     function selected() { return choices[Number(select.value)]; }
     function follow() {
@@ -99,7 +122,7 @@
           return;
         }
         panel.hidden = true;
-        ogrines.shopMessage(offer.done(choice, receipt));
+        ogrines.shopMessage(offer.done(choice, order[1]));
         return showCard(key);
       });
     });

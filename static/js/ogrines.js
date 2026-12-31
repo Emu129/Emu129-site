@@ -16,6 +16,7 @@
     character_not_found: "Ce personnage n'existe plus.",
     invalid_name: "Ce nom n'est pas permis : 2 à 20 lettres sans accent, un tiret au plus. Rien n'a été débité.",
     name_taken: "Ce nom est déjà pris. Rien n'a été débité.",
+    not_guild_leader: "Ce personnage ne mène plus la guilde.",
     no_more_slots: "Tu as déjà acheté tous les emplacements en vente sur ce serveur.",
     already_spun: "Tu as déjà joué ton tour du jour.",
     not_logged_in: "Ta session a expiré : reconnecte-toi dans « Mon compte ».",

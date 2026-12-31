@@ -54,3 +54,21 @@ test("a refused purchase is explained in the form", async () => {
   assert.match(panel(document).querySelector(".account-error").textContent, /tous les emplacements/);
   assert.equal(panel(document).hidden, false);
 });
+
+test("a guild leader gives a new name to its guild", async () => {
+  const { window, document, requests, bodies } = await open(shop({
+    [`${ERATZ}/characters/guilds`]: { price: 1000, guilds: [{ guild: "Les Bouftous", leader: "Alpha" }] } }));
+  card(document, "guild").querySelector("button").click();
+  assert.match(panel(document).querySelector("option").textContent, /Les Bouftous \(Alpha, Eratz\)/);
+  panel(document).querySelector("[name=newName]").value = " Les Tofus ";
+  await submit(window, document);
+  assert.ok(requests.includes(`POST ${ERATZ}/characters/guilds`));
+  assert.deepEqual(bodies, [{ leader: "Alpha", newName: "Les Tofus" }]);
+  assert.match(message(document), /La guilde Les Bouftous s'appelle Les Tofus/);
+});
+
+test("without a guild to lead, the shop says so", async () => {
+  const { document } = await open(shop({ [`${ERATZ}/characters/guilds`]: { price: 1000, guilds: [] } }));
+  card(document, "guild").querySelector("button").click();
+  assert.match(panel(document).textContent, /Aucun de tes personnages ne mène une guilde/);
+});
