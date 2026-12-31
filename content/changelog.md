@@ -3,6 +3,12 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.5.1 - 31 décembre 2026
+
+- En combat, joueurs et monstres ne se tiennent plus sur les cases de décor ou d'eau que le jeu montre comme des obstacles.
+- Sur Lithiniel, les bots jouent la saison : ils identifient leurs pages, apprennent leurs sorts et s'en servent en combat.
+  Ils ne vendent que leur surplus, à un prix selon la rareté et en petite quantité.
+
 ## 1.5.0 - 31 décembre 2026
 
 - Pour les maîtres du jeu, des bots peuvent peupler chaque serveur : ils se promènent, combattent, pratiquent un métier,
