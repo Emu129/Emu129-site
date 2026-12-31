@@ -127,15 +127,22 @@
         el("div", { className: "bots-days" }, [switchButton(), status.population ? renewButton() : null])]));
       if (!status.bots.length) return;
       statusBox.appendChild(el("div", { className: "bots-shares" },
-        [shares("Par zone", status.zones), shares("Par activité", status.activities)]));
+        [shares("Par zone", status.zones), shares("Par activité", status.activities),
+          // Un serveur plus ancien ne compte pas les niveaux.
+          status.levels ? shares("Par niveau, habitués compris", status.levels.map(function (range) {
+            return { label: "Niveaux " + range.from + " à " + Math.min(range.from + 9, 200), bots: range.bots };
+          })) : null].filter(Boolean)));
+      // Ni leur rythme de jeu.
+      var paced = !!status.bots[0].pace;
       var details = el("details", { className: "admin-guild" }, [
         el("summary", { text: "Les bots en jeu" }),
         el("div", { className: "table-scroll" }, [
-          Alaxar.table("bots-list", ["Nom", "Classe", "Niveau", "Zone", "Position", "Activité"]
+          Alaxar.table("bots-list", ["Nom", "Classe", "Niveau", "Zone", "Position", "Activité"].concat(paced ? ["Rythme"] : [])
             .concat(state.settings.watching ? ["Journal"] : []),
             status.bots.map(function (bot) {
               return [bot.name, Alaxar.BREEDS[bot.breed] || "?", bot.level, bot.zone, bot.x + "," + bot.y,
-                bot.fighting ? "En combat" : bot.activity].concat(state.settings.watching ? [journalButton(bot.name)] : []);
+                bot.fighting ? "En combat" : bot.activity].concat(paced ? [bot.pace] : [])
+                .concat(state.settings.watching ? [journalButton(bot.name)] : []);
             }))])]);
       details.open = wasOpen;
       statusBox.appendChild(details);
@@ -178,8 +185,20 @@
         group("Ce qu'ils font", "Même principe : un poids par activité.",
           weights("activity.", options.activities, settings.activities)),
         group("Se battre avec les joueurs", "Les chances qu'un bot au repos sur la carte vienne aider un joueur de son niveau "
-          + "contre des monstres, en %. 0 : jamais. Deux bots au plus, et jamais si le combat est fermé ou réservé à son groupe.",
+          + "contre des monstres, en %. 0 : jamais. Deux bots au plus, et jamais si le combat est fermé ou réservé à son groupe."
+          // Un serveur plus ancien ne fait pas cette différence, et ses bots se battent seuls.
+          + (settings.groupPercent === undefined ? "" : " Si le joueur demande de l'aide, ils viennent à coup sûr, jusqu'à quatre et "
+            + "depuis les cartes voisines."),
           [numberField("Venir aider", "helpPercent", 0, 100, settings.helpPercent)]),
+        settings.groupPercent === undefined ? null : group("Se battre entre bots", "Les chances qu'un bot qui se bat suive un "
+          + "autre bot de son niveau et rejoigne ses combats, en %. À trois au plus, contre des monstres plus forts ; il reste "
+          + "toujours une place pour un joueur. 0 : chacun pour soi.",
+          [numberField("Jouer en bande", "groupPercent", 0, 100, settings.groupPercent)]),
+        settings.followers === undefined ? null : group("Suivre un joueur", "Un joueur les appelle dans le tchat : « venez », "
+          + "« suivez-moi » ou « venez 2 ». Ceux de son niveau arrivent sur sa carte, le suivent en plein air et se battent avec lui "
+          + "pendant une demi-heure, ou jusqu'à « partez ». Invités dans son groupe, ils le suivent aussi en donjon. "
+          + "À 0, ils n'écoutent personne.",
+          [numberField("Bots par joueur", "followers", 0, options.maxFollowers, settings.followers)]),
         group("Hôtel de vente", "Les bots vendent leur butin et achètent de quoi s'équiper et manger, avec les kamas qu'ils "
           + "ont gagnés. Le nombre d'achats vaut pour tous les bots, par jour.", [
           checkbox("Vendre", "selling", "1", settings.selling), checkbox("Acheter", "buying", "1", settings.buying),
@@ -191,13 +210,21 @@
         // Un serveur plus ancien ne les fait pas parler.
         options.topics ? group("Ce qu'ils disent", "Seulement si un vrai joueur peut les lire. 0 message : ils se taisent. Une phrase "
           + "par ligne, sans lien. {item} et {price} sont remplacés par un lot qu'ils ont vraiment en vente, {level} par leur "
-          + "niveau et {zone} par leur zone.",
+          + "niveau, {zone} par leur zone et {role} par leur rôle.",
           [numberField("Messages par heure, au plus", "messagesPerHour", 0, 600, settings.messagesPerHour),
             el("div", { className: "bots-phrases" }, options.topics.map(function (topic) {
               return phrasesField(topic, settings.phrases[topic.id]);
             }))], "bots-talk") : null,
         group("Qui ils sont", null, [numberField("Niveau le plus bas", "minLevel", 1, 200, settings.minLevel),
           numberField("Niveau le plus haut", "maxLevel", 1, 200, settings.maxLevel)]),
+        // Un serveur plus ancien les crée à leur niveau définitif.
+        options.maxExperience ? group("Leur progression", "Les nouveaux bots débutent au niveau le plus bas et montent en se "
+          + "battant, chacun à son rythme ; décoché, ils arrivent à un niveau au hasard. La vitesse se compare à celle d'un joueur : "
+          + "100 pour la même expérience, 50 pour la moitié. Au niveau le plus haut, ils cessent de monter. Les bots déjà connus "
+          + "gardent leur niveau.", [
+          checkbox("Débuter au niveau le plus bas", "fromStart", "1", settings.fromStart),
+          numberField("Vitesse d'expérience, en %", "experiencePercent", options.minExperience, options.maxExperience,
+            settings.experiencePercent)]) : null,
         group("Classes", null, Alaxar.BREEDS.map(function (name, id) {
           return id ? checkbox(name, "breed", id, settings.breeds.indexOf(id) >= 0) : null;
         }), "bots-checks"),
@@ -251,6 +278,12 @@
         chosen.reporting = form.elements.reporting.checked;
         chosen.dailyReports = read("dailyReports");
       }
+      if (state.options.maxExperience) {
+        chosen.fromStart = form.elements.fromStart.checked;
+        chosen.experiencePercent = read("experiencePercent");
+      }
+      if (form.elements.groupPercent) chosen.groupPercent = read("groupPercent");
+      if (form.elements.followers) chosen.followers = read("followers");
       if (state.options.stalls) chosen.stalls = form.elements.stalls.value;
       if (state.options.topics) {
         chosen.messagesPerHour = read("messagesPerHour");
