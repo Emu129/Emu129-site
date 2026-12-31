@@ -47,10 +47,30 @@
       },
       done: function (choice, body) { return "C'est fait ! La guilde " + choice.guild + " s'appelle " + body.newName + "."; },
     },
+    restore: {
+      title: "Restauration de personnage", path: "/account/characters/deleted", choose: "Personnage",
+      empty: "Tu n'as pas supprimé de personnage récemment.",
+      choices: function (offer, server) {
+        return offer.characters.map(function (deleted) {
+          return { deleted: deleted, label: deleted.name + ", " + Alaxar.BREEDS[deleted.breed] + " niveau " + deleted.level + " ("
+            + server.name + ")" };
+        });
+      },
+      about: function (choice) {
+        var until = new Date(choice.deleted.until).toLocaleDateString("fr-FR");
+        return (choice.deleted.nameTaken ? "Un autre personnage a pris son nom : choisis-en un nouveau. " : "")
+          + "Il revient avec son niveau, ses objets et ses métiers, sans sa guilde ni son mariage. Tu peux le reprendre jusqu'au "
+          + until + ".";
+      },
+      fields: function () { return [textField("Nouveau nom (vide pour garder le sien)", "newName", 20, true)]; },
+      order: function (choice, form) { return ["", { id: choice.deleted.id, newName: form.elements.newName.value.trim() }]; },
+      done: function (choice, body) { return "C'est fait ! " + (body.newName || choice.deleted.name) + " est de retour."; },
+    },
   };
 
-  function textField(label, name, maxLength) {
-    return el("label", {}, [label + " ", el("input", { name: name, required: true, maxLength: maxLength, autocomplete: "off" })]);
+  function textField(label, name, maxLength, optional) {
+    return el("label", {}, [label + " ", el("input", { name: name, required: !optional, maxLength: maxLength,
+      autocomplete: "off" })]);
   }
 
   /** @returns ce que vend chaque serveur : [{ path, price, choices }] */

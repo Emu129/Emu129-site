@@ -17,7 +17,7 @@ export const SERVICES = [
   { id: "service/guild", title: "Changement de nom de guilde", detail: "Un nouveau nom pour ta guilde", icon: ICONS.guild },
   { title: "Transfert de compte", detail: "Ton personnage passe sur un autre compte", icon: ICONS.account },
   { id: "service/slot", title: "Emplacement de personnage", detail: "Un personnage de plus sur ton compte", icon: ICONS.slot },
-  { title: "Restauration de personnage", detail: "Retrouve un personnage supprimé", icon: ICONS.restore },
+  { id: "service/restore", title: "Restauration de personnage", detail: "Retrouve un personnage supprimé", icon: ICONS.restore },
 ];
 
 function shelf(offers, className) {

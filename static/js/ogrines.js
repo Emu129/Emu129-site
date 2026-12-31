@@ -17,6 +17,7 @@
     invalid_name: "Ce nom n'est pas permis : 2 à 20 lettres sans accent, un tiret au plus. Rien n'a été débité.",
     name_taken: "Ce nom est déjà pris. Rien n'a été débité.",
     invalid_breed: "Choisis une autre classe que la sienne.",
+    account_full: "Tu n'as plus d'emplacement de personnage libre sur ce serveur.",
     not_guild_leader: "Ce personnage ne mène plus la guilde.",
     no_more_slots: "Tu as déjà acheté tous les emplacements en vente sur ce serveur.",
     already_spun: "Tu as déjà joué ton tour du jour.",

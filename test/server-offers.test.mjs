@@ -72,3 +72,22 @@ test("without a guild to lead, the shop says so", async () => {
   card(document, "guild").querySelector("button").click();
   assert.match(panel(document).textContent, /Aucun de tes personnages ne mène une guilde/);
 });
+
+test("a deleted character comes back, under a new name if its own is taken", async () => {
+  const deleted = { id: 12, name: "Bob", breed: 8, level: 80, until: "2027-01-30T12:00:00Z", nameTaken: true };
+  const { window, document, bodies } = await open(shop({
+    [`${ERATZ}/characters/deleted`]: { price: 500, characters: [deleted, { ...deleted, id: 9, name: "Zoe", nameTaken: false }] } }));
+  card(document, "restore").querySelector("button").click();
+  assert.match(panel(document).querySelector("option").textContent, /Bob, Iop niveau 80 \(Eratz\)/);
+  assert.match(panel(document).textContent, /a pris son nom.*30\/01\/2027/);
+  panel(document).querySelector("[name=newName]").value = "Carole";
+  await submit(window, document);
+  assert.match(message(document), /Carole est de retour/);
+
+  card(document, "restore").querySelector("button").click();
+  choose(window, document, 1);
+  assert.doesNotMatch(panel(document).textContent, /a pris son nom/);
+  await submit(window, document);
+  assert.deepEqual(bodies, [{ id: 12, newName: "Carole" }, { id: 9, newName: "" }]);
+  assert.match(message(document), /Zoe est de retour/);
+});
