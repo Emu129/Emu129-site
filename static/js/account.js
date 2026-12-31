@@ -45,6 +45,7 @@
     bots_invalid_trade: "Les achats par jour vont de 0 à 5 000.",
     bots_invalid_frequency: "Les messages par heure vont de 0 à 600.",
     bots_invalid_phrase: "Une phrase fait 200 caractères au plus, sans lien ni chevrons, et il y en a 200 au plus par sujet.",
+    bots_invalid_watch: "Le journal garde de 20 à 1 000 actions par bot, et les bots ouvrent de 0 à 50 tickets par jour.",
     bots_invalid_levels: "Les niveaux vont de 1 à 200, le plus bas d'abord.",
     bots_no_zone: "Donne un poids à au moins une zone.",
     bots_no_activity: "Donne un poids à au moins une activité.",

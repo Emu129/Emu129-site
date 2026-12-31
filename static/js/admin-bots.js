@@ -66,6 +66,9 @@
     var formBox = el("div", { "data-bots-settings": true });
     root.appendChild(statusBox);
     root.appendChild(formBox);
+    var watchBox = el("div", {});
+    root.insertBefore(watchBox, formBox);
+    var watch = AlaxarBotWatch.setUp(watchBox, tools);
 
     function send(path, body, success) {
       return tools.gameApi("POST", "/admin/bots" + path, body).then(function (result) {
@@ -90,6 +93,12 @@
       return tools.confirmButton("Repartir de zéro", "Oublier tous les bots ?", function () {
         send("/renew", undefined, "Les anciens bots sont oubliés, avec ce qu'ils possédaient : de nouveaux arrivent.");
       });
+    }
+
+    function journalButton(name) {
+      var element = el("button", { type: "button", className: "button button-small button-secondary", text: "Voir" });
+      element.addEventListener("click", function () { watch.showJournal(name); });
+      return element;
     }
 
     function shares(title, list) {
@@ -122,10 +131,11 @@
       var details = el("details", { className: "admin-guild" }, [
         el("summary", { text: "Les bots en jeu" }),
         el("div", { className: "table-scroll" }, [
-          Alaxar.table("bots-list", ["Nom", "Classe", "Niveau", "Zone", "Position", "Activité"],
+          Alaxar.table("bots-list", ["Nom", "Classe", "Niveau", "Zone", "Position", "Activité"]
+            .concat(state.settings.watching ? ["Journal"] : []),
             status.bots.map(function (bot) {
               return [bot.name, Alaxar.BREEDS[bot.breed] || "?", bot.level, bot.zone, bot.x + "," + bot.y,
-                bot.fighting ? "En combat" : bot.activity];
+                bot.fighting ? "En combat" : bot.activity].concat(state.settings.watching ? [journalButton(bot.name)] : []);
             }))])]);
       details.open = wasOpen;
       statusBox.appendChild(details);
@@ -191,6 +201,14 @@
         group("Classes", null, Alaxar.BREEDS.map(function (name, id) {
           return id ? checkbox(name, "breed", id, settings.breeds.indexOf(id) >= 0) : null;
         }), "bots-checks"),
+        // Un serveur plus ancien ne les surveille pas.
+        options.maxJournal ? group("Chercher les bugs", "Surveiller tient le journal de chaque bot en jeu et relève ce qui cloche : bot "
+          + "coincé, combat figé, sort sans effet, PNJ muet, erreur du serveur. Signaler ouvre en plus un ticket Jira pour chaque "
+          + "nouvelle anomalie." + (options.canReport ? "" : " Ce serveur n'a pas encore de jeton Jira : rien ne partira."), [
+          checkbox("Surveiller", "watching", "1", settings.watching),
+          numberField("Actions gardées par bot", "journalSize", options.minJournal, options.maxJournal, settings.journalSize),
+          checkbox("Signaler dans Jira", "reporting", "1", settings.reporting),
+          numberField("Tickets par jour, au plus", "dailyReports", 0, options.maxDailyReports, settings.dailyReports)]) : null,
         checkbox("Les compter parmi les joueurs en ligne du site", "countedOnline", "1", settings.countedOnline),
         el("button", { className: "button", type: "submit", text: "Enregistrer les réglages" })]);
       form.addEventListener("submit", function (event) {
@@ -227,6 +245,12 @@
         }),
         countedOnline: form.elements.countedOnline.checked,
       };
+      if (state.options.maxJournal) {
+        chosen.watching = form.elements.watching.checked;
+        chosen.journalSize = read("journalSize");
+        chosen.reporting = form.elements.reporting.checked;
+        chosen.dailyReports = read("dailyReports");
+      }
       if (state.options.stalls) chosen.stalls = form.elements.stalls.value;
       if (state.options.topics) {
         chosen.messagesPerHour = read("messagesPerHour");
@@ -253,6 +277,7 @@
       state = null;
       Alaxar.clear(statusBox);
       Alaxar.clear(formBox);
+      watch.clear();
       return tools.gameApi("GET", "/admin/bots").then(function (result) {
         if (asked !== generation) return;
         if (!result.ok) {
@@ -263,6 +288,8 @@
         state = result.data;
         renderStatus();
         renderForm();
+        // Un serveur plus ancien n'a pas cette liste.
+        if (state.options.maxJournal) watch.load();
       });
     }
 

@@ -90,7 +90,7 @@ test("a game master gives and withdraws ogrines, and sees who did it", async () 
       { at: "2026-12-31T10:00:00Z", amount: 800, reason: "ADMINISTRATION", detail: "Concours", author: "admin" },
       { at: "2026-12-30T10:00:00Z", amount: -300, reason: "VIP", detail: "1 semaine", author: "" }] } };
   const { document, bodies } = await open({ url: "/admin/", html: adminPage(), answers,
-    scripts: ["common.js", "session.js", "ogrines.js", "admin-ogrines.js", "admin-bots.js", "account.js"] });
+    scripts: ["common.js", "session.js", "ogrines.js", "admin-ogrines.js", "admin-bot-watch.js", "admin-bots.js", "account.js"] });
   press(document.querySelector("[data-accounts]"), "Ogrines");
   await settle();
   const panel = document.querySelector("[data-account-ogrines]");
