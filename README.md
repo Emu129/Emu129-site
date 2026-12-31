@@ -112,6 +112,9 @@ construite ; `static/js/ogrines.js` lit ensuite les offres et leurs prix sur le 
 Un serveur sans ogrines laisse donc la boutique fermée, et une offre qu'il ne vend pas reste « Non dispo ». Un achat demande une
 confirmation sur la carte. « Abonne-toi », au choix du serveur ou du personnage dans le jeu, ouvre cette page.
 
+**Services** (`static/js/services.js`) : nom, sexe, couleurs et pack Nouvelle vie. Chaque serveur de jeu donne ses prix et les
+personnages du compte (`/api/servers/{id}/account/characters/services`) ; un formulaire choisit le personnage et paie.
+
 **Ogrines** : la monnaie du compte, commune à tous les serveurs de jeu. « Mon compte » montre le solde, la fin de l'abonnement
 et l'historique (`/api/account/ogrines`). `static/img/ogrine.svg` est un dessin original.
 

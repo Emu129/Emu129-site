@@ -2,7 +2,7 @@
 // connaît pas ces adresses : la boutique reste alors fermée et le reste caché.
 (function () {
   var el = Alaxar.el;
-  var REASONS = { VIP: "Abonnement VIP", ADMINISTRATION: "Administration", WHEEL: "Roue" };
+  var REASONS = { VIP: "Abonnement VIP", ADMINISTRATION: "Administration", WHEEL: "Roue", CHARACTER_SERVICE: "Service" };
   var ERRORS = {
     not_enough_ogrines: "Il te manque des ogrines pour cet achat. Rien n'a été débité.",
     not_for_sale: "Cette offre n'est plus en vente.",
@@ -12,6 +12,10 @@
     invalid_motive: "Donne un motif, de 100 caractères au plus.",
     account_not_found: "Ce compte n'existe plus.",
     forbidden: "Cette action est réservée aux maîtres du jeu.",
+    character_in_game: "Ce personnage est en jeu : déconnecte-le, puis recommence. Rien n'a été débité.",
+    character_not_found: "Ce personnage n'existe plus.",
+    invalid_name: "Ce nom n'est pas permis : 2 à 20 lettres sans accent, un tiret au plus. Rien n'a été débité.",
+    name_taken: "Ce nom est déjà pris. Rien n'a été débité.",
     already_spun: "Tu as déjà joué ton tour du jour.",
     not_logged_in: "Ta session a expiré : reconnecte-toi dans « Mon compte ».",
   };
@@ -110,6 +114,13 @@
     fill(wallet, account ? ["Tu as ", amount(account.balance), ". " + vipText(account.vip)]
       : [el("a", { href: "/account/", text: "Connecte-toi" }), " pour voir ton solde et acheter."]);
   }
+
+  /** Après un achat : le message, et le nouveau solde. */
+  window.AlaxarOgrines.shopMessage = function (text) {
+    say(text, false);
+    refreshWallet();
+    if (messageBox.scrollIntoView) messageBox.scrollIntoView({ block: "center" });
+  };
 
   function refreshWallet() {
     return api("GET", "/account/ogrines").then(function (account) { showWallet(account.error ? null : account); });

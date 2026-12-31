@@ -1,5 +1,5 @@
-// Page « Boutique » : l'abonnement VIP et les services. Tout y est « Non dispo » jusqu'à ce que static/js/ogrines.js lise les
-// prix sur le serveur (/api/shop) : une offre que le serveur ne vend pas le reste.
+// Page « Boutique » : l'abonnement VIP et les services. Tout y est « Non dispo » jusqu'à ce que static/js/ogrines.js et
+// services.js lisent les prix sur le serveur : une offre que le serveur ne vend pas le reste.
 import { panel, shopTabs } from "./layout.mjs";
 import { ICONS, crown } from "./shop-icons.mjs";
 
@@ -9,10 +9,10 @@ export const SUBSCRIPTIONS = [["week", "1 semaine"], ["month", "1 mois"], ["quar
 
 /** Les services de la boutique de Dofus qui ont un sens en 1.29 : ni visage, ni alliance, ni transfert (il n'y a qu'un serveur). */
 export const SERVICES = [
-  { title: "Changement de nom", detail: "Un nouveau nom pour ton personnage", icon: ICONS.name },
-  { title: "Changement de sexe", detail: "Ton personnage passe d'un sexe à l'autre", icon: ICONS.gender },
-  { title: "Changement de couleurs", detail: "Les trois couleurs de ton personnage", icon: ICONS.colors },
-  { title: "Pack Nouvelle vie", detail: "Nom, sexe et couleurs d'un seul coup", icon: ICONS.newLife },
+  { id: "service/name", title: "Changement de nom", detail: "Un nouveau nom pour ton personnage", icon: ICONS.name },
+  { id: "service/gender", title: "Changement de sexe", detail: "Ton personnage passe d'un sexe à l'autre", icon: ICONS.gender },
+  { id: "service/colors", title: "Changement de couleurs", detail: "Les trois couleurs de ton personnage", icon: ICONS.colors },
+  { id: "service/new-life", title: "Pack Nouvelle vie", detail: "Nom, sexe et couleurs d'un seul coup", icon: ICONS.newLife },
   { title: "Changement de classe", detail: "Le même personnage dans une autre classe", icon: ICONS.breed },
   { title: "Changement de nom de guilde", detail: "Un nouveau nom pour ta guilde", icon: ICONS.guild },
   { title: "Transfert de compte", detail: "Ton personnage passe sur un autre compte", icon: ICONS.account },
@@ -52,6 +52,7 @@ export function shopPage() {
 </ul>
 ${shelf(SUBSCRIPTIONS, "shop-subscriptions")}
 <h2 id="services">Services</h2>
+<section class="service-panel" data-service-form hidden></section>
 ${shelf(SERVICES, "shop-services")}
 </div>`,
   });

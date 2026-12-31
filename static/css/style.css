@@ -389,6 +389,17 @@ blockquote { margin: 10px 0; padding: 8px 12px; border-left: 4px solid var(--gre
 .ogrine-gain { color: var(--green-dark); }
 .ogrine-spent { color: #8a1d0e; }
 
+.service-panel { margin: 14px 0; padding: 4px 16px 12px; border: 2px solid var(--wood-light); border-radius: 10px; background: var(--parchment); }
+.service-form { max-width: 460px; }
+.service-form select { padding: 7px 8px; border: 2px solid var(--wood-light); border-radius: 6px; background: #fffaf0; color: var(--ink); font: inherit; }
+.service-colors { display: grid; gap: 8px; }
+.service-color { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; }
+.service-color label { display: flex; align-items: center; gap: 8px; }
+.service-color input[type="color"] { width: 56px; height: 34px; padding: 2px; cursor: pointer; }
+.service-default { font-weight: normal; }
+.service-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.service-buttons .ogrines { vertical-align: middle; }
+
 /* ---------- Roue ---------- */
 .wheel-game { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
 .wheel-frame { position: relative; flex: 1 1 280px; max-width: 420px; margin: 14px auto 0; }
