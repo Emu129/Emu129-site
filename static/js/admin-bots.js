@@ -274,11 +274,13 @@
               return phrasesField(topic, settings.phrases[topic.id]);
             }))], "bots-talk") : null,
         group("Qui ils sont", null, [numberField("Niveau le plus bas", "minLevel", 1, 200, settings.minLevel),
-          numberField("Niveau le plus haut", "maxLevel", 1, 200, settings.maxLevel)]),
+          numberField(options.maxExperience ? "Niveau où ils cessent de monter" : "Niveau le plus haut", "maxLevel", 1, 200,
+            settings.maxLevel)]),
+        options.maxExperience ? el("p", { className: "small", role: "status", "data-bots-stuck": "" }) : null,
         // Un serveur plus ancien les crée à leur niveau définitif.
         options.maxExperience ? group("Leur progression", "Les nouveaux bots débutent au niveau le plus bas et montent en se "
           + "battant, chacun à son rythme ; décoché, ils arrivent à un niveau au hasard. La vitesse se compare à celle d'un joueur : "
-          + "100 pour la même expérience, 50 pour la moitié. Au niveau le plus haut, ils cessent de monter. Les bots déjà connus "
+          + "100 pour la même expérience, 50 pour la moitié. Les bots déjà connus "
           + "gardent leur niveau.", [
           checkbox("Débuter au niveau le plus bas", "fromStart", "1", settings.fromStart),
           numberField("Vitesse d'expérience, en %", "experiencePercent", options.minExperience, options.maxExperience,
@@ -304,8 +306,20 @@
           submit.disabled = false;
         });
       });
+      form.addEventListener("input", function () { warnIfStuck(form); });
+      warnIfStuck(form);
       Alaxar.clear(formBox);
       formBox.appendChild(form);
+    }
+
+    /** Un plafond égal au niveau de départ leur interdit toute expérience (EMU129-452). */
+    function warnIfStuck(form) {
+      var warning = form.querySelector("[data-bots-stuck]");
+      if (!warning) return;
+      var ceiling = Number(form.elements.maxLevel.value);
+      warning.hidden = ceiling > Number(form.elements.minLevel.value);
+      warning.textContent = warning.hidden ? "" : "Attention : avec ces niveaux, les bots ne gagnent aucune expérience. "
+        + "Pour qu'ils progressent, choisis un niveau d'arrêt plus haut, 200 par exemple.";
     }
 
     function values(form) {
