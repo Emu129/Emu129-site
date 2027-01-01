@@ -199,6 +199,10 @@
           + "pendant une demi-heure, ou jusqu'à « partez ». Invités dans son groupe, ils le suivent aussi en donjon. "
           + "À 0, ils n'écoutent personne.",
           [numberField("Bots par joueur", "followers", 0, options.maxFollowers, settings.followers)]),
+        // Seul un serveur de saison a une tour.
+        options.tower ? group(options.tower, "La part des bots qui montent à la tour, en %. Ils y livrent les combats des étages que "
+          + "les joueurs ont ouverts, à trois ou aux côtés d'un joueur, et ne cherchent jamais les clés. 0 : aucun.",
+          [numberField("Bots à la tour", "towerPercent", 0, 100, settings.towerPercent)]) : null,
         group("Hôtel de vente", "Les bots vendent leur butin et achètent de quoi s'équiper et manger, avec les kamas qu'ils "
           + "ont gagnés. Le nombre d'achats vaut pour tous les bots, par jour.", [
           checkbox("Vendre", "selling", "1", settings.selling), checkbox("Acheter", "buying", "1", settings.buying),
@@ -223,10 +227,15 @@
         options.maxExperience ? group("Leur progression", "Les nouveaux bots débutent au niveau le plus bas et montent en se "
           + "battant, chacun à son rythme ; décoché, ils arrivent à un niveau au hasard. La vitesse se compare à celle d'un joueur : "
           + "100 pour la même expérience, 50 pour la moitié. Les bots déjà connus "
-          + "gardent leur niveau.", [
+          + "gardent leur niveau." + (settings.geared === undefined ? "" : " Sans équipement donné, ils arrivent sans rien et portent ce "
+          + "qu'ils gagnent en combat, fabriquent ou achètent."), [
           checkbox("Débuter au niveau le plus bas", "fromStart", "1", settings.fromStart),
           numberField("Vitesse d'expérience, en %", "experiencePercent", options.minExperience, options.maxExperience,
-            settings.experiencePercent)]) : null,
+            settings.experiencePercent),
+          // Un serveur plus ancien leur donne toujours un équipement.
+          settings.geared === undefined ? null : checkbox("Leur donner un équipement de leur niveau", "geared", "1",
+            settings.geared),
+        ].filter(Boolean)) : null,
         group("Classes", null, Alaxar.BREEDS.map(function (name, id) {
           return id ? checkbox(name, "breed", id, settings.breeds.indexOf(id) >= 0) : null;
         }), "bots-checks"),
@@ -296,6 +305,8 @@
         chosen.fromStart = form.elements.fromStart.checked;
         chosen.experiencePercent = read("experiencePercent");
       }
+      if (form.elements.geared) chosen.geared = form.elements.geared.checked;
+      if (form.elements.towerPercent) chosen.towerPercent = read("towerPercent");
       if (form.elements.groupPercent) chosen.groupPercent = read("groupPercent");
       if (form.elements.followers) chosen.followers = read("followers");
       if (state.options.stalls) chosen.stalls = form.elements.stalls.value;
