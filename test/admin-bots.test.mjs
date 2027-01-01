@@ -220,6 +220,47 @@ test("where new bots start and how fast they learn can be chosen", async () => {
   assert.deepEqual({ fromStart, experiencePercent }, { fromStart: false, experiencePercent: 40 });
 });
 
+test("a ceiling that keeps bots from learning is pointed out at once", async () => {
+  const known = overview({ fromStart: true, experiencePercent: 100, minLevel: 1, maxLevel: 1 });
+  Object.assign(known.options, { minExperience: 1, maxExperience: 1000 });
+  const { bots, window } = await visit({ "/api/admin/bots": known });
+  const form = bots.querySelector("form");
+  const warning = bots.querySelector("[data-bots-stuck]");
+  assert.match(form.elements.maxLevel.closest("label").textContent, /cessent de monter/);
+  assert.equal(warning.hidden, false);
+  assert.match(warning.textContent, /aucune expérience/);
+  form.elements.maxLevel.value = "200";
+  form.elements.maxLevel.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.equal(warning.hidden, true);
+});
+
+test("bots may be given gear and sent to the tower of the season", async () => {
+  const known = overview({ fromStart: true, experiencePercent: 100, geared: false, towerPercent: 25 });
+  Object.assign(known.options, { minExperience: 1, maxExperience: 1000, tower: "Tour des défis" });
+  const { bots, window, sent } = await visit({ "/api/admin/bots": known });
+  const form = bots.querySelector("form");
+  assert.match(bots.textContent, /ils arrivent sans rien/);
+  assert.match(bots.textContent, /Tour des défis/);
+  assert.equal(form.elements.geared.checked, false);
+  form.elements.geared.checked = true;
+  form.elements.towerPercent.value = "40";
+  form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await settle();
+  assert.equal(sent[0][1].geared, true);
+  assert.equal(sent[0][1].towerPercent, 40);
+});
+
+test("a server without a tower does not offer it", async () => {
+  const known = overview({ geared: false, towerPercent: 25 });
+  known.options.tower = "";
+  const { bots, window, sent } = await visit({ "/api/admin/bots": known });
+  const form = bots.querySelector("form");
+  assert.equal(form.elements.towerPercent, undefined);
+  form.dispatchEvent(new window.Event("submit", { cancelable: true }));
+  await settle();
+  assert.equal("towerPercent" in sent[0][1], false);
+});
+
 test("an older game server shows nothing about their progress", async () => {
   const { bots } = await visit({ "/api/admin/bots": overview() });
   assert.equal(bots.querySelector("form").elements.fromStart, undefined);

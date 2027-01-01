@@ -3,6 +3,19 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.6.4 - 1er janvier 2027
+
+- Les bots arrivent sans équipement et portent ce qu'ils gagnent.
+- Sur le serveur de saison, ils apprennent les sorts qu'ils trouvent et montent à la Tour des défis, seulement aux étages
+  ouverts par les joueurs.
+- Des bots peuvent vivre dans onze nouvelles zones.
+- Ils respectent la plupart des challenges de combat.
+- Un monstre tué pendant son tour par un piège ou un poison ne disparaît plus d'un coup : on voit les dégâts et sa mort.
+- Chaque piège montre une mine en son centre.
+- Les sorts, pièges et glyphes de zone touchent d'abord les combattants les plus proches du point visé.
+- Un combat ne reste plus bloqué quand les derniers combattants des deux camps tombent ensemble : le camp tombé le premier
+  a perdu.
+
 ## 1.6.3 - 31 décembre 2026
 
 - Les nouveaux bots débutent au niveau 1 et progressent, chacun à son rythme.
