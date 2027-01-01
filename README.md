@@ -104,6 +104,8 @@ fichiers du jeu et le site relaie `/images/` vers elle. L'API dit laquelle montr
 **`/ladder/`** : classements des personnages (avec un choix de classe), des guildes, des métiers et des succès, lus par
 `static/js/ladder.js` sur l'API publique du serveur (`/api/ladder/`). Le serveur en retire les
 comptes bannis (et les maîtres du jeu avec `emu.community.show-game-masters: false`), et n'y donne jamais un nom de compte.
+L'interrupteur « Afficher les bots » (`?bots=true`, éteint par défaut) classe aussi les bots parmi les personnages et les
+métiers ; il n'apparaît que si le serveur répond `hasBots`.
 
 ## Boutique
 

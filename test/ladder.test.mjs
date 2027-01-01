@@ -44,6 +44,54 @@ test("each tab has its ranking, and jobs open on the most practised one", async 
   assert.match(text(document), /Personne pour l'instant/);
 });
 
+test("bots join the ranking when the visitor asks for them", async () => {
+  const withBots = (results) => ({ ...list(results), hasBots: true });
+  const player = { rank: 1, character: who("Grande"), experience: 5 };
+  const { document, window, requests } = await open({ ...page, url: "/ladder/?page=2", answers: {
+    "/api/ladder/characters?breed=0&page=2": withBots([player]),
+    "/api/ladder/characters?breed=0&page=1": withBots([player]),
+    "/api/ladder/characters?breed=0&page=1&bots=true":
+      withBots([{ rank: 1, character: { ...who("Automate"), profile: false }, experience: 9 }, { ...player, rank: 2 }]),
+    "/api/ladder/jobs": [{ id: 24, name: "Mineur", practitioners: 1 }],
+    "/api/ladder/jobs?bots=true": [{ id: 24, name: "Mineur", practitioners: 6 }],
+    "/api/ladder/jobs/24?page=1": withBots([]),
+    "/api/ladder/jobs/24?page=1&bots=true": withBots([{ rank: 1, character: who("Automate"), level: 9, experience: 9 }]),
+    "/api/ladder/guilds?page=1": { ...list([]), hasBots: false },
+  } });
+  const toggle = () => document.querySelector("[role=switch]");
+  assert.equal(toggle().checked, false);
+  assert.equal(toggle().parentNode.hidden, false);
+  assert.doesNotMatch(text(document), /Automate/);
+
+  toggle().click();
+  await settle();
+  assert.equal(requests.at(-1), "/api/ladder/characters?breed=0&page=1&bots=true");
+  assert.equal(window.location.search, "?bots=true");
+  assert.match(text(document), /1Automate.*2Grande/s);
+
+  document.querySelector("[data-view=jobs]").click();
+  await settle();
+  assert.match(text(document), /Mineur \(6\).*Automate/s);
+  toggle().click();
+  await settle();
+  assert.match(text(document), /Mineur \(1\)/);
+  assert.equal(document.activeElement, toggle());
+  assert.equal(window.location.search, "?view=jobs&job=24");
+
+  document.querySelector("[data-view=guilds]").click();
+  await settle();
+  assert.equal(toggle(), null);
+});
+
+test("the address keeps the bots, and a server without them has no toggle", async () => {
+  const { document, requests } = await open({ ...page, url: "/ladder/?bots=true", answers: {
+    "/api/ladder/characters?breed=0&page=1&bots=true": list([{ rank: 1, character: who("Grande"), experience: 5 }]),
+  } });
+  assert.equal(requests.at(-1), "/api/ladder/characters?breed=0&page=1&bots=true");
+  assert.match(text(document), /Grande/);
+  assert.equal(document.querySelector("[role=switch]").parentNode.hidden, true);
+});
+
 test("a stopped or older game server is said, without an error", async () => {
   const stopped = await open({ ...page, url: "/ladder/", answers: { "/api/ladder/characters?breed=0&page=1": null } });
   assert.match(text(stopped.document), /ne répond pas/);

@@ -3,6 +3,26 @@ title: Changelog
 ---
 Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente en premier.
 
+## 1.6.5 - 1er janvier 2027
+
+- Trente-huit salles de donjon, d'Incarnam au Chêne Mou, retrouvent leurs groupes de monstres au complet.
+- En combat, plus personne ne commence sur une case coupée de l'autre camp par des obstacles, sauf sur les rares cartes où
+  aucun passage ne relie les deux camps.
+- Le Mot Stimulant de Parchomancie, Dévouement et d'autres sorts de soutien n'aident plus les adversaires.
+- Le Mot Stimulant de Parchomancie donne le même nombre de PA à tous ceux qu'il touche.
+- Mot de Prévention et les autres armures réduisent aussi les dommages calculés sur la vie du lanceur, comme ceux de Mot
+  Stimulant ou de Punition.
+- Pendant la préparation d'un combat, exclure un joueur fait sortir ce joueur, et non plus celui qui l'exclut. Un bot exclu ne
+  revient pas dans le combat.
+- En Parchomancie, Aiguille, Sablier de Xélor et Horloge rendent leur PA au lanceur.
+- Cendrito prend l'apparence d'un petit chacha gris.
+- Pack graphique Classique : Lazarus est de nouveau visible à Incarnam, et quatorze autres dessins ne s'arrêtent plus sur
+  une mauvaise image.
+- Les capes et la coiffe polykromes gardent les couleurs du personnage de tous les côtés.
+- L'Epaulette de Bwork et trois autres ressources retrouvent leur icône et ne passent plus pour des objets vivants.
+- Dans le livre de sorts de Parchomancie, le cadre de sélection entoure toute l'icône.
+- Site : un interrupteur « Afficher les bots » dans le ladder classe aussi les bots, parmi les personnages et les métiers.
+
 ## 1.6.4 - 1er janvier 2027
 
 - Les bots arrivent sans équipement et portent ce qu'ils gagnent.
