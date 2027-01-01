@@ -13,6 +13,30 @@
     ["Le soir seulement", function (hour) { return hour >= 18 && hour < 24 ? 100 : 0; }],
   ];
 
+  // Les colonnes de la liste : leur titre, ce qu'elles affichent, et de quoi les trier si ce n'est pas ce texte.
+  var COLUMNS = [
+    { title: "Nom", show: function (bot) { return bot.name; } },
+    { title: "Classe", show: function (bot) { return Alaxar.BREEDS[bot.breed] || "?"; } },
+    { title: "Niveau", show: function (bot) { return bot.level; }, compare: function (a, b) { return a.level - b.level; } },
+    { title: "Zone", show: function (bot) { return bot.zone; } },
+    { title: "Position", show: function (bot) { return bot.x + "," + bot.y; },
+      compare: function (a, b) { return a.x - b.x || a.y - b.y; } },
+    { title: "Activité", show: function (bot) { return bot.fighting ? "En combat" : bot.activity; } },
+  ];
+  var PACE = { title: "Rythme", show: function (bot) { return bot.pace; } };
+
+  function compareTexts(a, b) {
+    return String(a).localeCompare(String(b), "fr");
+  }
+
+  /** Les bots dans l'ordre d'une colonne ; à égalité, toujours par nom. */
+  function sorted(bots, column, descending) {
+    return bots.slice().sort(function (a, b) {
+      var order = column.compare ? column.compare(a, b) : compareTexts(column.show(a), column.show(b));
+      return (descending ? -order : order) || compareTexts(a.name, b.name);
+    });
+  }
+
   function numberField(label, name, min, max, value) {
     return el("label", {}, [label, el("input", { type: "number", name: name, min: min, max: max, value: String(value),
       required: true })]);
@@ -62,6 +86,8 @@
     var state = null;
     // Change à chaque lecture complète : la réponse tardive d'un autre serveur est ignorée.
     var generation = 0;
+    // Le tri choisi survit à la relecture de la liste, toutes les dix secondes.
+    var sort = { title: COLUMNS[0].title, descending: false };
     var statusBox = el("div", { "data-bots-status": true });
     var formBox = el("div", { "data-bots-settings": true });
     root.appendChild(statusBox);
@@ -108,10 +134,46 @@
         }))]);
     }
 
+    /** La liste des bots ; cliquer sur le titre d'une colonne la trie, cliquer encore inverse l'ordre. */
+    function botList(bots, paced, watching) {
+      var columns = paced ? COLUMNS.concat([PACE]) : COLUMNS;
+      var titles = columns.map(function (column) { return column.title; });
+      var table = Alaxar.table("bots-list", titles.concat(watching ? ["Journal"] : []), bots.map(function (bot) {
+        return columns.map(function (column) { return column.show(bot); }).concat(watching ? [journalButton(bot.name)] : []);
+      }));
+      var body = table.querySelector("tbody");
+      var rows = Array.prototype.slice.call(body.children);
+      var headers = Array.prototype.slice.call(table.querySelectorAll("th"), 0, columns.length);
+
+      function applySort() {
+        // Un autre serveur peut ne pas avoir la colonne choisie.
+        var index = Math.max(0, titles.indexOf(sort.title));
+        headers.forEach(function (header, position) {
+          if (position === index) header.setAttribute("aria-sort", sort.descending ? "descending" : "ascending");
+          else header.removeAttribute("aria-sort");
+        });
+        // Les lignes sont déplacées, pas refaites : le tableau garde son défilement.
+        sorted(bots, columns[index], sort.descending).forEach(function (bot) { body.appendChild(rows[bots.indexOf(bot)]); });
+      }
+
+      headers.forEach(function (header, index) {
+        var button = el("button", { type: "button", className: "sort-button", "data-sort": titles[index], text: titles[index] });
+        button.addEventListener("click", function () {
+          sort = { title: titles[index], descending: header.getAttribute("aria-sort") === "ascending" };
+          applySort();
+        });
+        Alaxar.clear(header);
+        header.appendChild(button);
+      });
+      applySort();
+      return table;
+    }
+
     function renderStatus() {
       var status = state.status;
       var opened = statusBox.querySelector("details");
       var wasOpen = !!opened && opened.open;
+      var focused = statusBox.contains(document.activeElement) && document.activeElement.getAttribute("data-sort");
       Alaxar.clear(statusBox);
       statusBox.appendChild(el("div", { className: "bots-summary" }, [
         el("p", {}, [
@@ -137,15 +199,11 @@
       var details = el("details", { className: "admin-guild" }, [
         el("summary", { text: "Les bots en jeu" }),
         el("div", { className: "table-scroll" }, [
-          Alaxar.table("bots-list", ["Nom", "Classe", "Niveau", "Zone", "Position", "Activité"].concat(paced ? ["Rythme"] : [])
-            .concat(state.settings.watching ? ["Journal"] : []),
-            status.bots.map(function (bot) {
-              return [bot.name, Alaxar.BREEDS[bot.breed] || "?", bot.level, bot.zone, bot.x + "," + bot.y,
-                bot.fighting ? "En combat" : bot.activity].concat(paced ? [bot.pace] : [])
-                .concat(state.settings.watching ? [journalButton(bot.name)] : []);
-            }))])]);
+          botList(status.bots, paced, state.settings.watching)])]);
       details.open = wasOpen;
       statusBox.appendChild(details);
+      var button = focused && details.querySelector('[data-sort="' + focused + '"]');
+      if (button) button.focus({ preventScroll: true });
     }
 
     function renderForm() {

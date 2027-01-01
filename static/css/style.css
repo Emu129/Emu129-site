@@ -569,6 +569,12 @@ select.level-input { width: auto; max-width: 150px; }
 .encyclopedia-bonuses { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 12px; }
 .encyclopedia-bonus h3 { margin-bottom: 4px; }
 .table-scroll { overflow-x: auto; }
+.sort-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.sort-button:hover { text-decoration: underline; }
+/* La place de la flèche est gardée : les colonnes ne bougent pas quand on trie. */
+.sort-button::after { content: "▲"; margin-left: 5px; font-size: 10px; visibility: hidden; }
+[aria-sort] .sort-button::after { visibility: visible; }
+[aria-sort="descending"] .sort-button::after { content: "▼"; }
 .encyclopedia-grades th:first-child { background: var(--wood-light); }
 .encyclopedia-grades tbody th { width: 1%; padding: 5px 8px; white-space: nowrap; }
 .encyclopedia-grades td { text-align: center; }
