@@ -45,6 +45,48 @@ test("the page tells how many bots play, where and what they do", async () => {
   assert.equal(bots.querySelector("[data-bots-switch]").textContent, "Tout couper");
 });
 
+test("a click on a column title sorts the bots, a second one reverses them", async () => {
+  const bot = (name, breed, level, zone, x, y, more) => ({ name, breed, level, zone, x, y, activity: "Flâner",
+    fighting: false, pace: "Régulier", ...more });
+  const known = overview({ watching: true, bots: [bot("Alyr", 5, 10, "Incarnam", 3, -14),
+    bot("Élune", 8, 9, "Astrub", -3, 2, { fighting: true }), bot("Zorn", 1, 9, "Tainéla", 3, -2, { pace: "Acharné" })] });
+  const { bots, document } = await visit({ "/api/admin/bots": known, "/api/admin/bots/anomalies": [],
+    "/api/admin/bots/switch": {} });
+  const names = () => [...bots.querySelectorAll(".bots-list tbody tr")].map((row) => row.cells[0].textContent).join(" ");
+  const click = (title) => bots.querySelector(`[data-sort="${title}"]`).click();
+  const arrows = () => [...bots.querySelectorAll(".bots-list [aria-sort]")]
+    .map((header) => `${header.textContent} ${header.getAttribute("aria-sort")}`);
+
+  assert.deepEqual(arrows(), ["Nom ascending"]);
+  for (const [title, ascending, descending] of [
+    ["Classe", "Zorn Élune Alyr", "Alyr Élune Zorn"],
+    ["Niveau", "Élune Zorn Alyr", "Alyr Élune Zorn"],
+    ["Zone", "Élune Alyr Zorn", "Zorn Alyr Élune"],
+    ["Position", "Élune Alyr Zorn", "Zorn Alyr Élune"],
+    ["Activité", "Élune Alyr Zorn", "Alyr Zorn Élune"],
+    ["Rythme", "Zorn Alyr Élune", "Alyr Élune Zorn"],
+    ["Nom", "Alyr Élune Zorn", "Zorn Élune Alyr"],
+  ]) {
+    click(title);
+    assert.equal(names(), ascending, title);
+    assert.deepEqual(arrows(), [`${title} ascending`]);
+    click(title);
+    assert.equal(names(), descending, `${title}, reversed`);
+    assert.deepEqual(arrows(), [`${title} descending`]);
+  }
+  assert.equal(bots.querySelector('[data-sort="Journal"]'), null);
+
+  // Couper les bots relit la liste : le tri choisi reste, et le clavier garde sa place.
+  click("Niveau");
+  bots.querySelector('[data-sort="Niveau"]').focus();
+  known.status.bots[0].level = 1;
+  bots.querySelector("[data-bots-switch]").click();
+  await settle();
+  assert.equal(names(), "Alyr Élune Zorn");
+  assert.deepEqual(arrows(), ["Niveau ascending"]);
+  assert.equal(document.activeElement.dataset.sort, "Niveau");
+});
+
 test("one button cuts them all", async () => {
   const answers = { "/api/admin/bots": overview(), "/api/admin/bots/switch": {} };
   const { bots, sent, message } = await visit(answers);
