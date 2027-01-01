@@ -62,12 +62,13 @@ les zaaps, les donjons, les métiers, les combats au tour par tour et l'interfac
   return `<div class="home">${welcome}\n${eventsBox()}\n${latestNews}\n${updates}</div>`;
 }
 
-/** Empreinte de la feuille de style et des scripts : change à chaque modification, pour que le navigateur les recharge. */
+/** Empreinte de la feuille de style, des scripts et des films : change à chaque modification, pour que le navigateur les recharge. */
 async function assetVersion() {
   const hash = createHash("sha256");
   hash.update(await readFile(path.join(root, "static/css/style.css")));
-  const scripts = path.join(root, "static/js");
-  for (const file of (await readdir(scripts)).sort()) hash.update(await readFile(path.join(scripts, file)));
+  for (const folder of ["static/js", "static/swf"].map((name) => path.join(root, name))) {
+    for (const file of (await readdir(folder)).sort()) hash.update(await readFile(path.join(folder, file)));
+  }
   return hash.digest("hex").slice(0, 10);
 }
 
@@ -189,7 +190,7 @@ async function build() {
   await write("shop/index.html", page({
     ...common, title: "Boutique", active: "shop",
     description: "L'abonnement VIP et les services pour ton personnage.",
-    body: shopPage(), scripts: ["/js/ogrines.js", "/js/services.js", "/js/server-offers.js"],
+    body: shopPage(), scripts: ["/js/ogrines.js", "/js/character-preview.js", "/js/color-picker.js", "/js/services.js", "/js/server-offers.js"],
   }));
 
   await write("wheel/index.html", page({

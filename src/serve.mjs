@@ -14,6 +14,7 @@ const imagesRoot = process.env.IMAGES_DIR ? path.resolve(process.env.IMAGES_DIR)
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml", ".xml": "application/xml; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp",
+  ".swf": "application/x-shockwave-flash",
 };
 
 /** Les fiches (/encyclopedia/items/42/, /characters/4007/Nom/) n'existent pas en fichier : c'est la page de la rubrique. */

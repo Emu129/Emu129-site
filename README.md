@@ -114,6 +114,10 @@ confirmation sur la carte. « Abonne-toi », au choix du serveur ou du personnag
 
 **Services** (`static/js/services.js`) : nom, sexe, couleurs et pack Nouvelle vie. Chaque serveur de jeu donne ses prix et les
 personnages du compte (`/api/servers/{id}/account/characters/services`) ; un formulaire choisit le personnage et paie.
+Les couleurs se choisissent dans `static/js/color-picker.js` (palette ou code hexa), et `static/js/character-preview.js` montre le
+personnage avec elles : Ruffle (`/ruffle/`) joue `static/swf/character-preview.swf`, qui charge les dessins du client (`/client/`), tous
+deux relayés par le site. Ce film est à nous ; après un changement de son code, `tools/character-preview/build.sh` le reconstruit. En
+local, sans client relayé, la boutique dit que l'aperçu ne peut pas s'afficher et le reste marche.
 Les autres services sont dans `static/js/server-offers.js` : chacun a sa propre adresse et dit ce qu'il propose sur chaque serveur.
 
 **Ogrines** : la monnaie du compte, commune à tous les serveurs de jeu. « Mon compte » montre le solde, la fin de l'abonnement

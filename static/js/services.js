@@ -12,7 +12,6 @@
     "new-life": { title: "Pack Nouvelle vie", renames: true, switchesGender: true, recolors: true },
     breed: { title: "Changement de classe", changesBreed: true },
   };
-  var COLOR_LABELS = ["Première couleur", "Deuxième couleur", "Troisième couleur"];
   var panel = shop.querySelector("[data-service-form]");
   var counters = [];
 
@@ -33,7 +32,7 @@
     counters.forEach(function (counter) {
       if (!counter.prices[service]) return;
       counter.characters.forEach(function (character) {
-        all.push({ character: character, path: counter.path, price: counter.prices[service],
+        all.push({ character: character, server: counter.server, path: counter.path, price: counter.prices[service],
           label: character.name + (counters.length > 1 ? " (" + counter.server.name + ")" : "") });
       });
     });
@@ -52,17 +51,10 @@
     });
   }
 
-  /** Une couleur, ou celle de la classe tant qu'on n'en choisit pas : le client les note -1. */
-  function colorField(label, rgb) {
-    var input = el("input", { type: "color", value: rgb < 0 ? "#808080" : Alaxar.color(rgb) });
-    var own = el("input", { type: "checkbox" });
-    own.checked = rgb < 0;
-    input.addEventListener("input", function () { own.checked = false; });
-    return {
-      node: el("div", { className: "service-color" }, [el("label", {}, [label + " ", input]),
-        el("label", { className: "service-default" }, [own, " celle de la classe"])]),
-      value: function () { return own.checked ? -1 : parseInt(input.value.slice(1), 16); },
-    };
+  function closeForm() {
+    panel.hidden = true;
+    // Retire aussi l'aperçu, qui tournerait encore caché
+    Alaxar.clear(panel);
   }
 
   function openForm(service) {
@@ -79,13 +71,17 @@
     var name = offer.renames && el("input", { name: "newName", required: "", minlength: "2", maxlength: "20",
       pattern: "[A-Za-z\\-]{2,20}", title: "2 à 20 lettres sans accent, et un tiret au plus", autocomplete: "off" });
     var gender = offer.switchesGender && el("p", { className: "small" });
-    var colorBox = offer.recolors && el("div", { className: "service-colors" });
-    var colors = [];
+    var preview = offer.recolors && AlaxarPreview.create();
+    // L'aperçu reste en place quand on change de personnage : retiré de la page, il repartirait de zéro
+    var colorChoice = offer.recolors && el("div", {});
+    var colorBox = offer.recolors && el("div", { className: "service-colors" }, [preview.node, colorChoice]);
+    var colors = null;
     var breed = offer.changesBreed && el("select", { name: "breed" });
     var pay = el("button", { type: "submit", className: "button" });
     var cancel = el("button", { type: "button", className: "button button-secondary", text: "Annuler" });
     var answer = el("p", { className: "account-message", role: "status", hidden: true });
-    var form = el("form", { className: "account-form service-form" }, [el("label", {}, ["Personnage ", select]),
+    var form = el("form", { className: "account-form service-form" + (offer.recolors ? " service-form-colors" : "") }, [
+      el("label", {}, ["Personnage ", select]),
       name && el("label", {}, ["Nouveau nom ", name]), gender, colorBox,
       breed && el("label", {}, ["Nouvelle classe ", breed]),
       breed && el("p", { className: "small", text: "Il garde son niveau, ses objets, ses métiers, ses quêtes et ses parchemins. Il "
@@ -104,9 +100,20 @@
         }).filter(Boolean));
       }
       if (colorBox) {
-        colors = COLOR_LABELS.map(function (label, index) { return colorField(label, choice.character.colors[index]); });
-        ogrines.fill(colorBox, colors.map(function (color) { return color.node; }));
+        var shownGender = offer.switchesGender ? 1 - choice.character.gender : choice.character.gender;
+        colors = AlaxarColors.create(choice.character.colors,
+          AlaxarPreview.breedColors(choice.character.breed, shownGender), preview.paint);
+        ogrines.fill(colorChoice, [colors.node]);
+        dress(choice, shownGender);
       }
+    }
+    /** L'aperçu porte l'équipement du profil public ; un profil masqué n'en donne pas. */
+    function dress(choice, gender) {
+      ogrines.api("GET", "/servers/" + choice.server.id + "/characters/" + encodeURIComponent(choice.character.name))
+        .then(function (profile) {
+          if (selected() !== choice) return;
+          preview.show({ breed: choice.character.breed, gender: gender, equipment: profile.equipment }, colors.values());
+        });
     }
     function refuse(text) {
       answer.textContent = text;
@@ -114,21 +121,21 @@
       answer.hidden = false;
     }
     select.addEventListener("change", follow);
-    cancel.addEventListener("click", function () { panel.hidden = true; });
+    cancel.addEventListener("click", closeForm);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var choice = selected();
       pay.disabled = true;
       answer.hidden = true;
       ogrines.api("POST", choice.path + "/" + encodeURIComponent(choice.character.name) + "/services/" + service, Object.assign({
-        newName: name ? name.value : null, colors: offer.recolors ? colors.map(function (color) { return color.value(); }) : null,
+        newName: name ? name.value : null, colors: offer.recolors ? colors.values() : null,
       }, breed ? { breed: Number(breed.value) } : {})).then(function (receipt) {
         pay.disabled = false;
         if (receipt.error) {
           refuse(ogrines.errorText(receipt));
           return;
         }
-        panel.hidden = true;
+        closeForm();
         ogrines.shopMessage("C'est fait ! " + receipt.name + " est prêt pour sa prochaine connexion.");
         return load().then(showCards);
       });

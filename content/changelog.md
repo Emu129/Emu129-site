@@ -11,6 +11,7 @@ Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente 
   renvoie.
 - On peut inviter des bots dans son groupe pour un donjon. Chacun tient un rôle, et « cherche un tank et un soin » fait
   venir les bons.
+- Boutique : le changement de couleurs montre le personnage tel qu'il sera en jeu, et chaque couleur accepte un code hexa.
 
 ## 1.6.2 - 31 décembre 2026
 
