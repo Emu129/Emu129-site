@@ -9,6 +9,10 @@ Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente 
 - En combat, plus personne ne commence sur une case coupée de l'autre camp par des obstacles, sauf sur les rares cartes où
   aucun passage ne relie les deux camps.
 - Le Mot Stimulant de Parchomancie, Dévouement et d'autres sorts de soutien n'aident plus les adversaires.
+- Le Mot Stimulant de Parchomancie donne le même nombre de PA à tous ceux qu'il touche.
+- Mot de Prévention et les autres armures réduisent aussi les dommages calculés sur la vie du lanceur, comme ceux de Mot
+  Stimulant ou de Punition.
+- Le meneur d'une équipe peut exclure un joueur pendant la préparation du combat, sans en sortir lui-même.
 - En Parchomancie, Aiguille, Sablier de Xélor et Horloge rendent leur PA au lanceur.
 - Cendrito prend l'apparence d'un petit chacha gris.
 - L'Epaulette de Bwork et trois autres ressources retrouvent leur icône et ne passent plus pour des objets vivants.
