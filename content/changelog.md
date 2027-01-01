@@ -12,9 +12,13 @@ Les nouveautés et les corrections de chaque version d'Alaxar, la plus récente 
 - Le Mot Stimulant de Parchomancie donne le même nombre de PA à tous ceux qu'il touche.
 - Mot de Prévention et les autres armures réduisent aussi les dommages calculés sur la vie du lanceur, comme ceux de Mot
   Stimulant ou de Punition.
-- Le meneur d'une équipe peut exclure un joueur pendant la préparation du combat, sans en sortir lui-même.
+- Pendant la préparation d'un combat, exclure un joueur fait sortir ce joueur, et non plus celui qui l'exclut. Un bot exclu ne
+  revient pas dans le combat.
 - En Parchomancie, Aiguille, Sablier de Xélor et Horloge rendent leur PA au lanceur.
 - Cendrito prend l'apparence d'un petit chacha gris.
+- Pack graphique Classique : Lazarus est de nouveau visible à Incarnam, et quatorze autres dessins ne s'arrêtent plus sur
+  une mauvaise image.
+- Les capes et la coiffe polykromes gardent les couleurs du personnage de tous les côtés.
 - L'Epaulette de Bwork et trois autres ressources retrouvent leur icône et ne passent plus pour des objets vivants.
 - Dans le livre de sorts de Parchomancie, le cadre de sélection entoure toute l'icône.
 - Site : un interrupteur « Afficher les bots » dans le ladder classe aussi les bots, parmi les personnages et les métiers.
