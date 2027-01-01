@@ -618,6 +618,21 @@ select.level-input { width: auto; max-width: 150px; }
 .character { display: inline-flex; flex-direction: column; }
 .character small { color: var(--ink-soft); }
 .ladder-list td:first-child, .ladder-list th:first-child { width: 1%; }
+.ladder-bots { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.ladder-bots[hidden] { display: none; }
+.ladder-bots input {
+  appearance: none;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--wood-light);
+  border-radius: 12px;
+  background: radial-gradient(circle at 10px 50%, var(--wood-light) 7px, transparent 8px) #fffaf0;
+  cursor: pointer;
+}
+.ladder-bots input:checked { background: radial-gradient(circle at 28px 50%, #fffaf0 7px, transparent 8px) var(--wood-light); }
 /* Une colonne de grille ne s'élargit pas à son contenu : un tableau trop large défile dans son cadre. */
 .content { min-width: 0; }
 
@@ -737,6 +752,8 @@ select.level-input { width: auto; max-width: 150px; }
   .encyclopedia-tabs a { flex: 1 1 auto; padding: 11px 4px; font-size: 14px; text-align: center; }
   .encyclopedia-search .button, .encyclopedia-search select { flex: 1 1 100%; max-width: none; }
   .encyclopedia-level { flex: 1 1 100%; }
+  .ladder-bots { min-height: 44px; }
+  .encyclopedia-search .ladder-bots input { min-height: 0; }
   .encyclopedia-level input { width: 90px; }
 
   .news-head { flex-direction: column; gap: 2px; }
