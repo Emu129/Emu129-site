@@ -12,6 +12,7 @@
     breed: Number(params.get("breed")) || 0,
     job: Number(params.get("job")) || 0,
     page: Number(params.get("page")) || 1,
+    bots: params.get("bots") === "true",
   };
   if (!Array.prototype.some.call(tabs, function (tab) { return tab.getAttribute("data-view") === state.view; })) {
     state.view = "characters";
@@ -30,9 +31,13 @@
       Alaxar.guildLink(server, entry, el("strong", { text: entry.name }))]);
   }
 
+  function withBots() {
+    return state.bots ? "&bots=true" : "";
+  }
+
   var VIEWS = {
     characters: {
-      path: function () { return "/ladder/characters?breed=" + state.breed + "&page=" + state.page; },
+      path: function () { return "/ladder/characters?breed=" + state.breed + "&page=" + state.page + withBots(); },
       columns: ["Rang", "Personnage", "Classe", "Niveau", "Expérience"],
       row: function (entry) {
         return [rank(entry), who(entry.character), breed(entry.character), String(entry.character.level),
@@ -48,7 +53,7 @@
       },
     },
     jobs: {
-      path: function () { return "/ladder/jobs/" + state.job + "?page=" + state.page; },
+      path: function () { return "/ladder/jobs/" + state.job + "?page=" + state.page + withBots(); },
       columns: ["Rang", "Personnage", "Classe", "Niveau du métier", "Expérience"],
       row: function (entry) {
         return [rank(entry), who(entry.character), breed(entry.character), String(entry.level), number(entry.experience)];
@@ -82,6 +87,7 @@
     if (state.view !== "characters") search.set("view", state.view);
     if (state.view === "characters" && state.breed) search.set("breed", state.breed);
     if (state.view === "jobs" && state.job) search.set("job", state.job);
+    if (state.bots) search.set("bots", "true");
     if (state.page > 1) search.set("page", state.page);
     var text = search.toString();
     history.replaceState(null, "", location.pathname + (text ? "?" + text : ""));
@@ -107,7 +113,7 @@
       }), state.breed, function (value) { state.breed = value; }));
     }
     if (state.view !== "jobs") return Promise.resolve(null);
-    return Alaxar.read("/ladder/jobs").then(function (jobs) {
+    return Alaxar.read("/ladder/jobs" + (state.bots ? "?bots=true" : "")).then(function (jobs) {
       if (!jobs.some(function (job) { return job.id === state.job; })) {
         var most = jobs.slice().sort(function (a, b) { return b.practitioners - a.practitioners; })[0];
         state.job = most ? most.id : 0;
@@ -118,10 +124,24 @@
     });
   }
 
+  /** Caché tant que le serveur ne dit pas que ce classement a des bots : un serveur plus ancien n'en parle pas. */
+  function botToggle() {
+    var input = el("input", { type: "checkbox", role: "switch", checked: state.bots });
+    input.addEventListener("change", function () {
+      state.bots = input.checked;
+      state.page = 1;
+      // Le nombre de personnes de chaque métier change aussi.
+      if (state.view === "jobs") show(true);
+      else load();
+    });
+    return el("label", { className: "ladder-bots", hidden: true }, [input, "Afficher les bots"]);
+  }
+
+  var toggle;
   var results;
   var request = 0;
 
-  function load() {
+  function load(refocus) {
     var view = VIEWS[state.view];
     var own = ++request;
     remember();
@@ -130,6 +150,8 @@
       // Un serveur Emu129 plus ancien que cette page n'a pas encore de classement.
       if (page.notFound) return failure();
       state.page = page.page;
+      toggle.hidden = !page.hasBots;
+      if (refocus && page.hasBots) toggle.firstChild.focus();
       Alaxar.clear(results);
       if (!page.total) {
         results.appendChild(el("p", { text: "Personne pour l'instant : la première place est à prendre." }));
@@ -147,7 +169,8 @@
     }).catch(failure);
   }
 
-  function show() {
+  /** @param refocus rend le clavier à l'interrupteur, que cet affichage remplace */
+  function show(refocus) {
     tabs.forEach(function (tab) { tab.classList.toggle("active", tab.getAttribute("data-view") === state.view); });
     var own = ++request;
     Promise.all([filter(), Alaxar.currentServer()]).then(function (ready) {
@@ -155,10 +178,14 @@
       var form = ready[0];
       server = ready[1];
       Alaxar.clear(root);
-      if (form) root.appendChild(form);
+      toggle = botToggle();
+      if (form) {
+        form.appendChild(toggle);
+        root.appendChild(form);
+      }
       results = el("div");
       root.appendChild(results);
-      load();
+      load(refocus);
     }).catch(failure);
   }
 
@@ -172,5 +199,5 @@
     });
   });
 
-  Alaxar.serverPicker(root.parentNode, function () { state.page = 1; show(); }).then(show);
+  Alaxar.serverPicker(root.parentNode, function () { state.page = 1; show(); }).then(function () { show(); });
 })();
