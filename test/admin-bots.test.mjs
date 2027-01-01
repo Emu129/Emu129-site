@@ -178,6 +178,20 @@ test("where new bots start and how fast they learn can be chosen", async () => {
   assert.deepEqual({ fromStart, experiencePercent }, { fromStart: false, experiencePercent: 40 });
 });
 
+test("a ceiling that keeps bots from learning is pointed out at once", async () => {
+  const known = overview({ fromStart: true, experiencePercent: 100, minLevel: 1, maxLevel: 1 });
+  Object.assign(known.options, { minExperience: 1, maxExperience: 1000 });
+  const { bots, window } = await visit({ "/api/admin/bots": known });
+  const form = bots.querySelector("form");
+  const warning = bots.querySelector("[data-bots-stuck]");
+  assert.match(form.elements.maxLevel.closest("label").textContent, /cessent de monter/);
+  assert.equal(warning.hidden, false);
+  assert.match(warning.textContent, /aucune expérience/);
+  form.elements.maxLevel.value = "200";
+  form.elements.maxLevel.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.equal(warning.hidden, true);
+});
+
 test("an older game server shows nothing about their progress", async () => {
   const { bots } = await visit({ "/api/admin/bots": overview() });
   assert.equal(bots.querySelector("form").elements.fromStart, undefined);
